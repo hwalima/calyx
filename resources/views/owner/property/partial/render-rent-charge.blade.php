@@ -215,7 +215,7 @@
                                                                 value="{{ $propertyUnit->lease_start_date }}"
                                                                 class="datepicker form-control" autocomplete="off"
                                                                 placeholder="dd-mm-yy">
-                                                            <i class="ri-calendar-2-line"></i>
+                                                            <i class="iconify" data-icon="solar:calendar-linear"></i>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -230,7 +230,7 @@
                                                                 value="{{ $propertyUnit->lease_end_date }}"
                                                                 class="datepicker form-control" autocomplete="off"
                                                                 placeholder="dd-mm-yy">
-                                                            <i class="ri-calendar-2-line"></i>
+                                                            <i class="iconify" data-icon="solar:calendar-linear"></i>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -245,7 +245,7 @@
                                                                 value="{{ $propertyUnit->lease_payment_due_date }}"
                                                                 class="datepicker form-control" autocomplete="off"
                                                                 placeholder="dd-mm-yy">
-                                                            <i class="ri-calendar-2-line"></i>
+                                                            <i class="iconify" data-icon="solar:calendar-linear"></i>
                                                         </div>
                                                     </div>
                                                 </div>

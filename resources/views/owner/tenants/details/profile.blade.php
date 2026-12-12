@@ -43,14 +43,14 @@
                                                     data-bs-toggle="modal" data-bs-target="#tenantCloseModal"
                                                     title="{{ __('Close Tenant') }}">
                                                     <span class="bg-red-transparent radius-4 overflow-hidden px-2 me-2"><i
-                                                            class="ri-delete-back-2-line"></i></span>{{ __('Close Tenant') }}
+                                                            class="iconify" data-icon="solar:close-circle-linear"></i></span>{{ __('Close Tenant') }}
                                                 </button>
                                             @endif
                                             <button type="button" class="account-settings-menu-item red-color"
                                                 data-bs-toggle="modal" data-bs-target="#tenantDeleteModal"
                                                 title="{{ __('Delete Tenant') }}">
                                                 <span class="bg-red-transparent radius-4 overflow-hidden px-2 me-2"><i
-                                                        class="ri-delete-bin-2-line"></i></span>{{ __('Delete Tenant') }}
+                                                        class="iconify" data-icon="solar:trash-bin-minimalistic-linear"></i></span>{{ __('Delete Tenant') }}
                                             </button>
                                         </div>
                                     </div>
@@ -88,7 +88,7 @@
                                                             <a href="{{ route('owner.tenant.edit', $tenant->id) }}"
                                                                 class="edit-btn"
                                                                 title="{{ __('Edit Info') }}">{{ __('Edit Info') }}<i
-                                                                    class="ri-arrow-right-line ms-2"></i></a>
+                                                                    class="iconify ms-2" data-icon="solar:arrow-right-linear"></i></a>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -364,7 +364,7 @@
                                         <div class="custom-datepicker-inner position-relative">
                                             <input type="text" class="datepicker form-control" autocomplete="off"
                                                 placeholder="dd-mm-yy" name="close_date">
-                                            <i class="ri-calendar-2-line"></i>
+                                            <i class="iconify" data-icon="solar:calendar-linear"></i>
                                         </div>
                                     </div>
                                 </div>
@@ -375,7 +375,7 @@
                                         <div class="custom-datepicker-inner position-relative">
                                             <input type="text" class="datepicker form-control" autocomplete="off"
                                                 placeholder="dd-mm-yy" value="{{ $tenant->lease_end_date }}" disabled>
-                                            <i class="ri-calendar-2-line"></i>
+                                            <i class="iconify" data-icon="solar:calendar-linear"></i>
                                         </div>
                                     </div>
                                 </div>

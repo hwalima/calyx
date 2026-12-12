@@ -5,26 +5,26 @@
                 <li>
                     <a href="{{ route('admin.setting.general-setting') }}"
                         class="account-settings-menu-item {{ @$subGeneralSettingActiveClass }}">
-                        <span class="iconify" data-icon="carbon:settings"></span>{{ __('Basic Setting') }}
+                        <span class="iconify" data-icon="solar:settings-linear"></span>{{ __('Basic Setting') }}
                     </a>
                 </li>
                 <li>
                     <a href="{{ route('admin.setting.color-setting') }}"
                         class="account-settings-menu-item {{ @$subColorSettingActiveClass }}">
                         <span class="iconify"
-                            data-icon="fluent:color-background-24-regular"></span>{{ __('Color Setting') }}
+                            data-icon="solar:pallete-2-linear"></span>{{ __('Color Setting') }}
                     </a>
                 </li>
                 <li>
                     <a href="{{ route('admin.language.index') }}"
                         class="account-settings-menu-item {{ @$subLanguageActiveClass }}">
-                        <span class="iconify" data-icon="clarity:language-line"></span>{{ __('Language') }}
+                        <span class="iconify" data-icon="solar:global-linear"></span>{{ __('Language') }}
                     </a>
                 </li>
                 <li>
                     <a href="{{ route('admin.setting.currency.index') }}"
                         class="account-settings-menu-item {{ @$subCurrencyActiveClass }}">
-                        <span class="iconify" data-icon="heroicons:currency-dollar"></span>{{ __('Currency') }}
+                        <span class="iconify" data-icon="solar:dollar-linear"></span>{{ __('Currency') }}
                     </a>
                 </li>
                 @if (isAddonInstalled('PROTYSAAS') > 1)
@@ -32,21 +32,21 @@
                         <a href="{{ route('admin.setting.gateway.index') }}"
                             class="account-settings-menu-item {{ @$subGatewaySettingActiveClass }}">
                             <span class="iconify"
-                                data-icon="fluent:payment-16-regular"></span>{{ __('Payment Gateway') }}
+                                data-icon="solar:card-linear"></span>{{ __('Payment Gateway') }}
                         </a>
                     </li>
                     <li>
                         <a href="{{ route('admin.setting.frontend.setting') }}"
                             class="account-settings-menu-item {{ @$subFrontendSettingActiveClass }}">
                             <span class="iconify"
-                                data-icon="icon-park-outline:setting-laptop"></span>{{ __('Frontend Setting') }}
+                                data-icon="solar:laptop-linear"></span>{{ __('Frontend Setting') }}
                         </a>
                     </li>
                 @endif
                 <li>
                     <a href="{{ route('admin.setting.smtp.setting') }}"
                         class="account-settings-menu-item {{ @$subSmtpSettingActiveClass }}">
-                        <span class="iconify" data-icon="mdi:git-issue"></span>{{ __('SMTP Setting') }}
+                        <span class="iconify" data-icon="solar:danger-circle-linear"></span>{{ __('SMTP Setting') }}
                     </a>
                 </li>
                 <li>
@@ -60,13 +60,13 @@
                         <a href="{{ route('admin.setting.sms.setting') }}"
                             class="account-settings-menu-item {{ @$subSmsSettingActiveClass }}">
                             <span class="iconify"
-                                data-icon="icon-park-outline:setting-web"></span>{{ __('Sms Setting') }}
+                                data-icon="solar:global-linear"></span>{{ __('Sms Setting') }}
                         </a>
                     </li>
                     <li>
                         <a href="{{ route('admin.setting.reminder.setting') }}"
                             class="account-settings-menu-item {{ @$subReminderSettingActiveClass }}">
-                            <span class="iconify" data-icon="carbon:reminder"></span>{{ __('Reminder Setting') }}
+                            <span class="iconify" data-icon="solar:alarm-linear"></span>{{ __('Reminder Setting') }}
                         </a>
                     </li>
                 @endif
@@ -75,7 +75,7 @@
                         <a href="{{ route('admin.setting.agreement.setting') }}"
                             class="account-settings-menu-item {{ @$subAgreementSettingActiveClass }}">
                             <span class="iconify"
-                                data-icon="icon-park-outline:agreement"></span>{{ __('Agreement Setting') }}
+                                data-icon="solar:hand-shake-linear"></span>{{ __('Agreement Setting') }}
                         </a>
                     </li>
                 @endif
@@ -84,7 +84,7 @@
                         <a href="{{ route('admin.setting.tenancy.setting') }}"
                             class="account-settings-menu-item {{ @$subTenancySettingActiveClass }}">
                             <span class="iconify"
-                                data-icon="material-symbols:tenancy-outline"></span>{{ __('Tenancy Setting') }}
+                                data-icon="solar:key-linear"></span>{{ __('Tenancy Setting') }}
                         </a>
                     </li>
                 @endif
@@ -92,20 +92,20 @@
                     <li>
                         <a href="{{ route('admin.setting.listing.setting') }}"
                             class="account-settings-menu-item {{ @$subListingSettingActiveClass }}">
-                            <span class="iconify" data-icon="ri:threads-fill"></span>{{ __('Listing Setting') }}
+                            <span class="iconify" data-icon="solar:chat-round-line-linear"></span>{{ __('Listing Setting') }}
                         </a>
                     </li>
                     <li>
                         <a href="{{ route('admin.setting.map-box.setting') }}"
                             class="account-settings-menu-item {{ @$subMapBoxSettingActiveClass }}">
-                            <span class="iconify" data-icon="bx:map"></span>{{ __('Mapbox Setting') }}
+                            <span class="iconify" data-icon="solar:map-linear"></span>{{ __('Mapbox Setting') }}
                         </a>
                     </li>
                 @endif
                 <li>
                     <a href="{{ route('admin.setting.cron.setting') }}"
                         class="account-settings-menu-item {{ @$subCronSettingActiveClass }}">
-                        <span class="iconify" data-icon="carbon:batch-job"></span>{{ __('Cron Setting') }}
+                        <span class="iconify" data-icon="solar:layers-linear"></span>{{ __('Cron Setting') }}
                     </a>
                 </li>
                 @if (isAddonInstalled('PROTYSAAS') > 1)
@@ -115,50 +115,50 @@
                     <li>
                         <a href="{{ route('admin.home-setting.section') }}"
                             class="account-settings-menu-item {{ @$subHomeSectionSettingActiveClass }}">
-                            <span class="iconify" data-icon="carbon:settings"></span>{{ __('Section Show/Hide') }}
+                            <span class="iconify" data-icon="solar:settings-linear"></span>{{ __('Section Show/Hide') }}
                         </a>
                     </li>
                     <li>
                         <a href="{{ route('admin.feature.index') }}"
                             class="account-settings-menu-item {{ @$subFeatureActiveClass }}">
-                            <span class="iconify" data-icon="carbon:settings"></span>{{ __('Amazing Features') }}
+                            <span class="iconify" data-icon="solar:settings-linear"></span>{{ __('Amazing Features') }}
                         </a>
                     </li>
 
                     <li>
                         <a href="{{ route('admin.how-it-work.index') }}"
                             class="account-settings-menu-item {{ @$subHowItWorkActiveClass }}">
-                            <span class="iconify" data-icon="carbon:settings"></span>{{ __('How It Work') }}
+                            <span class="iconify" data-icon="solar:settings-linear"></span>{{ __('How It Work') }}
                         </a>
                     </li>
                     <li>
                         <a href="{{ route('admin.core-page.index') }}"
                             class="account-settings-menu-item {{ @$subCorePageActiveClass }}">
-                            <span class="iconify" data-icon="carbon:settings"></span>{{ __('Advance Feature') }}
+                            <span class="iconify" data-icon="solar:settings-linear"></span>{{ __('Advance Feature') }}
                         </a>
                     </li>
                     <li>
                         <a href="{{ route('admin.testimonials.index') }}"
                             class="account-settings-menu-item {{ @$subTestimonialsActiveClass }}">
-                            <span class="iconify" data-icon="carbon:settings"></span>{{ __('Testimonials') }}
+                            <span class="iconify" data-icon="solar:settings-linear"></span>{{ __('Testimonials') }}
                         </a>
                     </li>
                     <li>
                         <a href="{{ route('admin.faq.index') }}"
                             class="account-settings-menu-item {{ @$subFaqActiveClass }}">
-                            <span class="iconify" data-icon="carbon:settings"></span>{{ __('Faq') }}
+                            <span class="iconify" data-icon="solar:settings-linear"></span>{{ __('Faq') }}
                         </a>
                     </li>
                     <li>
                         <a href="{{ route('admin.blogs.categories.index') }}"
                            class="account-settings-menu-item {{ @$subBlogCategoryActiveClass }}">
-                            <span class="iconify" data-icon="carbon:settings"></span>{{ __('Blog Category') }}
+                            <span class="iconify" data-icon="solar:settings-linear"></span>{{ __('Blog Category') }}
                         </a>
                     </li>
                     <li>
                         <a href="{{ route('admin.blogs.index') }}"
                            class="account-settings-menu-item {{ @$subBlogActiveClass }}">
-                            <span class="iconify" data-icon="carbon:settings"></span>{{ __('Blog') }}
+                            <span class="iconify" data-icon="solar:settings-linear"></span>{{ __('Blog') }}
                         </a>
                     </li>
                 @endif

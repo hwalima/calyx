@@ -189,8 +189,8 @@ $(document).on("click", ".deleteItem", function () {
 
 $(document).on("click", ".subscriptionCancel", function () {
 
-    let subscriptionCancelTitle =$("subscriptionCancelTitle").val();
-    let subscriptionCancelText = $("subscriptionCancelText").val();
+    let subscriptionCancelTitle =$("#subscriptionCancelTitle").val();
+    let subscriptionCancelText = $("#subscriptionCancelText").val();
     let stateSelect = $(this);
     Swal.fire({
         title: subscriptionCancelTitle,
@@ -199,7 +199,7 @@ $(document).on("click", ".subscriptionCancel", function () {
         showCancelButton: true,
         confirmButtonColor: '#3085d6',
         cancelButtonColor: '#d33',
-        confirmButtonText: $('cancelConfirmButtonText').val(),
+        confirmButtonText: $('#cancelConfirmButtonText').val(),
         cancelButtonText: $('#cancelButtonText').val()
     }).then((result) => {
         if (result.value) {

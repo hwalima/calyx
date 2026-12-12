@@ -43,7 +43,7 @@
                                                                 {{ __('Import Keywords') }}
                                                             </button>
                                                             <button type="button" class="theme-btn-green addmore"> <i
-                                                                    class="fa fa-plus"></i>
+                                                                    class="iconify" data-icon="solar:add-circle-linear"></i>
                                                                 {{ __('Add More') }}</button>
                                                         </div>
                                                     </div>
@@ -107,7 +107,7 @@
                     <div class="modal-header">
                         <h5 class="modal-title">{{ __('Import Language') }}</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                                class="iconify" data-icon="akar-icons:cross"></span></button>
+                                class="iconify" data-icon="solar:close-circle-linear"></span></button>
                     </div>
                     <div class="modal-body">
                         <div class="modal-inner-form-box">

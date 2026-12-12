@@ -16,8 +16,8 @@ var dt = $('#occupancyReportDataTable').DataTable({
     language: {
         'paginate':
         {
-            'previous': '<span class="iconify" data-icon="icons8:angle-left"></span>',
-            'next': '<span class="iconify" data-icon="icons8:angle-right"></span>'
+            'previous': '<span class="iconify" data-icon="solar:alt-arrow-left-linear"></span>',
+            'next': '<span class="iconify" data-icon="solar:alt-arrow-right-linear"></span>'
         }
     },
     dom: '<"row"<"col-sm-4"l><"col-sm-4"B><"col-sm-4"f>>tr<"bottom"<"row"<"col-sm-6"i><"col-sm-6"p>>><"clear">',

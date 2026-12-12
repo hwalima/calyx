@@ -70,7 +70,7 @@
                                                             <div class="d-inline-flex">
                                                                 <a href="{{ $document->FileUrl }}" {{ __('Download') }}
                                                                     class="uploaded-document-icon font-20 theme-link me-2"
-                                                                    title="Download"><i class="ri-download-2-line"></i></a>
+                                                                    title="Download"><i class="iconify" data-icon="solar:download-minimalistic-linear"></i></a>
                                                             </div>
                                                         </div>
                                                     </div>

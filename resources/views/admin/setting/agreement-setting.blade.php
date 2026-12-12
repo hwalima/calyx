@@ -156,7 +156,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="testModalLabel">{{ __('Test Agreement Send') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                            class="iconify" data-icon="akar-icons:cross"></span>
+                            class="iconify" data-icon="solar:close-circle-linear"></span>
                     </button>
                 </div>
                 <form class="ajax" action="{{ route('admin.agreement.test.send') }}" method="post"

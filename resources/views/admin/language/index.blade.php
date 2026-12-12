@@ -101,14 +101,14 @@
                                                                                 title="Edit" data-bs-toggle="modal"
                                                                                 data-bs-target="#editLanguageModal">
                                                                                 <span class="iconify"
-                                                                                    data-icon="clarity:note-edit-solid"></span>
+                                                                                    data-icon="solar:pen-new-square-linear"></span>
                                                                             </button>
 
                                                                             <a href="#"
                                                                                 class="p-1 tbl-action-btn deleteItem"
                                                                                 data-formid="delete_row_form_{{ $language->id }}"
                                                                                 title="Delete"><span class="iconify"
-                                                                                    data-icon="ep:delete-filled"></span></a>
+                                                                                    data-icon="solar:trash-bin-trash-linear"></span></a>
                                                                             <form
                                                                                 action="{{ route('admin.language.delete', [$language->id]) }}"
                                                                                 method="post"
@@ -151,7 +151,7 @@
                     <div class="modal-header">
                         <h4 class="modal-title" id="addLanguageModalLabel">{{ __('Add Language') }}</h4>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                                class="iconify" data-icon="akar-icons:cross"></span></button>
+                                class="iconify" data-icon="solar:close-circle-linear"></span></button>
                     </div>
                     <div class="modal-body">
                         <div class="modal-inner-form-box">
@@ -218,7 +218,7 @@
                                             <label for="language-icon-img-file-input"
                                                 class="language-icon-edit avatar-xs">
                                                 <span class="avatar-title rounded-circle" title="Upload Image">
-                                                    <i class="ri-camera-fill"></i>
+                                                    <i class="iconify" data-icon="solar:camera-bold"></i>
                                                 </span>
                                             </label>
                                         </div>
@@ -250,7 +250,7 @@
                     <div class="modal-header">
                         <h4 class="modal-title" id="editLanguageModalLabel">{{ __('Edit Language') }}</h4>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                                class="iconify" data-icon="akar-icons:cross"></span></button>
+                                class="iconify" data-icon="solar:close-circle-linear"></span></button>
                     </div>
                     <div class="modal-body">
                         <!-- Modal Inner Form Box Start -->
@@ -315,7 +315,7 @@
                                             <label for="language-icon-img-file-input-edit"
                                                 class="language-icon-edit avatar-xs">
                                                 <span class="avatar-title rounded-circle" title="Upload Image">
-                                                    <i class="ri-camera-fill"></i>
+                                                    <i class="iconify" data-icon="solar:camera-bold"></i>
                                                 </span>
                                             </label>
                                         </div>

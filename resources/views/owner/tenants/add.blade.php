@@ -42,17 +42,17 @@
                                             <ul id="progressbar" class="text-center">
                                                 <li class="active" id="accountInformationStep">
                                                     <span class="form-stepper-nav-icon"><i
-                                                            class="ri-account-circle-fill"></i></span>
+                                                            class="iconify" data-icon="solar:user-circle-bold-duotone"></i></span>
                                                     <span>{{ __('Tenant Information') }}</span>
                                                 </li>
                                                 <li id="locationStep">
                                                     <span class="form-stepper-nav-icon"><i
-                                                            class="ri-home-4-fill"></i></span>
+                                                            class="iconify" data-icon="solar:home-bold-duotone"></i></span>
                                                     <span>{{ __('Home Details') }}</span>
                                                 </li>
                                                 <li id="unitStep">
                                                     <span class="form-stepper-nav-icon"><i
-                                                            class="ri-file-text-fill"></i></span>
+                                                            class="iconify" data-icon="solar:document-text-bold-duotone"></i></span>
                                                     <span>{{ __('Documents') }}</span>
                                                 </li>
                                             </ul>
@@ -82,7 +82,7 @@
                                                                     class="profile-photo-edit avatar-xs">
                                                                     <span class="avatar-title rounded-circle"
                                                                         title="Upload Image">
-                                                                        <i class="ri-camera-fill"></i>
+                                                                        <i class="iconify" data-icon="solar:camera-bold"></i>
                                                                     </span>
                                                                 </label>
                                                             </div>
@@ -331,7 +331,7 @@
                                                                                 class="datepicker form-control"
                                                                                 autocomplete="off" placeholder="yy-mm-dd"
                                                                                 name="lease_start_date">
-                                                                            <i class="ri-calendar-2-line"></i>
+                                                                            <i class="iconify" data-icon="solar:calendar-linear"></i>
                                                                         </div>
                                                                     </div>
                                                                 </div>
@@ -346,7 +346,7 @@
                                                                                 class="datepicker form-control"
                                                                                 autocomplete="off" placeholder="yy-mm-dd"
                                                                                 name="lease_end_date">
-                                                                            <i class="ri-calendar-2-line"></i>
+                                                                            <i class="iconify" data-icon="solar:calendar-linear"></i>
                                                                         </div>
                                                                     </div>
                                                                 </div>
@@ -382,7 +382,7 @@
                                                                             <div
                                                                                 class="property-item-address d-flex mt-15">
                                                                                 <div class="flex-shrink-0 font-13">
-                                                                                    <i class="ri-map-pin-2-fill"></i>
+                                                                                    <i class="iconify" data-icon="solar:map-point-bold-duotone"></i>
                                                                                 </div>
                                                                                 <div class="flex-grow-1 ms-1">
                                                                                     <p>{{ __('N/A') }}</p>
@@ -396,7 +396,7 @@
                                                                                         <div
                                                                                             class="property-info-item property-info-item-left font-13">
                                                                                             <i
-                                                                                                class="ri-home-5-fill me-1 "></i>
+                                                                                                class="iconify me-1" data-icon="solar:home-2-bold-duotone"></i>
                                                                                             <span
                                                                                                 id="unit_name">{{ __('N/A') }}</span>
                                                                                         </div>
@@ -405,7 +405,7 @@
                                                                                         <div
                                                                                             class="property-info-item property-info-item-right font-13">
                                                                                             <i
-                                                                                                class="ri-checkbox-circle-fill me-1 "></i>{{ __('Available For Tenant') }}
+                                                                                                class="iconify me-1" data-icon="solar:check-circle-bold-duotone"></i>{{ __('Available For Tenant') }}
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>

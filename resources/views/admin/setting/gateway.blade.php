@@ -33,7 +33,7 @@
                                                 <div class="align-items-center d-flex justify-content-between">
                                                     <h4>{{ $pageTitle }}</h4>
                                                     <a title="{{__('Sync missing gateway')}}" href="{{ route('admin.setting.gateway.sync') }}" class="theme-btn me-3">
-                                                        <i class="fa fa-sync-alt"></i>
+                                                        <span class="iconify" data-icon="solar:refresh-linear"></span>
                                                     </a>
                                                 </div>
                                             </div>
@@ -96,7 +96,7 @@
                                                                             data-id="{{ $gateway->id }}"
                                                                             title="{{ __('Edit') }}"><span
                                                                                 class="iconify"
-                                                                                data-icon="clarity:note-edit-solid"></span>
+                                                                                data-icon="solar:pen-new-square-linear"></span>
                                                                         </button>
                                                                     </td>
                                                                 </tr>
@@ -123,7 +123,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="editModalLabel">{{ __('Edit Gateway') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                            class="iconify" data-icon="akar-icons:cross"></span></button>
+                            class="iconify" data-icon="solar:close-circle-linear"></span></button>
                 </div>
                 <form class="ajax" action="{{ route('admin.setting.gateway.store') }}" method="POST"
                     data-handler="getShowMessage">
@@ -178,7 +178,7 @@
                                 <div class="row mb-20">
                                     <div class="col-12 text-end"><button type="button" class="green-color add-bank"
                                             title="{{ __('Add Bank') }}"><span class="iconify"
-                                                data-icon="material-symbols:add"></span> {{ __('Add Bank') }}</button>
+                                                data-icon="solar:add-circle-linear"></span> {{ __('Add Bank') }}</button>
                                     </div>
                                 </div>
                             </div>
@@ -211,7 +211,7 @@
                                     <label
                                         class="label-text-title color-heading font-medium mb-2">{{ __('Conversion Rate') }}
                                         <button type="button" class="add-currency edit-btn"><span class="iconify"
-                                                data-icon="material-symbols:add-rounded"></span></button>
+                                                data-icon="solar:add-circle-linear"></span></button>
                                     </label>
                                     <div id="currencyConversionRateSection"></div>
                                 </div>

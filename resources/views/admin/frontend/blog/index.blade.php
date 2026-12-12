@@ -92,13 +92,13 @@
                                                                            data-id="{{ $data->id }}"
                                                                            title="{{ __('Edit') }}">
                                                                                 <span class="iconify"
-                                                                                      data-icon="clarity:note-edit-solid"></span>
+                                                                                      data-icon="solar:pen-new-square-linear"></span>
                                                                         </a>
                                                                         <a href="#"
                                                                            class="p-1 tbl-action-btn deleteItem"
                                                                            data-formid="delete_row_form_{{ $data->id }}"
                                                                            title="Delete"><span class="iconify"
-                                                                                                data-icon="ep:delete-filled"></span></a>
+                                                                                                data-icon="solar:trash-bin-trash-linear"></span></a>
                                                                         <form
                                                                             action="{{ route('admin.blogs.destroy', [$data->id]) }}"
                                                                             method="post"
@@ -132,7 +132,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="addModalLabel">{{ __('Add Blog') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                            class="iconify" data-icon="akar-icons:cross"></span></button>
+                            class="iconify" data-icon="solar:close-circle-linear"></span></button>
                 </div>
                 <form class="ajax" action="{{ route('admin.blogs.store') }}" method="post"
                       data-handler="getShowMessage">
@@ -197,7 +197,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="editModalLabel">{{ __('Edit Blog') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                            class="iconify" data-icon="akar-icons:cross"></span></button>
+                            class="iconify" data-icon="solar:close-circle-linear"></span></button>
                 </div>
                 <form class="ajax" action="{{ route('admin.blogs.store') }}" method="post"
                       data-handler="getShowMessage">

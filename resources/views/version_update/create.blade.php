@@ -121,7 +121,7 @@
                                                     @else
                                                         {{ getOption('current_version') }} <i data-bs-toggle="tooltip"
                                                             data-bs-placement="top" title="download latest from codecanyon"
-                                                            class="fa fa-warning text-danger"></i>
+                                                            class="iconify text-danger" data-icon="solar:danger-triangle-linear"></i>
                                                     @endif
                                                 </td>
                                             </tr>
@@ -170,7 +170,7 @@
                                                     <td colspan="2">
                                                         <div class="d-flex justify-content-center">
                                                             <span class="btn btn-success mb-4 p-2" id="dz-clickable">
-                                                                <i class="fa fa-upload"></i>
+                                                                <i class="iconify" data-icon="solar:upload-minimalistic-linear"></i>
                                                                 <span>{{ __('Upload File') }}</span>
                                                             </span>
                                                             <div class="files" id="previews">
@@ -196,7 +196,7 @@
                                                                                     <div id="actions">
                                                                                         <button
                                                                                             class="btn btn-blue start start-btn p-2">
-                                                                                            <i class="fa fa-upload"></i>
+                                                                                            <i class="iconify" data-icon="solar:upload-minimalistic-linear"></i>
                                                                                             <span>{{ __('Start') }}</span>
                                                                                         </button>
                                                                                         <button id="cancel-btn"
@@ -207,7 +207,7 @@
                                                                                         <a data-url="{{ route('admin.file-version-update-execute') }}"
                                                                                             class="update-execute-btn btn btn-outline-success p-2 rounded-3 delete-btn">
                                                                                             <i
-                                                                                                class="fa fa-download mr-1"></i>
+                                                                                                class="iconify mr-1" data-icon="solar:download-minimalistic-linear"></i>
                                                                                             {{ __('Update') }}
                                                                                         </a>
                                                                                     </div>
@@ -251,7 +251,7 @@
                                                         <td>
                                                             <a data-url="{{ route('admin.file-version-update-execute') }}"
                                                                 class="update-execute-btn btn btn-outline-success p-2 rounded-3">
-                                                                <i class="fa fa-download mr-1"></i>
+                                                                <i class="iconify mr-1" data-icon="solar:download-minimalistic-linear"></i>
                                                                 {{ __('Update') }}
                                                             </a>
                                                         </td>
@@ -298,7 +298,7 @@
                                             <div class="col-xs-2 col-lg-6 text-end pt-2">
                                                 <a href="{{ route('admin.addon.details', $addon->code) }}"
                                                     class="btn btn-primary rounded fw-bolder p-2">
-                                                    <i class="ri-arrow-right-line"></i>
+                                                    <i class="iconify" data-icon="solar:arrow-right-linear"></i>
                                                 </a>
                                             </div>
                                         </div>

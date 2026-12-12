@@ -70,7 +70,7 @@
                                                                         aria-expanded="false">
                                                                         {{ __('This Year') }}
                                                                         <i
-                                                                            class="mdi mdi-chevron-down d-xl-inline-block"></i>
+                                                                            class="iconify d-xl-inline-block" data-icon="solar:alt-arrow-down-linear"></i>
                                                                     </a>
                                                                     <ul
                                                                         class="dropdown-menu {{ selectedLanguage()->rtl == 1 ? 'dropdown-menu-start' : 'dropdown-menu-end' }}">
@@ -132,7 +132,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="createNewInvoiceModalLabel">{{ __('New Invoice') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                        <span class="iconify" data-icon="akar-icons:cross"></span>
+                        <span class="iconify" data-icon="solar:close-circle-linear"></span>
                     </button>
                 </div>
                 <form class="ajax" action="{{ route('owner.invoice.store') }}" method="post"
@@ -165,7 +165,7 @@
                                         <div class="custom-datepicker-inner position-relative">
                                             <input type="text" name="due_date" class="datepicker form-control"
                                                 autocomplete="off" placeholder="{{ __('Due Date') }}">
-                                            <i class="ri-calendar-2-line"></i>
+                                            <i class="iconify" data-icon="solar:calendar-linear"></i>
                                         </div>
                                     </div>
                                 </div>
@@ -231,7 +231,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="payStatusChangeModalLabel">{{ __('Payment Status Change') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                        <span class="iconify" data-icon="akar-icons:cross"></span>
+                        <span class="iconify" data-icon="solar:close-circle-linear"></span>
                     </button>
                 </div>
                 <form class="ajax" action="{{ route('owner.invoice.payment.status') }}" method="post"
@@ -350,8 +350,8 @@
             },
             language: {
                 'paginate': {
-                    'previous': '<span class="iconify" data-icon="icons8:angle-left"></span>',
-                    'next': '<span class="iconify" data-icon="icons8:angle-right"></span>'
+                    'previous': '<span class="iconify" data-icon="solar:alt-arrow-left-linear"></span>',
+                    'next': '<span class="iconify" data-icon="solar:alt-arrow-right-linear"></span>'
                 }
             },
             columns: [

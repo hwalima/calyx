@@ -45,7 +45,7 @@
                                                 <div class="page-inner-search position-relative">
                                                     <input type="text" class="form-control textSearch"
                                                         placeholder="{{ __('Search') }}">
-                                                    <span class="ri-search-line"></span>
+                                                    <span class="iconify" data-icon="solar:magnifer-linear"></span>
                                                 </div>
                                             </div>
                                         </div>
@@ -81,7 +81,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="addTicketModalLabel">{{ __('Create Ticket') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                            class="iconify" data-icon="akar-icons:cross"></span></button>
+                            class="iconify" data-icon="solar:close-circle-linear"></span></button>
                 </div>
                 <form class="ajax" action="{{ route('tenant.ticket.store') }}" method="POST"
                     data-handler="getShowMessage">
@@ -143,7 +143,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="editTicketModalLabel">{{ __('Edit Ticket') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                            class="iconify" data-icon="akar-icons:cross"></span></button>
+                            class="iconify" data-icon="solar:close-circle-linear"></span></button>
                 </div>
                 <form class="ajax" action="{{ route('tenant.ticket.store') }}" method="POST"
                     data-handler="getShowMessage">

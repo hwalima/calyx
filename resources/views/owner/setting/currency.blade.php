@@ -76,12 +76,12 @@
                                                                                 data-bs-toggle="modal"
                                                                                 data-bs-target="#editCurrencyModal"
                                                                                 title="Edit"><span class="iconify"
-                                                                                    data-icon="clarity:note-edit-solid"></span>
+                                                                                    data-icon="solar:pen-new-square-linear"></span>
                                                                             </a>
                                                                             <button class="p-1 tbl-action-btn deleteItem"
                                                                                 data-formid="delete_row_form_{{ $currency->id }}">
                                                                                 <span class="iconify"
-                                                                                    data-icon="ep:delete-filled"></span>
+                                                                                    data-icon="solar:trash-bin-trash-linear"></span>
                                                                             </button>
                                                                             <form
                                                                                 action="{{ route('owner.setting.currency.destroy', [$currency->id]) }}"
@@ -116,7 +116,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="addCurrencyModalLabel">{{ __('Add Currency') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                            class="iconify" data-icon="akar-icons:cross"></span>
+                            class="iconify" data-icon="solar:close-circle-linear"></span>
                     </button>
                 </div>
                 <form action="{{ route('owner.setting.currency.store') }}" method="post">
@@ -185,7 +185,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="editCurrencyModalLabel">{{ __('Edit Currency') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                            class="iconify" data-icon="akar-icons:cross"></span>
+                            class="iconify" data-icon="solar:close-circle-linear"></span>
                     </button>
                 </div>
                 <form action="" id="updateEditModal" method="post">

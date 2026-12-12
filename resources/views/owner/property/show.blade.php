@@ -37,7 +37,7 @@
                                     <h4>{{ $property->name }}</h4>
                                     <div class="property-item-address d-flex mt-2">
                                         <div class="flex-shrink-0 font-13">
-                                            <i class="ri-map-pin-2-fill"></i>
+                                            <i class="iconify" data-icon="solar:map-point-bold-duotone"></i>
                                         </div>
                                         <div class="flex-grow-1 ms-1">
                                             <p>{{ $property->address }}</p>
@@ -52,7 +52,7 @@
                                                 class="user-add-line ms-2"></i></button> --}}
                                         <a href="{{ route('owner.property.edit', $property->id) }}" class="edit-btn"
                                             title="{{ __('Edit Info') }}">{{ __('Edit Info') }}<i
-                                                class="ri-arrow-right-line ms-2"></i></a>
+                                                class="iconify ms-2" data-icon="solar:arrow-right-linear"></i></a>
                                     </div>
                                 </div>
                             </div>
@@ -114,7 +114,7 @@
                                             <div class="property-details-right text-end">
                                                 <a href="{{ route('owner.property.edit', $property->id) }}"
                                                     class="edit-btn" title="{{ __('Edit Info') }}">{{ __('Edit Info') }}<i
-                                                        class="ri-arrow-right-line ms-2"></i></a>
+                                                        class="iconify ms-2" data-icon="solar:arrow-right-linear"></i></a>
                                             </div>
                                         </div> --}}
                                     </div>
@@ -254,7 +254,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="tenantAssignModalLabel">{{ __('Tenant Assign') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                        <span class="iconify" data-icon="akar-icons:cross"></span>
+                        <span class="iconify" data-icon="solar:close-circle-linear"></span>
                     </button>
                 </div>
                 <form class="ajax" action="{{ route('owner.invoice.store') }}" method="post"

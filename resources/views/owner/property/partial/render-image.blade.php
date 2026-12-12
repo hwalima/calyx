@@ -24,7 +24,7 @@
                                         <label for="app-logo-profile-img-file-input"
                                             class="app-logo-profile-photo-edit avatar-xs">
                                             <span class="avatar-title rounded-circle" title="Upload Image">
-                                                <i class="ri-camera-fill"></i>
+                                                <i class="iconify" data-icon="solar:camera-bold"></i>
                                             </span>
                                         </label>
                                     </div>
@@ -38,7 +38,7 @@
                                 </div>
                                 <div class="dz-message needsclick">
                                     <div class="dropzone-upload-sign-icon mb-2">
-                                        <i class="ri-upload-2-fill"></i>
+                                        <i class="iconify" data-icon="solar:upload-minimalistic-bold"></i>
                                     </div>
                                     <p class="theme-link font-13">{{ __('Browse More Image..') }}</p>
                                 </div>

@@ -99,7 +99,7 @@
                                     <input type="text" class="datepicker form-control" name="lease_start_date"
                                         value="{{ @$property->propertyDetail->lease_start_date }}" autocomplete="off"
                                         placeholder="dd-mm-yy">
-                                    <i class="ri-calendar-2-line"></i>
+                                    <i class="iconify" data-icon="solar:calendar-linear"></i>
                                 </div>
                             </div>
                         </div>
@@ -111,7 +111,7 @@
                                     <input type="text" class="datepicker form-control" name="lease_end_date"
                                         value="{{ @$property->propertyDetail->lease_end_date }}" autocomplete="off"
                                         placeholder="dd-mm-yy">
-                                    <i class="ri-calendar-2-line"></i>
+                                    <i class="iconify" data-icon="solar:calendar-linear"></i>
                                 </div>
                             </div>
                         </div>

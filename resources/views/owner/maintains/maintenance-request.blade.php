@@ -93,7 +93,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="addModalLabel">{{ __('Add Maintenance Request') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                            class="iconify" data-icon="akar-icons:cross"></span></button>
+                            class="iconify" data-icon="solar:close-circle-linear"></span></button>
                 </div>
                 <form class="ajax" action="{{ route('owner.maintenance-request.store') }}" method="POST"
                     data-handler="getShowMessage">
@@ -148,7 +148,7 @@
                                     <div class="custom-datepicker-inner position-relative">
                                         <input type="text" class="datepicker form-control start_date"
                                                name="created_date" autocomplete="off" placeholder="dd-mm-yy" required>
-                                        <i class="ri-calendar-2-line"></i>
+                                        <i class="iconify" data-icon="solar:calendar-linear"></i>
                                     </div>
                                 </div>
                             </div>
@@ -185,7 +185,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="editModalLabel">{{ __('Edit Maintenance Request') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                            class="iconify" data-icon="akar-icons:cross"></span></button>
+                            class="iconify" data-icon="solar:close-circle-linear"></span></button>
                 </div>
                 <form class="ajax" action="{{ route('owner.maintenance-request.store') }}" method="POST"
                     data-handler="getShowMessage">
@@ -240,7 +240,7 @@
                                         <div class="custom-datepicker-inner position-relative">
                                             <input type="text" class="datepicker form-control created_date"
                                                    name="created_date" autocomplete="off" placeholder="dd-mm-yy" required>
-                                            <i class="ri-calendar-2-line"></i>
+                                            <i class="iconify" data-icon="solar:calendar-linear"></i>
                                         </div>
                                     </div>
                                 </div>
@@ -278,7 +278,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="viewModalLabel">{{ __('Details') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                            class="iconify" data-icon="akar-icons:cross"></span></button>
+                            class="iconify" data-icon="solar:close-circle-linear"></span></button>
                 </div>
                 <form class="ajax" action="{{ route('owner.maintenance-request.status.change') }}" method="POST"
                     data-handler="getShowMessage">
@@ -308,7 +308,7 @@
                                                 <div class="custom-datepicker-inner position-relative">
                                                     <input type="text" class="datepicker form-control resolved_date" name="resolved_date"
                                                            autocomplete="off" placeholder="dd-mm-yy">
-                                                    <i class="ri-calendar-2-line"></i>
+                                                    <i class="iconify" data-icon="solar:calendar-linear"></i>
                                                 </div>
                                             </div>
                                         </div>

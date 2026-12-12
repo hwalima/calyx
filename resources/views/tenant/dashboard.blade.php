@@ -21,7 +21,7 @@
                             <div class="dashboard-feature-item bg-off-white theme-border radius-4 p-20 mb-25">
                                 <div
                                     class="dashboard-feature-item-icon-wrap font-20 d-flex align-items-center justify-content-center bg-white radius-4">
-                                    <span class="iconify orange-color" data-icon="bxs:home-circle"></span>
+                                    <span class="iconify orange-color" data-icon="solar:home-2-bold-duotone"></span>
                                 </div>
                                 <p class="mt-2">{{ $unit->unit_name }}</p>
                                 <h2 class="mt-1">{{ $property->name }}</h2>
@@ -31,7 +31,7 @@
                             <div class="dashboard-feature-item bg-off-white theme-border radius-4 p-20 mb-25">
                                 <div
                                     class="dashboard-feature-item-icon-wrap font-20 d-flex align-items-center justify-content-center bg-white radius-4">
-                                    <span class="iconify orange-color" data-icon="bxs:home-circle"></span>
+                                    <span class="iconify orange-color" data-icon="solar:home-2-bold-duotone"></span>
                                 </div>
                                 <p class="mt-2">{{ __('Current Rent') }}</p>
                                 <h2 class="mt-1">{{ currencyPrice($tenant->general_rent) }}</h2>
@@ -41,7 +41,7 @@
                             <div class="dashboard-feature-item bg-off-white theme-border radius-4 p-20 mb-25">
                                 <div
                                     class="dashboard-feature-item-icon-wrap font-20 d-flex align-items-center justify-content-center bg-white radius-4">
-                                    <span class="iconify red-color" data-icon="dashicons:tickets-alt"></span>
+                                    <span class="iconify red-color" data-icon="solar:ticket-linear"></span>
                                 </div>
                                 <p class="mt-2">{{ __('Total Tickets') }}</p>
                                 <h2 class="mt-1">{{ $totalTickets }}</h2>

@@ -168,7 +168,7 @@
                                                                                                 class="avatar-title rounded-circle"
                                                                                                 title="{{ __('Upload Image') }}">
                                                                                                 <i
-                                                                                                    class="ri-camera-fill"></i>
+                                                                                                    class="iconify" data-icon="solar:camera-bold"></i>
                                                                                             </span>
                                                                                         </label>
                                                                                     </div>
@@ -206,7 +206,7 @@
                                                                                                 class="avatar-title rounded-circle"
                                                                                                 title="{{ __('Upload Image') }}">
                                                                                                 <i
-                                                                                                    class="ri-camera-fill"></i>
+                                                                                                    class="iconify" data-icon="solar:camera-bold"></i>
                                                                                             </span>
                                                                                         </label>
                                                                                     </div>
@@ -242,7 +242,7 @@
                                                                                                 class="avatar-title rounded-circle"
                                                                                                 title="{{ __('Upload Image') }}">
                                                                                                 <i
-                                                                                                    class="ri-camera-fill"></i>
+                                                                                                    class="iconify" data-icon="solar:camera-bold"></i>
                                                                                             </span>
                                                                                         </label>
                                                                                     </div>
@@ -278,7 +278,7 @@
                                                                                                 class="avatar-title rounded-circle"
                                                                                                 title="{{ __('Upload Image') }}">
                                                                                                 <i
-                                                                                                    class="ri-camera-fill"></i>
+                                                                                                    class="iconify" data-icon="solar:camera-bold"></i>
                                                                                             </span>
                                                                                         </label>
                                                                                     </div>
@@ -328,7 +328,7 @@
                                                                                 class="signin-profile-photo-edit avatar-xs">
                                                                                 <span class="avatar-title rounded-circle"
                                                                                     title="{{ __('Upload Image') }}">
-                                                                                    <i class="ri-camera-fill"></i>
+                                                                                    <i class="iconify" data-icon="solar:camera-bold"></i>
                                                                                 </span>
                                                                             </label>
                                                                         </div>

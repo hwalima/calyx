@@ -69,7 +69,7 @@
                                                                         <button class="p-1 tbl-action-btn deleteItem"
                                                                             data-formid="delete_row_form_{{ $unit->id }}">
                                                                             <span class="iconify"
-                                                                                data-icon="ep:delete-filled"></span>
+                                                                                data-icon="solar:trash-bin-trash-linear"></span>
                                                                         </button>
                                                                         <form
                                                                             action="{{ route('owner.property.unit.delete', [$unit->id]) }}"
@@ -81,7 +81,7 @@
                                                                         </form>
                                                                     @else
                                                                         <a href="{{route('owner.tenant.details', [$unit->tenantId, 'tab' => 'profile'])}}">
-                                                                            <span class="iconify" data-icon="carbon:view-filled"></span>
+                                                                            <span class="iconify" data-icon="solar:eye-linear"></span>
                                                                         </a>
                                                                     @endif
                                                                 </td>

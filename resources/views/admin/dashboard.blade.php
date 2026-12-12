@@ -21,7 +21,7 @@
                             <div class="dashboard-feature-item bg-off-white theme-border radius-4 p-20 mb-25">
                                 <div
                                     class="dashboard-feature-item-icon-wrap font-20 d-flex align-items-center justify-content-center bg-white radius-4">
-                                    <span class="iconify orange-color" data-icon="material-symbols:patient-list"></span>
+                                    <span class="iconify orange-color" data-icon="solar:clipboard-list-linear"></span>
                                 </div>
                                 <p class="mt-2">{{ __('Total Owner') }}</p>
                                 <h2 class="mt-1">{{ $totalOwner }}</h2>
@@ -32,7 +32,7 @@
                             <div class="dashboard-feature-item bg-off-white theme-border radius-4 p-20 mb-25">
                                 <div
                                     class="dashboard-feature-item-icon-wrap font-20 d-flex align-items-center justify-content-center bg-white radius-4">
-                                    <span class="iconify primary-color" data-icon="bxs:home-circle"></span>
+                                    <span class="iconify primary-color" data-icon="solar:home-2-bold-duotone"></span>
                                 </div>
                                 <p class="mt-2">{{ __('Total Property') }}</p>
                                 <h2 class="mt-1">{{ $totalProperty }}</h2>
@@ -43,7 +43,7 @@
                             <div class="dashboard-feature-item bg-off-white theme-border radius-4 p-20 mb-25">
                                 <div
                                     class="dashboard-feature-item-icon-wrap font-20 d-flex align-items-center justify-content-center bg-white radius-4">
-                                    <span class="iconify orange-color" data-icon="material-symbols:garage-home"></span>
+                                    <span class="iconify orange-color" data-icon="solar:home-smile-bold-duotone"></span>
                                 </div>
                                 <p class="mt-2">{{ __('Total Unit') }}</p>
                                 <h2 class="mt-1">{{ $totalUnit }}</h2>
@@ -54,7 +54,7 @@
                             <div class="dashboard-feature-item bg-off-white theme-border radius-4 p-20 mb-25">
                                 <div
                                     class="dashboard-feature-item-icon-wrap font-20 d-flex align-items-center justify-content-center bg-white radius-4">
-                                    <span class="iconify green-color" data-icon="mdi:user"></span>
+                                    <span class="iconify green-color" data-icon="solar:user-bold-duotone"></span>
                                 </div>
                                 <p class="mt-2">{{ __('Total Tenant') }}</p>
                                 <h2 class="mt-1">{{ $totalTenant }}</h2>
@@ -122,7 +122,7 @@
                                                     <div>
                                                         <a class="theme-link font-14 font-medium d-flex align-items-center justify-content-center mt-20"
                                                             href="{{ route('admin.subscriptions.orders') }}">
-                                                            {{ __('View All') }}<i class="ri-arrow-right-line ms-2"></i>
+                                                            {{ __('View All') }}<i class="iconify ms-2" data-icon="solar:arrow-right-linear"></i>
                                                         </a>
                                                     </div>
 
@@ -142,7 +142,7 @@
                                                     <div>
                                                         <a class="theme-link font-14 font-medium d-flex align-items-center justify-content-center"
                                                             href="{{ route('admin.packages.index') }}">
-                                                            {{ __('View All') }}<i class="ri-arrow-right-line ms-2"></i>
+                                                            {{ __('View All') }}<i class="iconify ms-2" data-icon="solar:arrow-right-linear"></i>
                                                         </a>
                                                     </div>
                                                 </div>

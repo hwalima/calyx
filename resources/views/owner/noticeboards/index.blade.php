@@ -75,7 +75,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="addNoticeModalLabel">{{ __('Add Notice Board') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                            class="iconify" data-icon="akar-icons:cross"></span></button>
+                            class="iconify" data-icon="solar:close-circle-linear"></span></button>
                 </div>
                 <form class="ajax" action="{{ route('owner.noticeboard.store') }}" method="POST"
                     enctype="multipart/form-data" data-handler="getShowMessage">
@@ -139,7 +139,7 @@
                                         <div class="custom-datepicker-inner position-relative">
                                             <input type="text" class="datepicker form-control start_date"
                                                 name="start_date" autocomplete="off" placeholder="dd-mm-yy">
-                                            <i class="ri-calendar-2-line"></i>
+                                            <i class="iconify" data-icon="solar:calendar-linear"></i>
                                         </div>
                                     </div>
                                 </div>
@@ -150,7 +150,7 @@
                                         <div class="custom-datepicker-inner position-relative">
                                             <input type="text" class="datepicker form-control end_date"
                                                 name="end_date" autocomplete="off" placeholder="dd-mm-yy">
-                                            <i class="ri-calendar-2-line"></i>
+                                            <i class="iconify" data-icon="solar:calendar-linear"></i>
                                         </div>
                                     </div>
                                 </div>
@@ -183,7 +183,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="editNoticeModalLabel">{{ __('Edit Notice Board') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                            class="iconify" data-icon="akar-icons:cross"></span></button>
+                            class="iconify" data-icon="solar:close-circle-linear"></span></button>
                 </div>
                 <form class="ajax" action="{{ route('owner.noticeboard.store') }}" method="POST"
                     enctype="multipart/form-data" data-handler="getShowMessage">
@@ -249,7 +249,7 @@
                                         <div class="custom-datepicker-inner position-relative">
                                             <input type="text" class="datepicker form-control start_date"
                                                 name="start_date" autocomplete="off" placeholder="dd-mm-yy">
-                                            <i class="ri-calendar-2-line"></i>
+                                            <i class="iconify" data-icon="solar:calendar-linear"></i>
                                         </div>
                                     </div>
                                 </div>
@@ -260,7 +260,7 @@
                                         <div class="custom-datepicker-inner position-relative">
                                             <input type="text" class="datepicker form-control end_date"
                                                 name="end_date" autocomplete="off" placeholder="dd-mm-yy">
-                                            <i class="ri-calendar-2-line"></i>
+                                            <i class="iconify" data-icon="solar:calendar-linear"></i>
                                         </div>
                                     </div>
                                 </div>
@@ -295,7 +295,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="viewNoticeBoardtDetailsModalLabel">{{ __('Notice') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                            class="iconify" data-icon="akar-icons:cross"></span></button>
+                            class="iconify" data-icon="solar:close-circle-linear"></span></button>
                 </div>
                 <div class="modal-body pb-0">
                     <div class="view-information-page-modal-content">
@@ -352,7 +352,7 @@
                                     <h5 class="me-3">{{ __('File') }}</h5>
                                     <div class="d-inline-flex">
                                         <a href="" class="uploaded-document-icon font-20 theme-link me-2 image"
-                                            title="Download" download=""><i class="ri-download-2-line"></i></a>
+                                            title="Download" download=""><i class="iconify" data-icon="solar:download-minimalistic-linear"></i></a>
                                     </div>
                                 </div>
                             </div>

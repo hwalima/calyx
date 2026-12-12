@@ -82,7 +82,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="viewTenantInformationModalLabel">{{ __('Information') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                            class="iconify" data-icon="akar-icons:cross"></span></button>
+                            class="iconify" data-icon="solar:close-circle-linear"></span></button>
                 </div>
                 <div class="modal-body">
                     <div class="view-information-page-modal-content">

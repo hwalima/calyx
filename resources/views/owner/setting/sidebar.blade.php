@@ -5,49 +5,49 @@
                 <li>
                     <a href="{{ route('owner.setting.gateway.index') }}"
                         class="account-settings-menu-item {{ @$subGatewaySettingActiveClass }}">
-                        <div class="d-flex"><span class="iconify" data-icon="fluent:payment-16-regular"></span></div>
+                        <div class="d-flex"><span class="iconify" data-icon="solar:card-linear"></span></div>
                         {{ __('Payment Gateway') }}
                     </a>
                 </li>
                 <li>
                     <a href="{{ route('owner.setting.expense-type.index') }}"
                         class="account-settings-menu-item {{ @$subExpenseTypeActiveClass }}">
-                        <div class="d-flex"><i class="ri-file-list-line"></i></div>
+                        <div class="d-flex"><i class="iconify" data-icon="solar:checklist-minimalistic-linear"></i></div>
                         {{ __('Expense Type') }}
                     </a>
                 </li>
                 <li>
                     <a href="{{ route('owner.setting.ticket-topic.index') }}"
                         class="account-settings-menu-item {{ @$subTicketTopicActiveClass }}">
-                        <div class="d-flex"><span class="iconify" data-icon="bi:bookmark-dash"></span></div>
+                        <div class="d-flex"><span class="iconify" data-icon="solar:bookmark-linear"></span></div>
                         {{ __('Tickets Topic') }}
                     </a>
                 </li>
                 <li>
                     <a href="{{ route('owner.setting.tax-setting') }}"
                         class="account-settings-menu-item {{ @$subTaxSettingActiveClass }}">
-                        <div class="d-flex"><span class="iconify" data-icon="ant-design:percentage-outlined"></span></div>
+                        <div class="d-flex"><span class="iconify" data-icon="solar:sale-linear"></span></div>
                         {{ __('Tax Setting') }}
                     </a>
                 </li>
                 <li>
                     <a href="{{ route('owner.setting.invoice-type.index') }}"
                         class="account-settings-menu-item {{ @$subInvoiceTypeActiveClass }}">
-                        <div class="d-flex"><span class="iconify" data-icon="vaadin:file-text-o"></span></div>
+                        <div class="d-flex"><span class="iconify" data-icon="solar:document-text-linear"></span></div>
                         {{ __('Invoice Type') }}
                     </a>
                 </li>
                 <li>
                     <a href="{{ route('owner.setting.document-config.index') }}"
                         class="account-settings-menu-item {{ @$subDocumentConfigActiveClass }}">
-                        <div class="d-flex"><span class="iconify" data-icon="carbon:cloud-satellite-config"></span></div>
+                        <div class="d-flex"><span class="iconify" data-icon="solar:server-square-linear"></span></div>
                         {{ __('Document Config') }}
                     </a>
                 </li>
                 <li>
                     <a href="{{ route('owner.setting.maintenance-issue.index') }}"
                         class="account-settings-menu-item {{ @$subMaintenanceIssueActiveClass }}">
-                        <div class="d-flex"><span class="iconify" data-icon="mdi:git-issue"></span></div>
+                        <div class="d-flex"><span class="iconify" data-icon="solar:danger-circle-linear"></span></div>
                         {{ __('Maintenance Issue') }}
                     </a>
                 </li>

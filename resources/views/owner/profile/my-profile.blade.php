@@ -54,7 +54,7 @@
                                                                 class="default-profile-photo-edit avatar-xs">
                                                                 <span class="avatar-title rounded-circle"
                                                                     title="Change Image">
-                                                                    <i class="ri-camera-fill"></i>
+                                                                    <i class="iconify" data-icon="solar:camera-bold"></i>
                                                                 </span>
                                                             </label>
                                                         </div>

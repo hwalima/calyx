@@ -115,7 +115,7 @@
                                                         {{ getOption($code . '_current_version', 'Not installed') }}
                                                         <i data-bs-toggle="tooltip" data-bs-placement="top"
                                                             title="Addon Current Version"
-                                                            class="fa fa-warning text-danger"></i>
+                                                            class="iconify text-danger" data-icon="solar:danger-triangle-linear"></i>
                                                         <a href="{{ $codecanyon_url }}"
                                                             class="link-info">{{ __('Download Addon') }}</a>
                                                     @endif
@@ -148,7 +148,7 @@
                                                     @else
                                                         {{ getOption('current_version') }} <i data-bs-toggle="tooltip"
                                                             data-bs-placement="top" title="Application Current Version"
-                                                            class="fa fa-warning text-danger"></i>
+                                                            class="iconify text-danger" data-icon="solar:danger-triangle-linear"></i>
                                                         <a href="{{ route('admin.file-version-update') }}"
                                                             class="link-info">{{ __('Update') }}</a>
                                                     @endif
@@ -175,7 +175,7 @@
                                                     <td colspan="2">
                                                         <div class="d-flex justify-content-center">
                                                             <span class="btn btn-success mb-4 p-2" id="dz-clickable">
-                                                                <i class="fa fa-upload"></i>
+                                                                <i class="iconify" data-icon="solar:upload-minimalistic-linear"></i>
                                                                 <span>{{ __('Upload Addon') }}</span>
                                                             </span>
                                                             <div class="files" id="previews">
@@ -200,7 +200,7 @@
                                                                                     <div id="actions">
                                                                                         <button
                                                                                             class="btn btn-blue start start-btn p-2">
-                                                                                            <i class="fa fa-upload"></i>
+                                                                                            <i class="iconify" data-icon="solar:upload-minimalistic-linear"></i>
                                                                                             <span>{{ __('Start') }}</span>
                                                                                         </button>
                                                                                         <button id="cancel-btn"
@@ -211,7 +211,7 @@
                                                                                         <a data-url="{{ route('admin.addon.execute') }}"
                                                                                             class="update-execute-btn btn btn-outline-success p-2 rounded-3 delete-btn">
                                                                                             <i
-                                                                                                class="fa fa-download mr-1"></i>
+                                                                                                class="iconify mr-1" data-icon="solar:download-minimalistic-linear"></i>
                                                                                             {{ __('Install') }}
                                                                                         </a>
                                                                                     </div>
@@ -255,7 +255,7 @@
                                                         <td>
                                                             <a data-url="{{ route('admin.addon.execute') }}"
                                                                 class="update-execute-btn btn btn-outline-success p-2 rounded-3">
-                                                                <i class="fa fa-download mr-1"></i>
+                                                                <i class="iconify mr-1" data-icon="solar:download-minimalistic-linear"></i>
                                                                 {{ __('Install') }}
                                                             </a>
                                                         </td>

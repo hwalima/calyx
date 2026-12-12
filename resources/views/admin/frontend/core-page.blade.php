@@ -90,12 +90,12 @@
                                                                                 data-id="{{ $corePage->id }}"
                                                                                 title="{{ __('Edit') }}"><span
                                                                                     class="iconify"
-                                                                                    data-icon="clarity:note-edit-solid"></span>
+                                                                                    data-icon="solar:pen-new-square-linear"></span>
                                                                             </button>
                                                                             <button class="p-1 tbl-action-btn deleteItem"
                                                                                 data-formid="delete_row_form_{{ $corePage->id }}">
                                                                                 <span class="iconify"
-                                                                                    data-icon="ep:delete-filled"></span>
+                                                                                    data-icon="solar:trash-bin-trash-linear"></span>
                                                                             </button>
                                                                             <form
                                                                                 action="{{ route('admin.how-it-work.destroy', [$corePage->id]) }}"
@@ -130,7 +130,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="addModalLabel">{{ __('Add Advance Feature') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                            class="iconify" data-icon="akar-icons:cross"></span>
+                            class="iconify" data-icon="solar:close-circle-linear"></span>
                     </button>
                 </div>
                 <form class="ajax" action="{{ route('admin.core-page.store') }}" method="post"
@@ -195,7 +195,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="editModalLabel">{{ __('Edit Advance Feature') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                            class="iconify" data-icon="akar-icons:cross"></span>
+                            class="iconify" data-icon="solar:close-circle-linear"></span>
                     </button>
                 </div>
                 <form class="ajax" action="{{ route('admin.core-page.store') }}" method="post"

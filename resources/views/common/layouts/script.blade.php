@@ -39,6 +39,7 @@
 
 <script src="{{ asset('assets/sweetalert2/sweetalert2.all.js') }}"></script>
 <script src="{{ asset('assets/js/toastr.min.js') }}"></script>
+<script src="{{ asset('assets/js/calyx.js') }}?v={{ @filemtime(public_path('assets/js/calyx.js')) }}"></script>
 <script src="{{ asset('assets/js/custom/common.js') }}"></script>
 <script src="{{ asset('assets/js/moment.js') }}"></script>
 <script src="{{ asset('assets/js/dropify.js') }}"></script>
@@ -46,6 +47,7 @@
 <input type="hidden" id="deleteText" value="{{__("You won't be able to revert this!")}}">
 <input type="hidden" id="subscriptionCancelTitle" value="{{__("Sure! You want to cancel?")}}">
 <input type="hidden" id="subscriptionCancelText" value="{{__("You won't be able to revert this!")}}">
+<input type="hidden" id="cancelConfirmButtonText" value="{{__("Yes, continue")}}">
 <!-- Select2 -->
 <script src="{{ asset('assets/js/select2.min.js') }}"></script>
 

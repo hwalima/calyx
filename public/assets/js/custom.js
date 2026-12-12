@@ -128,8 +128,8 @@
        loop:false,
        dots: false,
        navText: [
-        "<i class='ri-arrow-left-line'></i>",
-        "<i class='ri-arrow-right-line'></i>",
+        "<i class='iconify' data-icon='solar:arrow-left-linear'></i>",
+        "<i class='iconify' data-icon='solar:arrow-right-linear'></i>",
       ],
        margin: 25,
        autoHeight: false,

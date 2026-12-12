@@ -64,7 +64,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="addModalLabel"><span class="modalTitle">{{ __('Add Package') }}</span></h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                            class="iconify" data-icon="akar-icons:cross"></span></button>
+                            class="iconify" data-icon="solar:close-circle-linear"></span></button>
                 </div>
                 <form class="ajax" action="{{ route('admin.packages.store') }}" method="post"
                     enctype="multipart/form-data" data-handler="getShowMessage">
@@ -188,7 +188,7 @@
                                     <label
                                         class="label-text-title color-heading font-medium mb-2">{{ __('Other Fields') }}</label>
                                     <button type="button" class="btn btn-info px-1 addOtherField"><i
-                                            class="fa fa-plus"></i></button>
+                                            class="iconify" data-icon="solar:add-circle-linear"></i></button>
                                     <hr class="my-2">
                                     <div class="otherFields">
                                         <div class="input-group">
@@ -269,7 +269,7 @@
                     <h4 class="modal-title" id="editModalLabel"><span class="modalTitle">{{ __('Edit Package') }}</span>
                     </h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                            class="iconify" data-icon="akar-icons:cross"></span></button>
+                            class="iconify" data-icon="solar:close-circle-linear"></span></button>
                 </div>
                 <form class="ajax" action="{{ route('admin.packages.store') }}" method="post"
                     enctype="multipart/form-data" data-handler="getShowMessage">
@@ -394,7 +394,7 @@
                                     <label
                                         class="label-text-title color-heading font-medium mb-2">{{ __('Other Fields') }}</label>
                                     <button type="button" class="btn btn-info px-1 addOtherField"><i
-                                            class="fa fa-plus"></i></button>
+                                            class="iconify" data-icon="solar:add-circle-linear"></i></button>
                                     <hr class="my-2">
                                     <div class="otherFields">
                                     </div>

@@ -16,8 +16,8 @@ var dt = $('#tenantReportDataTable').DataTable({
     language: {
         'paginate':
         {
-            'previous': '<span class="iconify" data-icon="icons8:angle-left"></span>',
-            'next': '<span class="iconify" data-icon="icons8:angle-right"></span>'
+            'previous': '<span class="iconify" data-icon="solar:alt-arrow-left-linear"></span>',
+            'next': '<span class="iconify" data-icon="solar:alt-arrow-right-linear"></span>'
         }
     },
     dom: '<"row"<"col-xxl-4 col-xl-3 col-md-6"l><"col-xxl-4 col-xl-5 col-md-6"B><"col-xl-4 tenantReportDataTable-search"f>>tr<"bottom"<"row"<"col-sm-6"i><"col-sm-6"p>>><"clear">',

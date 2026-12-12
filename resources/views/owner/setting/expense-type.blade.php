@@ -69,13 +69,13 @@
                                                                             <a class="p-1 tbl-action-btn edit"
                                                                                 data-item="{{ $expenseType }}"
                                                                                 title="Edit"><span class="iconify"
-                                                                                    data-icon="clarity:note-edit-solid"></span>
+                                                                                    data-icon="solar:pen-new-square-linear"></span>
                                                                             </a>
                                                                             <a href="#"
                                                                                 class="p-1 tbl-action-btn deleteItem"
                                                                                 data-formid="delete_row_form_{{ $expenseType->id }}"
                                                                                 title="Delete"><span class="iconify"
-                                                                                    data-icon="ep:delete-filled"></span></a>
+                                                                                    data-icon="solar:trash-bin-trash-linear"></span></a>
                                                                             <form
                                                                                 action="{{ route('owner.setting.expense-type.destroy', [$expenseType->id]) }}"
                                                                                 method="post"
@@ -109,7 +109,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="addModalLabel">{{ __('Add Expense Type') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                            class="iconify" data-icon="akar-icons:cross"></span>
+                            class="iconify" data-icon="solar:close-circle-linear"></span>
                     </button>
                 </div>
                 <form class="ajax" action="{{ route('owner.setting.expense-type.store') }}" method="post"
@@ -149,7 +149,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="editModalLabel">{{ __('Edit Expense Type') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                            class="iconify" data-icon="akar-icons:cross"></span>
+                            class="iconify" data-icon="solar:close-circle-linear"></span>
                     </button>
                 </div>
                 <form class="ajax" action="{{ route('owner.setting.expense-type.store') }}" method="post"

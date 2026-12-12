@@ -5,35 +5,35 @@
 
                 <li>
                     <a href="{{ route('maintainer.dashboard') }}">
-                        <i class="ri-dashboard-line"></i>
+                        <i class="cx-nav-ic"><span class="iconify" data-icon="solar:widget-5-bold-duotone"></span></i>
                         <span>{{ __('Dashboard') }}</span>
                     </a>
                 </li>
 
                 <li>
                     <a href="{{ route('maintainer.ticket.index') }}">
-                        <i class="ri-bookmark-2-line"></i>
+                        <i class="cx-nav-ic"><span class="iconify" data-icon="solar:ticket-bold-duotone"></span></i>
                         <span>{{ __('Tickets') }}</span>
                     </a>
                 </li>
 
                 <li>
                     <a href="{{ route('maintainer.information.index') }}">
-                        <i class="ri-folder-info-line"></i>
+                        <i class="cx-nav-ic"><span class="iconify" data-icon="solar:notebook-bookmark-bold-duotone"></span></i>
                         <span>{{ __('Information') }}</span>
                     </a>
                 </li>
 
                 <li>
                     <a href="{{ route('maintainer.maintenance-request.index') }}">
-                        <i class="ri-tools-fill"></i>
+                        <i class="cx-nav-ic"><span class="iconify" data-icon="solar:wrench-bold-duotone"></span></i>
                         <span>{{ __('Maintenance Request') }}</span>
                     </a>
                 </li>
 
                 <li>
                     <a href="javascript: void(0);" class="has-arrow">
-                        <i class="ri-account-circle-line"></i>
+                        <i class="cx-nav-ic"><span class="iconify" data-icon="solar:user-circle-bold-duotone"></span></i>
                         <span>{{ __('Profile') }}</span>
                     </a>
                     <ul class="sub-menu" aria-expanded="false">
@@ -45,4 +45,5 @@
             </ul>
         </div>
     </div>
+    @include('common.layouts.sidebar-user')
 </div>

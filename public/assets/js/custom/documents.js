@@ -133,8 +133,8 @@ var dt;
         },
         language: {
             'paginate': {
-                'previous': '<span class="iconify" data-icon="icons8:angle-left"></span>',
-                'next': '<span class="iconify" data-icon="icons8:angle-right"></span>'
+                'previous': '<span class="iconify" data-icon="solar:alt-arrow-left-linear"></span>',
+                'next': '<span class="iconify" data-icon="solar:alt-arrow-right-linear"></span>'
             }
         },
         columns: [{

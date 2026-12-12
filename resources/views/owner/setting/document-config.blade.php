@@ -113,14 +113,14 @@
                                                                                 data-id="{{ $kycConfig->id }}"
                                                                                 title="{{ __('Edit') }}">
                                                                                 <span class="iconify"
-                                                                                    data-icon="clarity:note-edit-solid"></span>
+                                                                                    data-icon="solar:pen-new-square-linear"></span>
                                                                             </a>
                                                                             <a href="#"
                                                                                 class="p-1 tbl-action-btn deleteItem"
                                                                                 data-formid="delete_row_form_{{ $kycConfig->id }}"
                                                                                 title="{{ __('Delete') }}"><span
                                                                                     class="iconify"
-                                                                                    data-icon="ep:delete-filled"></span></a>
+                                                                                    data-icon="solar:trash-bin-trash-linear"></span></a>
                                                                             <form
                                                                                 action="{{ route('owner.setting.document-config.delete', [$kycConfig->id]) }}"
                                                                                 method="post"
@@ -154,7 +154,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="addModalLabel">{{ __('Add Document Config') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                        <span class="iconify" data-icon="akar-icons:cross"></span>
+                        <span class="iconify" data-icon="solar:close-circle-linear"></span>
                     </button>
                 </div>
                 <form class="ajax" action="{{ route('owner.setting.document-config.store') }}" method="POST"
@@ -225,7 +225,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="editModalLabel">{{ __('Edit Document Config') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                        <span class="iconify" data-icon="akar-icons:cross"></span>
+                        <span class="iconify" data-icon="solar:close-circle-linear"></span>
                     </button>
                 </div>
                 <form class="ajax" action="{{ route('owner.setting.document-config.store') }}" method="POST"

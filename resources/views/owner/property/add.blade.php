@@ -42,27 +42,27 @@
                                             <ul id="progressbar" class="text-center">
                                                 <li class="active" id="accountInformationStep">
                                                     <span class="form-stepper-nav-icon"><i
-                                                            class="ri-home-4-fill"></i></span>
+                                                            class="iconify" data-icon="solar:home-bold-duotone"></i></span>
                                                     <span>{{ __('Property Information') }}</span>
                                                 </li>
                                                 <li id="locationStep">
                                                     <span class="form-stepper-nav-icon"><i
-                                                            class="ri-map-pin-2-fill"></i></span>
+                                                            class="iconify" data-icon="solar:map-point-bold-duotone"></i></span>
                                                     <span>{{ __('Location') }}</span>
                                                 </li>
                                                 <li id="unitStep">
                                                     <span class="form-stepper-nav-icon"><i
-                                                            class="ri-layout-4-fill"></i></span>
+                                                            class="iconify" data-icon="solar:widget-4-bold-duotone"></i></span>
                                                     <span>{{ __('Unit') }}</span>
                                                 </li>
                                                 <li id="rentChargesStep">
                                                     <span class="form-stepper-nav-icon"><i
-                                                            class="ri-file-text-fill"></i></span>
+                                                            class="iconify" data-icon="solar:document-text-bold-duotone"></i></span>
                                                     <span>{{ __('Rent & Charges') }}</span>
                                                 </li>
                                                 <li id="imageStep">
                                                     <span class="form-stepper-nav-icon"><i
-                                                            class="ri-image-add-fill"></i></span>
+                                                            class="iconify" data-icon="solar:gallery-add-bold-duotone"></i></span>
                                                     <span>{{ __('Image') }}</span>
                                                 </li>
                                             </ul>

@@ -67,7 +67,7 @@
                                                                 <a class="dropdown-toggle dropdown-toggle-nocaret"
                                                                     href="#" data-bs-toggle="dropdown"
                                                                     aria-expanded="false">
-                                                                    <i class="ri-more-2-fill"></i>
+                                                                    <i class="iconify" data-icon="solar:menu-dots-bold"></i>
                                                                 </a>
                                                                 <ul
                                                                     class="dropdown-menu {{ selectedLanguage()->rtl == 1 ? 'dropdown-menu-start' : 'dropdown-menu-end' }}">
@@ -97,7 +97,7 @@
 
                                                     <div class="property-item-address d-flex mt-15">
                                                         <div class="flex-shrink-0 font-13">
-                                                            <i class="ri-map-pin-2-fill"></i>
+                                                            <i class="iconify" data-icon="solar:map-point-bold-duotone"></i>
                                                         </div>
                                                         <div class="flex-grow-1 ms-1">
                                                             <p>{{ $property->propertyDetail?->address }}</p>
@@ -107,17 +107,17 @@
                                                         class="property-item-info d-flex mt-15 flex-wrap bg-white theme-border py-3 px-2 radius-4">
                                                         <div class="property-info-item font-13">
                                                             <i
-                                                                class="ri-home-5-fill me-1 "></i>{{ $property->number_of_unit }}
+                                                                class="iconify me-1" data-icon="solar:home-2-bold-duotone"></i>{{ $property->number_of_unit }}
                                                             {{ __('Unit') }}
                                                         </div>
                                                         <div class="property-info-item font-13">
                                                             <i
-                                                                class="ri-dashboard-fill me-1 "></i>{{ propertyTotalRoom($property->id) }}
+                                                                class="iconify me-1" data-icon="solar:widget-2-bold-duotone"></i>{{ propertyTotalRoom($property->id) }}
                                                             {{ __('rooms') }}
                                                         </div>
                                                         <div class="property-info-item font-13">
                                                             <i
-                                                                class="ri-checkbox-circle-fill me-1 "></i>{{ $property->available_unit }}
+                                                                class="iconify me-1" data-icon="solar:check-circle-bold-duotone"></i>{{ $property->available_unit }}
                                                             {{ __('Available') }}
                                                         </div>
                                                     </div>

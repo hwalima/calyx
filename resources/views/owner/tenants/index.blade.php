@@ -95,7 +95,7 @@
                                                         <a href="{{ route('owner.tenant.edit', $tenant->id) }}"
                                                             class="p-1 tbl-action-btn" title="{{ __('Edit') }}"><span
                                                                 class="iconify"
-                                                                data-icon="material-symbols:edit-square-outline"></span></a>
+                                                                data-icon="solar:pen-new-square-linear"></span></a>
                                                     </div>
                                                     <div class="tenants-item-info bg-white radius-4 theme-border">
                                                         <div class="border-bottom tenants-item-info-box">
@@ -106,7 +106,7 @@
                                                                 </div>
                                                                 <div class="col-md-7">
                                                                     <div class="tenants-info-right font-13 text-end"><i
-                                                                            class="ri-phone-fill me-2"></i><a
+                                                                            class="iconify me-2" data-icon="solar:phone-bold"></i><a
                                                                             href="tel:{{ $tenant->contact_number }}">{{ $tenant->contact_number }}</a>
                                                                     </div>
                                                                 </div>

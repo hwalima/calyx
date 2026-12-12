@@ -104,7 +104,7 @@
                     <div class="modal-header">
                         <h4 class="modal-title" id="addMaintainerModalLabel">{{ __('Add Maintainer') }}</h4>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                                class="iconify" data-icon="akar-icons:cross"></span></button>
+                                class="iconify" data-icon="solar:close-circle-linear"></span></button>
                     </div>
                     <div class="modal-body">
                         <!-- Modal Inner Form Box Start -->
@@ -122,7 +122,7 @@
                                             <label for="maintainer-profile-img-file-input"
                                                 class="maintainer-profile-photo-edit avatar-xs">
                                                 <span class="avatar-title rounded-circle" title="Upload Image">
-                                                    <i class="ri-camera-fill"></i>
+                                                    <i class="iconify" data-icon="solar:camera-bold"></i>
                                                 </span>
                                             </label>
                                         </div>

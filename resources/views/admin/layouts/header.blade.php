@@ -23,10 +23,11 @@
                 </a>
             </div>
             <button type="button" class="btn-sm px-3 font-24 header-item" id="vertical-menu-btn">
-                <i class="ri-indent-decrease"></i>
+                <i class="iconify" data-icon="solar:hamburger-menu-linear"></i>
             </button>
         </div>
         <div class="d-flex">
+            @include('common.layouts.theme-toggle')
             <div class="dropdown d-inline-block">
                 <button type="button" class="header-item noti-icon" id="page-header-languages-dropdown"
                     data-bs-toggle="dropdown" aria-expanded="false">
@@ -52,7 +53,7 @@
             <div class="dropdown d-inline-block">
                 <button type="button" class="header-item noti-icon" id="page-header-notifications-dropdown"
                     data-bs-toggle="dropdown" aria-expanded="false">
-                    <i class="ri-notification-2-fill"></i>
+                    <i class="iconify" data-icon="solar:bell-bing-bold-duotone"></i>
                     <span class="noti-dot pulse"></span>
                 </button>
                 <div class="dropdown-menu dropdown-menu-lg {{ selectedLanguage()->rtl == 1 ? 'dropdown-menu-start' : 'dropdown-menu-end' }} p-0"
@@ -77,7 +78,7 @@
                                         <h6 class="mb-1">{{ $notification->first_name }}</h6>
                                         <div class="">
                                             <p class="mb-1">{{ $notification->title }}</p>
-                                            <p class="mb-0 font-12"><i class="mdi mdi-clock-outline"></i>
+                                            <p class="mb-0 font-12"><i class="iconify" data-icon="solar:clock-circle-linear"></i>
                                                 {{ $notification->created_at->diffForHumans() }}
                                             </p>
                                         </div>
@@ -103,17 +104,17 @@
                     <img class="rounded-circle avatar-xs fit-image header-profile-user"
                         src="{{ auth()->user()->image }}" alt="Header Avatar">
                     <span class="d-none d-xl-inline-block ms-1 font-medium">{{ auth()->user()->name }}</span>
-                    <i class="mdi mdi-chevron-down d-xl-inline-block"></i>
+                    <i class="iconify d-xl-inline-block" data-icon="solar:alt-arrow-down-linear"></i>
                 </button>
                 <div class="dropdown-menu {{ selectedLanguage()->rtl == 1 ? 'dropdown-menu-start' : 'dropdown-menu-end' }}"
                     aria-labelledby="page-header-user-dropdown">
                     <a class="dropdown-item" href="{{ route('profile') }}"><i
-                            class="ri-user-line align-middle me-1"></i> {{ __('Profile') }}</a>
+                            class="iconify align-middle me-1" data-icon="solar:user-linear"></i> {{ __('Profile') }}</a>
                     <a class="dropdown-item" href="{{ route('admin.setting.general-setting') }}"><i
-                            class="ri-settings-2-line align-middle me-1"></i> {{ __('Settings') }}</a>
+                            class="iconify align-middle me-1" data-icon="solar:settings-linear"></i> {{ __('Settings') }}</a>
                     <div class="dropdown-divider"></div>
                     <a class="dropdown-item" href="{{ route('logout') }}"><i
-                            class="ri-shut-down-line align-middle me-1"></i> {{ __('Logout') }}</a>
+                            class="iconify align-middle me-1" data-icon="solar:logout-2-linear"></i> {{ __('Logout') }}</a>
                 </div>
             </div>
         </div>

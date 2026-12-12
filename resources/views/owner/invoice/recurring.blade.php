@@ -83,7 +83,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="addModalLabel">{{ __('New Recurring Setting') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                        <span class="iconify" data-icon="akar-icons:cross"></span>
+                        <span class="iconify" data-icon="solar:close-circle-linear"></span>
                     </button>
                 </div>
                 <form class="ajax" action="{{ route('owner.invoice.recurring-setting.store') }}" method="post"
@@ -209,7 +209,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="editInvoiceModalLabel">{{ __('Edit Recurring Setting') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                        <span class="iconify" data-icon="akar-icons:cross"></span>
+                        <span class="iconify" data-icon="solar:close-circle-linear"></span>
                     </button>
                 </div>
                 <form class="ajax" action="{{ route('owner.invoice.recurring-setting.store') }}" method="post"
@@ -302,7 +302,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title theme-link pointer-auto" id="invoicePreviewModalLabel" data-bs-dismiss="modal"
                         aria-label="Close">
-                        <span class="iconify me-2" data-icon="eva:arrow-back-fill"></span>{{ __('Back') }}
+                        <span class="iconify me-2" data-icon="solar:arrow-left-linear"></span>{{ __('Back') }}
                     </h4>
                 </div>
                 <div class="modal-body">

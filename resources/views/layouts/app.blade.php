@@ -112,6 +112,7 @@
     @stack('script')
 
     <script src="{{ asset('assets/js/toastr.min.js') }}"></script>
+    <script src="{{ asset('assets/js/calyx.js') }}?v={{ @filemtime(public_path('assets/js/calyx.js')) }}"></script>
     <script>
         toastr.options = {
             "closeButton": false,

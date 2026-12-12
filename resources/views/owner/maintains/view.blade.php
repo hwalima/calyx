@@ -1,7 +1,7 @@
 <div class="modal-header">
     <h4 class="modal-title">{{__('Maintenance Request View') }}</h4>
     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-            class="iconify" data-icon="akar-icons:cross"></span></button>
+            class="iconify" data-icon="solar:close-circle-linear"></span></button>
 </div>
 <div class="modal-body">
     <div class="modal-inner-form-box">
@@ -76,7 +76,7 @@
                    <div class="custom-datepicker-inner position-relative">
                        <input type="text" class="datepicker form-control start_date"
                               name="created_date" value="{{ $maintenanceRequest->created_at }}" disabled>
-                       <i class="ri-calendar-2-line"></i>
+                       <i class="iconify" data-icon="solar:calendar-linear"></i>
                    </div>
                </div>
            </div>

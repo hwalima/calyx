@@ -69,7 +69,7 @@
                                                                 </h3>
                                                                 <div class="property-item-address d-flex mt-15">
                                                                     <div class="flex-shrink-0 font-13">
-                                                                        <i class="ri-map-pin-2-fill"></i>
+                                                                        <i class="iconify" data-icon="solar:map-point-bold-duotone"></i>
                                                                     </div>
                                                                     <div class="flex-grow-1 ms-1">
                                                                         <p>{{ $tenant->property_address }}
@@ -83,14 +83,14 @@
                                                                             <div
                                                                                 class="property-info-item property-info-item-left font-14">
                                                                                 <i
-                                                                                    class="ri-home-5-fill me-1 "></i>{{ $tenant->unit_name }}
+                                                                                    class="iconify me-1" data-icon="solar:home-2-bold-duotone"></i>{{ $tenant->unit_name }}
                                                                             </div>
                                                                         </div>
                                                                         <div class="col-sm-6 col-md-6">
                                                                             <div
                                                                                 class="property-info-item property-info-item-right font-14">
                                                                                 <i
-                                                                                    class="ri-checkbox-circle-fill me-1 "></i>
+                                                                                    class="iconify me-1" data-icon="solar:check-circle-bold-duotone"></i>
                                                                                 @if ($tenant->status == TENANT_STATUS_ACTIVE)
                                                                                     {{ __('Currnetly Tenant') }}
                                                                                 @else
@@ -170,7 +170,7 @@
                                                                 <input type="text" class="datepicker form-control"
                                                                     autocomplete="off" placeholder="dd-mm-yy"
                                                                     value="{{ $tenant->due_date }}" disabled>
-                                                                <i class="ri-calendar-2-line"></i>
+                                                                <i class="iconify" data-icon="solar:calendar-linear"></i>
                                                             </div>
                                                         </div>
                                                     </div>

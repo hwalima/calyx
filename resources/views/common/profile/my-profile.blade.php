@@ -73,7 +73,7 @@
                                                                                 class="default-profile-photo-edit avatar-xs">
                                                                                 <span class="avatar-title rounded-circle"
                                                                                     title="Change Image">
-                                                                                    <i class="ri-camera-fill"></i>
+                                                                                    <i class="iconify" data-icon="solar:camera-bold"></i>
                                                                                 </span>
                                                                             </label>
                                                                         </div>
@@ -222,7 +222,7 @@
                                                                                     <span
                                                                                         class="avatar-title rounded-circle"
                                                                                         title="Upload Image">
-                                                                                        <i class="ri-camera-fill"></i>
+                                                                                        <i class="iconify" data-icon="solar:camera-bold"></i>
                                                                                     </span>
                                                                                 </label>
                                                                             </div>
@@ -439,7 +439,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="deleteModalLabel">{{ __('Information') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                            class="iconify" data-icon="akar-icons:cross"></span></button>
+                            class="iconify" data-icon="solar:close-circle-linear"></span></button>
                 </div>
                 <form class="ajax" action="{{ route('delete-my-account') }}" method="POST" autocomplete="off"
                     data-handler="getShowMessage">

@@ -56,7 +56,7 @@
                                                                 <a class="dropdown-toggle dropdown-toggle-nocaret"
                                                                     href="#" data-bs-toggle="dropdown"
                                                                     aria-expanded="false">
-                                                                    <i class="ri-more-2-fill"></i>
+                                                                    <i class="iconify" data-icon="solar:menu-dots-bold"></i>
                                                                 </a>
                                                                 <ul
                                                                     class="dropdown-menu {{ selectedLanguage()->rtl == 1 ? 'dropdown-menu-start' : 'dropdown-menu-end' }}">

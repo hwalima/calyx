@@ -50,7 +50,7 @@
                                         <button type="button" class="theme-btn-purple me-2 mb-25" id="reminderGroup"
                                             title="{{ __('Send Group Reminder') }}">
                                             <span class="iconify font-12 me-2"
-                                                data-icon="clarity:notification-solid"></span>{{ __('Send Group Reminder') }}
+                                                data-icon="solar:bell-bold-duotone"></span>{{ __('Send Group Reminder') }}
                                         </button>
                                         <button type="button" class="theme-btn mb-25" id="add"
                                             title="{{ __('New Invoice') }}">{{ __('New Invoice') }}
@@ -195,7 +195,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="createNewInvoiceModalLabel">{{ __('New Invoice') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                        <span class="iconify" data-icon="akar-icons:cross"></span>
+                        <span class="iconify" data-icon="solar:close-circle-linear"></span>
                     </button>
                 </div>
                 <form class="ajax" action="{{ route('owner.invoice.store') }}" method="post"
@@ -246,7 +246,7 @@
                                         <div class="custom-datepicker-inner position-relative">
                                             <input type="text" name="due_date" class="datepicker form-control"
                                                    autocomplete="off" placeholder="{{ __('Due Date') }}">
-                                            <i class="ri-calendar-2-line"></i>
+                                            <i class="iconify" data-icon="solar:calendar-linear"></i>
                                         </div>
                                     </div>
                                 </div>
@@ -313,7 +313,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="editInvoiceModalLabel">{{ __('Edit Invoice') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                        <span class="iconify" data-icon="akar-icons:cross"></span>
+                        <span class="iconify" data-icon="solar:close-circle-linear"></span>
                     </button>
                 </div>
                 <form class="ajax" action="{{ route('owner.invoice.store') }}" method="post"
@@ -365,7 +365,7 @@
                                         <div class="custom-datepicker-inner position-relative">
                                             <input type="text" name="due_date" class="datepicker form-control"
                                                    autocomplete="off" placeholder="{{ __('Due Date') }}">
-                                            <i class="ri-calendar-2-line"></i>
+                                            <i class="iconify" data-icon="solar:calendar-linear"></i>
                                         </div>
                                     </div>
                                 </div>
@@ -396,7 +396,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="payStatusChangeModalLabel">{{ __('Payment Status Change') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                        <span class="iconify" data-icon="akar-icons:cross"></span>
+                        <span class="iconify" data-icon="solar:close-circle-linear"></span>
                     </button>
                 </div>
                 <form class="ajax" action="{{ route('owner.invoice.payment.status') }}" method="post"
@@ -435,17 +435,17 @@
                 <div class="modal-header">
                     <h4 class="modal-title theme-link pointer-auto" id="invoicePreviewModalLabel" data-bs-dismiss="modal"
                         aria-label="Close">
-                        <span class="iconify me-2" data-icon="eva:arrow-back-fill"></span>{{ __('Back') }}
+                        <span class="iconify me-2" data-icon="solar:arrow-left-linear"></span>{{ __('Back') }}
                     </h4>
                     <div>
                         <a href="#" id="invoicePay" class="theme-btn-purple" data-bs-toggle="modal"
                            data-bs-target="#invoicePayModal">
                             {{ __('Make Paid') }}
-                            <span class="iconify ms-2" data-icon="wpf:paid"></span>
+                            <span class="iconify ms-2" data-icon="solar:check-circle-bold-duotone"></span>
                         </a>
 
                         <a href="" id="downloadInvoice" class="download-invoice theme-btn-green"
-                           target="_blank">{{ __('Print') }}<span class="iconify ms-2" data-icon="fa:print"></span></a>
+                           target="_blank">{{ __('Print') }}<span class="iconify ms-2" data-icon="solar:printer-linear"></span></a>
                     </div>
                 </div>
                 <div class="modal-body">
@@ -544,7 +544,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="reminderModalLabel">{{ __('Send Reminder') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                        <span class="iconify" data-icon="akar-icons:cross"></span>
+                        <span class="iconify" data-icon="solar:close-circle-linear"></span>
                     </button>
                 </div>
                 <form class="ajax" action="{{ route('owner.invoice.send.notification') }}" method="post"
@@ -587,7 +587,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title" id="reminderGroupModalLabel">{{ __('Send Group Reminder') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
-                            class="iconify" data-icon="akar-icons:cross"></span></button>
+                            class="iconify" data-icon="solar:close-circle-linear"></span></button>
                 </div>
                 <form class="ajax" action="{{ route('owner.invoice.send.notification') }}" method="POST"
                       enctype="multipart/form-data" data-handler="getShowMessage">
@@ -663,7 +663,7 @@
                     <h4 class="modal-title" id="editInvoiceModalLabel">{{__('Paid the Invoice')}} <span
                             class="invoiceNo"></span></h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                        <span class="iconify" data-icon="akar-icons:cross"></span>
+                        <span class="iconify" data-icon="solar:close-circle-linear"></span>
                     </button>
                 </div>
                 <form class="ajax" action="" id="invoicePayForm" method="post"
@@ -1048,8 +1048,8 @@
             },
             language: {
                 'paginate': {
-                    'previous': '<span class="iconify" data-icon="icons8:angle-left"></span>',
-                    'next': '<span class="iconify" data-icon="icons8:angle-right"></span>'
+                    'previous': '<span class="iconify" data-icon="solar:alt-arrow-left-linear"></span>',
+                    'next': '<span class="iconify" data-icon="solar:alt-arrow-right-linear"></span>'
                 }
             },
             columns: [
@@ -1077,8 +1077,8 @@
             },
             language: {
                 'paginate': {
-                    'previous': '<span class="iconify" data-icon="icons8:angle-left"></span>',
-                    'next': '<span class="iconify" data-icon="icons8:angle-right"></span>'
+                    'previous': '<span class="iconify" data-icon="solar:alt-arrow-left-linear"></span>',
+                    'next': '<span class="iconify" data-icon="solar:alt-arrow-right-linear"></span>'
                 }
             },
             columns: [
@@ -1105,8 +1105,8 @@
             },
             language: {
                 'paginate': {
-                    'previous': '<span class="iconify" data-icon="icons8:angle-left"></span>',
-                    'next': '<span class="iconify" data-icon="icons8:angle-right"></span>'
+                    'previous': '<span class="iconify" data-icon="solar:alt-arrow-left-linear"></span>',
+                    'next': '<span class="iconify" data-icon="solar:alt-arrow-right-linear"></span>'
                 }
             },
             columns: [
@@ -1133,8 +1133,8 @@
             },
             language: {
                 'paginate': {
-                    'previous': '<span class="iconify" data-icon="icons8:angle-left"></span>',
-                    'next': '<span class="iconify" data-icon="icons8:angle-right"></span>'
+                    'previous': '<span class="iconify" data-icon="solar:alt-arrow-left-linear"></span>',
+                    'next': '<span class="iconify" data-icon="solar:alt-arrow-right-linear"></span>'
                 }
             },
             columns: [
@@ -1162,8 +1162,8 @@
             },
             language: {
                 'paginate': {
-                    'previous': '<span class="iconify" data-icon="icons8:angle-left"></span>',
-                    'next': '<span class="iconify" data-icon="icons8:angle-right"></span>'
+                    'previous': '<span class="iconify" data-icon="solar:alt-arrow-left-linear"></span>',
+                    'next': '<span class="iconify" data-icon="solar:alt-arrow-right-linear"></span>'
                 }
             },
             columns: [

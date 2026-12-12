@@ -138,7 +138,7 @@ function getDataEditRes(response) {
             '<input type="number" step="any" min="0" name="conversion_rate[]" value="' + data.conversion_rate + '" class="form-control" required>' +
             '<input type="hidden" step="any" min="0" name="currency_id[]" value="' + data.id + '" class="form-control" required>' +
             '<span class="input-group-text append_currency">' + data.currency + '</span>' +
-            '<button type="button" class="removedItem font-24 ms-3 text-danger mr-5" title="Remove"><i class="ri-delete-bin-6-line"></i></button>' +
+            '<button type="button" class="removedItem font-24 ms-3 text-danger mr-5" title="Remove"><i class="iconify" data-icon="solar:trash-bin-trash-linear"></i></button>' +
             '</div></div>';
     });
     $('#currencyConversionRateSection').html(html);
@@ -156,7 +156,7 @@ $('.add-currency').on('click', function (e) {
         '<input type="number" step="any" min="0" name="conversion_rate[]" value="" class="form-control" required>' +
         '<input type="hidden" step="any" min="0" name="currency_id[]" value="" class="form-control" required>' +
         '<span class="input-group-text append_currency"></span>' +
-        '<button type="button" class="removedItem font-24 ms-3 text-danger mr-5" title="Remove"><i class="ri-delete-bin-6-line"></i></button>' +
+        '<button type="button" class="removedItem font-24 ms-3 text-danger mr-5" title="Remove"><i class="iconify" data-icon="solar:trash-bin-trash-linear"></i></button>' +
         '</div></div>';
     $('#currencyConversionRateSection').append(html);
     $('.currency').trigger("change");
@@ -226,8 +226,8 @@ $(document).ready(function () {
     $("#gatewayDataTable").DataTable({
         language: {
             'paginate': {
-                'previous': '<span class="iconify" data-icon="icons8:angle-left"></span>',
-                'next': '<span class="iconify" data-icon="icons8:angle-right"></span>'
+                'previous': '<span class="iconify" data-icon="solar:alt-arrow-left-linear"></span>',
+                'next': '<span class="iconify" data-icon="solar:alt-arrow-right-linear"></span>'
             }
         },
         pageLength: 10,
