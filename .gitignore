@@ -20,3 +20,4 @@ composer.lock
 *.zip
 installed
 /app/demo.sql
+/deploy/deploy.config.psd1
