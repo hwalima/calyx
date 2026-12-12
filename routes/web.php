@@ -61,6 +61,9 @@ Route::group(['middleware' => ['auth', 'version.update']], function () {
         Route::post('delete-my-account', [ProfileController::class, 'deleteMyAccount'])->name('delete-my-account');
 
         Route::get('notification-status/{id}', [NotificationController::class, 'status'])->name('notification.status');
+
+        Route::post('portal/admin', [\App\Http\Controllers\PortalSwitchController::class, 'toAdmin'])->name('portal.admin');
+        Route::post('portal/owner', [\App\Http\Controllers\PortalSwitchController::class, 'toOwner'])->name('portal.owner');
     });
 });
 

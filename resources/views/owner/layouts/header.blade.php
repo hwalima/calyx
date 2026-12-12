@@ -37,6 +37,7 @@
             @endif
         @endif
         <div class="d-flex">
+            @include('common.layouts.portal-switch')
             @include('common.layouts.theme-toggle')
             <div class="dropdown d-inline-block">
                 <button type="button" class="header-item noti-icon" id="page-header-languages-dropdown"
