@@ -47,6 +47,7 @@
         @yield('content')
     </div>
 
+    @include('common.layouts.tilly')
     @include('common.layouts.script')
     @stack('script')
 

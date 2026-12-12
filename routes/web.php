@@ -54,6 +54,7 @@ Route::group(['middleware' => ['version.update', 'addon.update', 'isFrontend']],
 Route::group(['middleware' => ['auth', 'version.update']], function () {
     Route::get('/logout', [LoginController::class, 'logout']);
     Route::group(['middleware' => ['addon.update']], function () {
+        Route::post('tilly/ask', [\App\Http\Controllers\TillyController::class, 'ask'])->name('tilly.ask')->middleware('throttle:20,1');
         Route::get('profile', [ProfileController::class, 'myProfile'])->name('profile');
         Route::post('profile', [ProfileController::class, 'profileUpdate'])->name('profile.update');
         Route::get('change-password', [ProfileController::class, 'changePassword'])->name('change-password');

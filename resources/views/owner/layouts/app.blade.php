@@ -44,6 +44,7 @@
         @yield('content')
     </div>
     @include('owner.layouts.modal')
+    @include('common.layouts.tilly')
     @include('common.layouts.script')
     @stack('script')
 
