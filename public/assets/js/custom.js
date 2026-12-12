@@ -325,18 +325,11 @@ notice button coles
 
 
 
-const notice = $("#notice").length
-if(notice){
-  $(".page-content").css('padding','calc(115px + 0px) calc(24px / 2) 0 calc(24px / 2)')
-  $(".vertical-menu").css('top','135px')
-}else{
-  $(".page-content").css('padding','calc(80px + 0px) calc(24px / 2) 0 calc(24px / 2)')
-  $(".vertical-menu").css('top','100px')
-}
+// Offsets for the top notice banner live in calyx.css (body.has-notice).
+$("body").toggleClass("has-notice", $("#notice").length > 0);
 
 $(".topBannerClose").on("click", function() {
-  $(".page-content").css('padding','calc(80px + 0px) calc(24px / 2) 0 calc(24px / 2)')
-  $(".vertical-menu").css('top','100px')
+  $("body").removeClass("has-notice");
 });
 
 /*------------------------
@@ -368,7 +361,8 @@ notice button coles
 // testimonial in click show text stat
 // -----------------------------
 
-    var swiperTesti = new Swiper(".ldTestiItems", {
+    // Swiper is only loaded on the public landing pages.
+    if (typeof Swiper !== "undefined" && document.querySelector(".ldTestiItems")) new Swiper(".ldTestiItems", {
         slidesPerView: 1,
         spaceBetween: 15,
         roundLengths: true,
