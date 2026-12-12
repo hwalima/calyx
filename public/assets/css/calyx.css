@@ -997,3 +997,15 @@ html[data-theme="dark"] .sign-up-top-logo img {
 .cx-portal-switch:hover { border-color: var(--cx-amber); background: var(--cx-amber-soft); transform: translateY(-1px); }
 .cx-portal-switch:focus-visible { outline: 2px solid var(--cx-amber); outline-offset: 2px; }
 @media (max-width: 575.98px) { .cx-portal-switch__label { display: none; } .cx-portal-switch { padding: 0 9px; } }
+
+/* Page-load stability.
+   Sub-menus stay closed until metisMenu takes over (it runs at the end of
+   the page), so their links never flash open; open ones carry .mm-show. */
+#sidebar-menu ul.sub-menu:not(.mm-collapse):not(.mm-collapsing):not(.mm-show) { display: none; }
+/* Icons hold their 1em box before Iconify swaps the span for an svg,
+   so labels next to them don't jump sideways. */
+span.iconify { display: inline-block; width: 1em; height: 1em; vertical-align: -0.125em; }
+/* icons.min.css (Dripicons) prints any [data-icon] value as text via ::before.
+   Iconify placeholders carry data-icon too, so their names flashed on screen
+   until the script swapped them for svgs. */
+[data-icon*=":"]::before { content: none !important; }

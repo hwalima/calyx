@@ -28,6 +28,7 @@
 
 <!--Iconify Icon-->
 <script src="{{ asset('assets/js/iconify.min.js') }}"></script>
+    <script src="{{ asset('assets/js/calyx-icons.js') }}?v={{ @filemtime(public_path('assets/js/calyx-icons.js')) }}"></script>
 
 <!-- Plugin JavaScript -->
 <script src="{{ asset('assets/libs/metismenu/metisMenu.min.js') }}"></script>

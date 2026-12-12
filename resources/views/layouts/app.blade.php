@@ -105,6 +105,7 @@
     <script src="{{ asset('/') }}assets/libs/owl-carousel/owl.carousel.min.js"></script>
     <script src="{{ asset('/') }}assets/libs/venobox/venobox.min.js"></script>
     <script src="{{ asset('/') }}assets/js/iconify.min.js"></script>
+    <script src="{{ asset('assets/js/calyx-icons.js') }}?v={{ @filemtime(public_path('assets/js/calyx-icons.js')) }}"></script>
     <script src="{{ asset('/') }}assets/libs/metismenu/metisMenu.min.js"></script>
     <script src="{{ asset('/') }}assets/libs/simplebar/simplebar.min.js"></script>
 
