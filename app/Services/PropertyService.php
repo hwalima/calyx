@@ -594,11 +594,15 @@ class PropertyService
     {
         DB::beginTransaction();
         try {
-            $tenant = Tenant::where('property_id', $id)->where('status', TENANT_STATUS_ACTIVE)->first();
-            if ($tenant) {
-                throw new Exception('Tenant Available! You can\'t delete');
-            }
             $property = Property::where('owner_user_id', getOwnerUserId())->findOrFail($id);
+            $activeTenants = Tenant::where('property_id', $property->id)->where('status', TENANT_STATUS_ACTIVE)->count();
+            if ($activeTenants > 0) {
+                throw new Exception(trans_choice(
+                    '{1} This property still has 1 active tenant. Close their tenancy before deleting the property.|[2,*] This property still has :count active tenants. Close their tenancies before deleting the property.',
+                    $activeTenants,
+                    ['count' => $activeTenants]
+                ));
+            }
             if ($property) {
                 foreach (@$property->propertyImages as $propertyImage) {
                     $propertyImage = PropertyImage::find($propertyImage->id);
@@ -616,7 +620,8 @@ class PropertyService
                 $property->delete();
             }
             DB::commit();
-            return redirect()->back()->with('success', __(DELETED_SUCCESSFULLY));
+            // Coming from the deleted property's own page there is nothing to go back to.
+            return redirect()->route('owner.property.allProperty')->with('success', __(DELETED_SUCCESSFULLY));
         } catch (Exception $e) {
             DB::rollBack();
             return redirect()->back()->with('error', $e->getMessage());
@@ -643,7 +648,7 @@ class PropertyService
         try {
             $tenant = Tenant::where('unit_id', $id)->where('status', TENANT_STATUS_ACTIVE)->first();
             if ($tenant) {
-                throw new Exception('Tenant Available! You can\'t delete');
+                throw new Exception(__('This unit has an active tenant. Close their tenancy before deleting the unit.'));
             }
 
             $propertyIds = Property::query()

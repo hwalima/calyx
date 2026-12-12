@@ -28,238 +28,218 @@
                     </div>
                     <!-- end page title -->
 
-                    <!-- Property Details Area row Start -->
-                    <div class="row">
-                        <!-- Property Details Top Bar Start -->
-                        <div class="property-top-search-bar property-details-top-bar mb-25">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <h4>{{ $property->name }}</h4>
-                                    <div class="property-item-address d-flex mt-2">
-                                        <div class="flex-shrink-0 font-13">
-                                            <i class="iconify" data-icon="solar:map-point-bold-duotone"></i>
-                                        </div>
-                                        <div class="flex-grow-1 ms-1">
-                                            <p>{{ $property->address }}</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="property-details-right text-end">
-                                        {{-- <button type="button" class="theme-btn" data-bs-toggle="modal"
-                                            data-bs-target="#tenantAssignModal"
-                                            title="{{ __('Tenant Assign') }}">{{ __('Tenant Assign') }}<i
-                                                class="user-add-line ms-2"></i></button> --}}
-                                        <a href="{{ route('owner.property.edit', $property->id) }}" class="edit-btn"
-                                            title="{{ __('Edit Info') }}">{{ __('Edit Info') }}<i
-                                                class="iconify ms-2" data-icon="solar:arrow-right-linear"></i></a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- Property Details Top Bar End -->
+                    @php
+                        $cxUnitsTotal = count($units);
+                        $cxOccupied = collect($units)->filter(fn ($u) => !empty($u->first_name))->count();
+                        $cxVacant = max($cxUnitsTotal - $cxOccupied, 0);
+                        $cxOccupancy = $cxUnitsTotal ? round($cxOccupied / $cxUnitsTotal * 100) : 0;
+                        $cxGallery = collect(@$property->propertyImages ?? [])->filter(fn ($i) => @$i->single_image->file_url);
+                    @endphp
 
-                        <!-- Property Details Wrap Start -->
-                        <div class="property-details-area">
-                            <!-- Property details content -->
-                            <div class="property-details-content mb-25">
-                                <div class="col-12">
-                                    @if ($property->has_thumbnail || !$property->map_embed_url)
-                                        <div class="property-details-img radius-4 mb-25">
-                                            <img src="{{ $property->thumbnail_image }}" alt=""
-                                                class="fit-image radius-4">
-                                        </div>
-                                    @endif
-                                    <h4 class="mb-2">{{ __('Description') }}</h4>
-                                    <p>{{ $property->description }}</p>
-                                </div>
+                    <div class="cx-prop">
+                        <!-- Hero: identity and actions -->
+                        <header class="cx-prop-hero">
+                            <div class="cx-prop-hero__main">
+                                <span class="cx-chip cx-chip--ink">
+                                    <span class="iconify" data-icon="solar:buildings-2-bold-duotone"></span>
+                                    {{ $property->property_type == PROPERTY_TYPE_LEASE ? __('Leased property') : __('Own property') }}
+                                </span>
+                                <h2 class="cx-prop-hero__title">{{ $property->name }}</h2>
+                                @if ($property->map_query)
+                                    <p class="cx-prop-hero__address">
+                                        <span class="iconify" data-icon="solar:map-point-bold-duotone"></span>
+                                        {{ $property->map_query }}
+                                    </p>
+                                @endif
                             </div>
+                            <div class="cx-prop-hero__actions">
+                                <a href="{{ route('owner.property.edit', $property->id) }}" class="cx-btn cx-btn--primary">
+                                    <span class="iconify" data-icon="solar:pen-new-square-linear"></span>{{ __('Edit property') }}
+                                </a>
+                                <a href="#" class="cx-btn cx-btn--ghost cx-btn--danger-text deleteItem"
+                                    data-formid="delete_property_{{ $property->id }}" title="{{ __('Delete') }}">
+                                    <span class="iconify" data-icon="solar:trash-bin-trash-linear"></span>{{ __('Delete') }}
+                                </a>
+                                <form action="{{ route('owner.property.destroy', $property->id) }}" method="post"
+                                    id="delete_property_{{ $property->id }}" class="d-none">
+                                    @csrf
+                                    @method('DELETE')
+                                </form>
+                            </div>
+                        </header>
 
-                            @if ($property->map_embed_url)
-                                <!-- Property location map -->
-                                <div class="property-details-location mb-25">
-                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                                        <h4 class="mb-0">{{ __('Location') }}</h4>
-                                        <a href="{{ $property->map_link_url }}" target="_blank" rel="noopener"
-                                            class="cx-map-open">
-                                            <span class="iconify" data-icon="solar:map-arrow-square-linear"></span>
-                                            {{ __('Open in Google Maps') }}
+                        <!-- Key figures -->
+                        <section class="cx-prop-stats" aria-label="{{ __('Key figures') }}">
+                            <div class="cx-stat">
+                                <span class="cx-stat__label">{{ __('Units') }}</span>
+                                <span class="cx-stat__value">{{ $cxUnitsTotal }}</span>
+                            </div>
+                            <div class="cx-stat">
+                                <span class="cx-stat__label">{{ __('Occupied') }}</span>
+                                <span class="cx-stat__value">{{ $cxOccupied }}</span>
+                                <span class="cx-stat__bar"><span style="width: {{ $cxOccupancy }}%"></span></span>
+                                <span class="cx-stat__note">{{ $cxOccupancy }}% {{ __('occupancy') }}</span>
+                            </div>
+                            <div class="cx-stat">
+                                <span class="cx-stat__label">{{ __('Vacant') }}</span>
+                                <span class="cx-stat__value">{{ $cxVacant }}</span>
+                            </div>
+                            <div class="cx-stat">
+                                <span class="cx-stat__label">{{ __('Average rent') }}</span>
+                                <span class="cx-stat__value">{{ currencyPrice($property->avg_general_rent ?? 0) }}</span>
+                            </div>
+                            <div class="cx-stat">
+                                <span class="cx-stat__label">{{ __('Deposits held') }}</span>
+                                <span class="cx-stat__value">{{ currencyPrice($property->total_security_deposit ?? 0) }}</span>
+                            </div>
+                        </section>
+
+                        <div class="cx-prop-grid">
+                            <!-- Main column -->
+                            <div class="cx-prop-main">
+                                @if ($property->has_thumbnail)
+                                    <figure class="cx-prop-cover">
+                                        <img src="{{ $property->thumbnail_image }}" alt="{{ $property->name }}">
+                                    </figure>
+                                @endif
+
+                                @if (trim((string) $property->description) !== '')
+                                    <section class="cx-panel">
+                                        <h3 class="cx-panel__title">{{ __('About this property') }}</h3>
+                                        <p class="cx-prop-desc">{{ $property->description }}</p>
+                                    </section>
+                                @endif
+
+                                <!-- Units -->
+                                <section class="cx-panel">
+                                    <div class="cx-panel__head">
+                                        <h3 class="cx-panel__title">{{ __('Units') }}
+                                            <span class="cx-count">{{ $cxUnitsTotal }}</span></h3>
+                                        <a href="{{ route('owner.property.edit', $property->id) }}" class="cx-link">
+                                            <span class="iconify" data-icon="solar:add-circle-linear"></span>{{ __('Add or edit units') }}
                                         </a>
                                     </div>
-                                    <p class="cx-map-address mb-2">{{ $property->map_query }}</p>
-                                    <iframe class="cx-detail-map" src="{{ $property->map_embed_url }}"
-                                        title="{{ __('Map of :name', ['name' => $property->name]) }}"
-                                        loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-                                </div>
-                            @endif
 
-                            <!-- Property details gallery -->
-                            <div class="property-details-gallery mb-25">
-                                <div class="col-12">
-                                    <h4 class="mb-3">{{ __('Image Gallery') }}</h4>
-                                    <div class="gallery-slider-carousel owl-carousel owl-theme">
-                                        @forelse (@$property->propertyImages as $propertyImage)
-                                            <div class="gallery-item radius-4">
-                                                <div class="gallery-img">
-                                                    <a href="{{ @$propertyImage->single_image->file_url }}" class="venobox"
-                                                        data-gall="gallery01">
-                                                        <img src="{{ @$propertyImage->single_image->file_url }}"
-                                                            alt="" class="img-fluid">
-                                                    </a>
-                                                </div>
-                                            </div>
-                                        @empty
-                                            <div class="gallery-item radius-4">
-                                                <div class="gallery-img">
-                                                    <a href="#" class="venobox" data-gall="gallery01">
-                                                        <img src="{{ asset('assets/images/users/empty-user.jpg') }}"
-                                                            alt="" class="img-fluid">
-                                                    </a>
-                                                </div>
-                                            </div>
-                                        @endforelse
-                                    </div>
-
-                                </div>
-                            </div>
-
-                            <!-- Property details table -->
-                            <div class="property-details-table bg-off-white mb-25 p-25 radius-4">
-                                <div class="property-details-table-title border-bottom mb-25 pb-25">
-                                    <div class="row align-items-center">
-                                        <div class="col-md-6">
-                                            <h4>{{ __('Property Details') }}</h4>
-                                        </div>
-                                        {{-- <div class="col-md-6">
-                                            <div class="property-details-right text-end">
-                                                <a href="{{ route('owner.property.edit', $property->id) }}"
-                                                    class="edit-btn" title="{{ __('Edit Info') }}">{{ __('Edit Info') }}<i
-                                                        class="iconify ms-2" data-icon="solar:arrow-right-linear"></i></a>
-                                            </div>
-                                        </div> --}}
-                                    </div>
-                                </div>
-
-                                <div class="col-12">
-                                    <div class="table-responsive">
-                                        <table class="table theme-border bg-off-white p-20">
-                                            <tbody>
-                                                <tr>
-                                                    <th>{{ __('Total Unit') }}</th>
-                                                    <th class="text-end">{{ count($units) }}</th>
-                                                </tr>
-                                                <tr>
-                                                    <th>{{ __('Available for Lease') }}</th>
-                                                    <th class="text-end">{{ $property->available_unit }}</th>
-                                                </tr>
-                                                <tr>
-                                                    <th>{{ __('Current Tenants') }}</th>
-                                                    <th class="text-end">
-                                                        {{ $property->number_of_unit - $property->available_unit }}</th>
-                                                </tr>
-                                                <tr>
-                                                    <th>{{ __('Average Rent') }}</th>
-                                                    <th class="text-end">{{ currencyPrice($property->avg_general_rent) }}
-                                                    </th>
-                                                </tr>
-                                                <tr>
-                                                    <th>{{ __('Security Deposit') }}</th>
-                                                    <th class="text-end">
-                                                        {{ currencyPrice($property->total_security_deposit) }}</th>
-                                                </tr>
-                                                <tr>
-                                                    <th>{{ __('Late fee') }}</th>
-                                                    <th class="text-end">{{ currencyPrice($property->total_late_fee) }}
-                                                    </th>
-                                                </tr>
-                                                <tr>
-                                                    <th>{{ __('Maintainer Name') }}</th>
-                                                    <th class="text-end">{{ $property->first_name }}
-                                                        {{ $property->last_name }}
-                                                    </th>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- All Unit Detials details table -->
-                            <div class="property-details-table bg-off-white mb-25 p-25 radius-4">
-                                <div class="property-details-table-title border-bottom mb-25 pb-25">
-                                    <div class="row align-items-center">
-                                        <div class="col-md-6">
-                                            <h4>{{ __('All Unit Details') }}</h4>
-                                        </div>
-                                        {{-- <div class="col-md-6">
-                                            <div class="property-details-right text-end">
-                                                <button type="button" class="theme-btn" data-bs-toggle="modal"
-                                                    data-bs-target="#tenantAssignModal"
-                                                    title="{{ __('Tenant Assign') }}">{{ __('Tenant Assign') }}<i
-                                                        class="user-add-line ms-2"></i></button>
-                                            </div>
-                                        </div> --}}
-                                    </div>
-                                </div>
-
-                                <div class="col-12">
-                                    <div class="table-responsive">
-                                        <table class="table theme-border bg-off-white p-20">
-                                            <thead>
-                                                <tr>
-                                                    <th>{{ __('SL') }}</th>
-                                                    <th>{{ __('Unit Name') }}</th>
-                                                    <th>{{ __('Bedroom') }}</th>
-                                                    <th>{{ __('Baths') }}</th>
-                                                    <th>{{ __('Kitchen') }}</th>
-                                                    <th>{{ __('Square Feet') }}</th>
-                                                    <th>{{ __('Amenities') }}</th>
-                                                    <th>{{ __('Parking') }}</th>
-                                                    <th>{{ __('Condition') }}</th>
-                                                    <th>{{ __('Description') }}</th>
-                                                    <th>{{ __('Image') }}</th>
-                                                    <th>{{ __('Availability') }}</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @forelse($units as $propertyUnit)
-                                                    <tr>
-                                                        <td>{{ $loop->iteration }}</td>
-                                                        <td>{{ $propertyUnit->unit_name }}</td>
-                                                        <td>{{ $propertyUnit->bedroom }}</td>
-                                                        <td>{{ $propertyUnit->bath }}</td>
-                                                        <td>{{ $propertyUnit->kitchen }}</td>
-                                                        <td>{{ $propertyUnit->square_feet }}</td>
-                                                        <td>{{ $propertyUnit->amenities }}</td>
-                                                        <td>{{ $propertyUnit->parking }}</td>
-                                                        <td>{{ $propertyUnit->condition }}</td>
-                                                        <td>{{ Str::limit($propertyUnit->description, 100, '...') }}</td>
-                                                        <td>
-                                                            <img class="rounded-circle avatar-md tbl-user-image"
-                                                                src="{{ assetUrl($propertyUnit->folder_name . '/' . $propertyUnit->file_name) }}">
-                                                        </td>
-                                                        <td>
-                                                            @if (@$propertyUnit->first_name != null)
-                                                                <span class="red-color">{{ __('Not Available') }}</span>
+                                    @if ($cxUnitsTotal)
+                                        <div class="cx-units">
+                                            @foreach ($units as $unit)
+                                                @php($cxTaken = !empty($unit->first_name))
+                                                <article class="cx-unit">
+                                                    <div class="cx-unit__top">
+                                                        @if ($unit->file_name)
+                                                            <img class="cx-unit__img" alt=""
+                                                                src="{{ assetUrl($unit->folder_name . '/' . $unit->file_name) }}">
+                                                        @else
+                                                            <span class="cx-unit__img cx-unit__img--empty">
+                                                                <span class="iconify" data-icon="solar:home-2-bold-duotone"></span>
+                                                            </span>
+                                                        @endif
+                                                        <div class="min-w-0">
+                                                            <h4 class="cx-unit__name">{{ $unit->unit_name }}</h4>
+                                                            @if ($cxTaken)
+                                                                <span class="cx-chip cx-chip--red">{{ __('Occupied') }}</span>
                                                             @else
-                                                                <span class="green-color">{{ __('Available') }}</span>
+                                                                <span class="cx-chip cx-chip--green">{{ __('Vacant') }}</span>
                                                             @endif
-                                                        </td>
-                                                    </tr>
-                                                @empty
-                                                    <tr>
-                                                        <td colspan="5">{{ __('No Unit Found') }}</td>
-                                                    </tr>
-                                                @endforelse
-                                            </tbody>
-                                        </table>
+                                                        </div>
+                                                    </div>
+                                                    <ul class="cx-unit__facts">
+                                                        <li title="{{ __('Bedroom') }}"><span class="iconify" data-icon="solar:bed-linear"></span>{{ $unit->bedroom ?: 0 }}</li>
+                                                        <li title="{{ __('Baths') }}"><span class="iconify" data-icon="solar:bath-linear"></span>{{ $unit->bath ?: 0 }}</li>
+                                                        <li title="{{ __('Kitchen') }}"><span class="iconify" data-icon="solar:chef-hat-linear"></span>{{ $unit->kitchen ?: 0 }}</li>
+                                                        @if ($unit->square_feet)
+                                                            <li title="{{ __('Square Feet') }}"><span class="iconify" data-icon="solar:ruler-angular-linear"></span>{{ $unit->square_feet }}</li>
+                                                        @endif
+                                                    </ul>
+                                                    @if ($cxTaken)
+                                                        <p class="cx-unit__tenant">
+                                                            <span class="iconify" data-icon="solar:user-rounded-linear"></span>
+                                                            {{ $unit->first_name }} {{ $unit->last_name }}
+                                                        </p>
+                                                    @endif
+                                                    @if ($unit->amenities || $unit->parking || $unit->condition)
+                                                        <dl class="cx-unit__more">
+                                                            @if ($unit->amenities)<div><dt>{{ __('Amenities') }}</dt><dd>{{ $unit->amenities }}</dd></div>@endif
+                                                            @if ($unit->parking)<div><dt>{{ __('Parking') }}</dt><dd>{{ $unit->parking }}</dd></div>@endif
+                                                            @if ($unit->condition)<div><dt>{{ __('Condition') }}</dt><dd>{{ $unit->condition }}</dd></div>@endif
+                                                        </dl>
+                                                    @endif
+                                                </article>
+                                            @endforeach
+                                        </div>
+                                    @else
+                                        <div class="cx-empty">
+                                            <span class="iconify" data-icon="solar:home-add-bold-duotone"></span>
+                                            <p>{{ __('No units yet. Add units so you can assign tenants and send invoices.') }}</p>
+                                            <a href="{{ route('owner.property.edit', $property->id) }}" class="cx-btn cx-btn--primary">{{ __('Add units') }}</a>
+                                        </div>
+                                    @endif
+                                </section>
+
+                                <!-- Gallery -->
+                                <section class="cx-panel">
+                                    <div class="cx-panel__head">
+                                        <h3 class="cx-panel__title">{{ __('Photos') }}
+                                            <span class="cx-count">{{ $cxGallery->count() }}</span></h3>
+                                        <a href="{{ route('owner.property.edit', $property->id) }}" class="cx-link">
+                                            <span class="iconify" data-icon="solar:gallery-add-linear"></span>{{ __('Add photos') }}
+                                        </a>
                                     </div>
-                                </div>
+                                    @if ($cxGallery->count())
+                                        <div class="cx-gallery">
+                                            @foreach ($cxGallery as $propertyImage)
+                                                <a href="{{ $propertyImage->single_image->file_url }}" class="venobox" data-gall="property{{ $property->id }}">
+                                                    <img src="{{ $propertyImage->single_image->file_url }}" alt="" loading="lazy">
+                                                </a>
+                                            @endforeach
+                                        </div>
+                                    @else
+                                        <p class="cx-muted mb-0">{{ __('No photos uploaded for this property.') }}</p>
+                                    @endif
+                                </section>
                             </div>
+
+                            <!-- Side column -->
+                            <aside>
+                                <div class="cx-prop-side">
+                                    @if ($property->map_embed_url)
+                                        <section class="cx-panel cx-panel--flush">
+                                            <iframe class="cx-detail-map" src="{{ $property->map_embed_url }}"
+                                                title="{{ __('Map of :name', ['name' => $property->name]) }}"
+                                                loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                                            <div class="cx-panel__foot">
+                                                <span class="cx-muted">{{ __('Location') }}</span>
+                                                <a href="{{ $property->map_link_url }}" target="_blank" rel="noopener" class="cx-link">
+                                                    <span class="iconify" data-icon="solar:map-arrow-square-linear"></span>{{ __('Open in Google Maps') }}
+                                                </a>
+                                            </div>
+                                        </section>
+                                    @endif
+
+                                    <section class="cx-panel">
+                                        <h3 class="cx-panel__title">{{ __('Details') }}</h3>
+                                        <dl class="cx-facts">
+                                            <div><dt>{{ __('Maintainer') }}</dt>
+                                                <dd>{{ trim($property->first_name . ' ' . $property->last_name) ?: __('Not assigned') }}</dd></div>
+                                            <div><dt>{{ __('Late fees') }}</dt>
+                                                <dd>{{ currencyPrice($property->total_late_fee ?? 0) }}</dd></div>
+                                            @if ($property->property_type == PROPERTY_TYPE_LEASE)
+                                                <div><dt>{{ __('Lease amount') }}</dt>
+                                                    <dd>{{ currencyPrice($property->lease_amount ?? 0) }}</dd></div>
+                                                @if ($property->lease_start_date)
+                                                    <div><dt>{{ __('Lease period') }}</dt>
+                                                        <dd>{{ $property->lease_start_date }} – {{ $property->lease_end_date }}</dd></div>
+                                                @endif
+                                            @endif
+                                            @if ($property->zip_code)
+                                                <div><dt>{{ __('Postal code') }}</dt><dd>{{ $property->zip_code }}</dd></div>
+                                            @endif
+                                        </dl>
+                                    </section>
+                                </div>
+                            </aside>
                         </div>
-                        <!-- Property Details Wrap End -->
                     </div>
-                    <!-- Property Details Area row End -->
                 </div>
                 <!-- Page Content Wrapper End -->
             </div>
@@ -267,45 +247,4 @@
         <!-- End Page-content -->
     </div>
 
-    <div class="modal fade" id="tenantAssignModal" tabindex="-1" aria-labelledby="tenantAssignModalLabel"
-        aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title" id="tenantAssignModalLabel">{{ __('Tenant Assign') }}</h4>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                        <span class="iconify" data-icon="solar:close-circle-linear"></span>
-                    </button>
-                </div>
-                <form class="ajax" action="{{ route('owner.invoice.store') }}" method="post"
-                    data-handler="getShowMessage">
-                    @csrf
-                    <input type="hidden" name="property_id" value="{{ $property->id }}">
-                    <div class="modal-body">
-                        <div class="modal-inner-form-box bg-off-white theme-border radius-4 p-20 mb-20 pb-0">
-                            <div class="row">
-                                <div class="col-md-6 mb-25">
-                                    <label
-                                        class="label-text-title color-heading font-medium mb-2">{{ __('Unit') }}</label>
-                                    <select class="form-select flex-shrink-0 propertyUnitSelectOption"
-                                        name="property_unit_id">
-                                        <option value="">--{{ __('Select Unit') }}--</option>
-                                        @foreach ($units as $unit)
-                                            <option value="{{ $unit->id }}">{{ $propertyUnit->unit_name }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer justify-content-start">
-                        <button type="button" class="theme-btn-back me-3" data-bs-dismiss="modal"
-                            title="{{ __('Back') }}">{{ __('Back') }}</button>
-                        <button type="submit" class="theme-btn me-3"
-                            title="{{ __('Assign') }}">{{ __('Assign') }}</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
 @endsection
