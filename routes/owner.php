@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AiInsightController;
 use App\Http\Controllers\Owner\CurrencyController;
 use App\Http\Controllers\Owner\DashboardController;
 use App\Http\Controllers\Owner\DocumentController;
@@ -30,6 +31,12 @@ use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix' => 'owner', 'as' => 'owner.', 'middleware' => ['auth', 'owner']], function () {
     Route::get('/', [DashboardController::class, 'dashboard'])->name('dashboard');
+
+    Route::group(['prefix' => 'ai-insights', 'as' => 'ai.'], function () {
+        Route::get('/', [AiInsightController::class, 'index'])->name('index');
+        Route::post('report', [AiInsightController::class, 'report'])->name('report')->middleware('throttle:6,1');
+        Route::post('ask', [AiInsightController::class, 'ask'])->name('ask')->middleware('throttle:15,1');
+    });
     Route::get('top-search', [DashboardController::class, 'topSearch'])->name('top.search');
     Route::get('notification', [DashboardController::class, 'notification'])->name('notification');
 

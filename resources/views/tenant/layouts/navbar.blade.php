@@ -21,27 +21,7 @@
         <div class="d-flex">
             @include('common.layouts.theme-toggle')
 
-            <div class="dropdown d-inline-block">
-                <button type="button" class="header-item noti-icon" id="page-header-languages-dropdown"
-                    data-bs-toggle="dropdown" aria-expanded="false">
-                    <img src="{{ asset(selectedLanguage()->icon) }}" alt="{{ selectedLanguage()->name ?? 'English' }}"
-                        title="{{ selectedLanguage()->name ?? 'English' }}" class="rounded-circle avatar-xs fit-image">
-                </button>
-                <div class="dropdown-menu {{ selectedLanguage()->rtl == 1 ? 'dropdown-menu-start' : 'dropdown-menu-end' }}"
-                    aria-labelledby="page-header-languages-dropdown">
-                    <div>
-                        @foreach (languages() as $language)
-                            <a href="{{ route('local', $language->code) }}" class="dropdown-item" title="EN">
-                                <div class="d-flex">
-                                    <img src="{{ $language->icon }}" class="me-3 rounded-circle avatar-xs"
-                                        alt="user-pic">
-                                    <div class="flex-1">{{ $language->name }}</div>
-                                </div>
-                            </a>
-                        @endforeach
-                    </div>
-                </div>
-            </div>
+            @include('common.layouts.language-switch')
 
             <div class="dropdown d-inline-block">
                 <button type="button" class="header-item noti-icon" id="page-header-notifications-dropdown"
@@ -91,24 +71,7 @@
                 </div>
             </div>
 
-            <div class="dropdown d-inline-block user-dropdown">
-                <button type="button" class="header-item" id="page-header-user-dropdown" data-bs-toggle="dropdown"
-                    aria-haspopup="true" aria-expanded="false">
-                    <img class="rounded-circle avatar-xs fit-image header-profile-user"
-                        title="{{ auth()->user()->name }}" src="{{ auth()->user()->image }}"
-                        alt="{{ auth()->user()->name }}">
-                    <span class="d-none d-xl-inline-block ms-1 font-medium">{{ auth()->user()->name }}</span>
-                    <i class="iconify d-xl-inline-block" data-icon="solar:alt-arrow-down-linear"></i>
-                </button>
-                <div class="dropdown-menu {{ selectedLanguage()->rtl == 1 ? 'dropdown-menu-start' : 'dropdown-menu-end' }}"
-                    aria-labelledby="page-header-user-dropdown">
-                    <a class="dropdown-item" href="{{ route('profile') }}"><i
-                            class="iconify align-middle me-1" data-icon="solar:user-linear"></i>{{ __('Profile') }}</a>
-                    <div class="dropdown-divider"></div>
-                    <a class="dropdown-item" href="{{ route('logout') }}"><i
-                            class="iconify align-middle me-1" data-icon="solar:logout-2-linear"></i> {{ __('Logout') }}</a>
-                </div>
-            </div>
+            @include('common.layouts.user-menu')
 
         </div>
     </div>

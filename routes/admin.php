@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AddonUpdateController;
+use App\Http\Controllers\AiInsightController;
+use App\Http\Controllers\Admin\AiSettingController;
 use App\Http\Controllers\Admin\CurrencyController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LanguageController;
@@ -13,6 +15,12 @@ use Illuminate\Support\Facades\Route;
 Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['auth', 'admin']], function () {
     Route::get('/', [DashboardController::class, 'dashboard'])->name('dashboard');
     Route::get('notification', [DashboardController::class, 'notification'])->name('notification');
+
+    Route::group(['prefix' => 'ai-insights', 'as' => 'ai.'], function () {
+        Route::get('/', [AiInsightController::class, 'index'])->name('index');
+        Route::post('report', [AiInsightController::class, 'report'])->name('report')->middleware('throttle:6,1');
+        Route::post('ask', [AiInsightController::class, 'ask'])->name('ask')->middleware('throttle:15,1');
+    });
 
     Route::group(['prefix' => 'owner', 'as' => 'owner.'], function () {
         Route::get('/', [OwnerController::class, 'index'])->name('index');
@@ -31,12 +39,17 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['auth', 'a
         Route::get('translate/{id}/{iso_code?}', [LanguageController::class, 'translateLanguage'])->name('translate');
         Route::get('update-translate/{id}', [LanguageController::class, 'updateTranslate'])->name('update.translate');
         Route::post('import', [LanguageController::class, 'import'])->name('import');
+        Route::post('ai-translate/{id}', [LanguageController::class, 'aiTranslate'])->name('ai.translate')->middleware('throttle:60,1');
     });
 
     Route::group(['prefix' => 'setting', 'as' => 'setting.'], function () {
         Route::get('general-setting', [SettingController::class, 'generalSetting'])->name('general-setting');
         Route::post('general-settings-update', [SettingController::class, 'generalSettingUpdate'])->name('general-setting.update');
         Route::get('color-setting', [SettingController::class, 'colorSetting'])->name('color-setting');
+        Route::get('ai-setting', [AiSettingController::class, 'index'])->name('ai.setting');
+        Route::post('ai-setting', [AiSettingController::class, 'update'])->name('ai.update')->middleware('isDemo');
+        Route::post('ai-setting/models', [AiSettingController::class, 'models'])->name('ai.models')->middleware('throttle:20,1');
+        Route::post('ai-setting/test', [AiSettingController::class, 'test'])->name('ai.test')->middleware('throttle:10,1');
         Route::get('smtp-setting', [SettingController::class, 'smtpSetting'])->name('smtp.setting');
         Route::get('recaptcha-setting', [SettingController::class, 'recaptchaSetting'])->name('recaptcha.setting');
         Route::get('map-box-setting', [SettingController::class, 'mapBoxSetting'])->name('map-box.setting')->middleware('isDemo');

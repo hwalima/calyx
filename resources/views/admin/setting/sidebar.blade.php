@@ -16,6 +16,12 @@
                     </a>
                 </li>
                 <li>
+                    <a href="{{ route('admin.setting.ai.setting') }}"
+                        class="account-settings-menu-item {{ @$subAiSettingActiveClass }}">
+                        <span class="iconify" data-icon="solar:magic-stick-3-linear"></span>{{ __('AI Setting') }}
+                    </a>
+                </li>
+                <li>
                     <a href="{{ route('admin.language.index') }}"
                         class="account-settings-menu-item {{ @$subLanguageActiveClass }}">
                         <span class="iconify" data-icon="solar:global-linear"></span>{{ __('Language') }}

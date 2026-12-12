@@ -11,6 +11,15 @@
                         <span>{{ __('Dashboard') }}</span>
                     </a>
                 </li>
+                @can('Manage Report')
+                <li>
+                    <a href="{{ route('owner.ai.index') }}">
+                        <i class="cx-nav-ic"><span class="iconify" data-icon="solar:magic-stick-3-bold-duotone"></span></i>
+                        <span>{{ __('AI Insights') }}</span>
+                        <span class="cx-nav-badge">{{ __('New') }}</span>
+                    </a>
+                </li>
+                @endcan
                 @can('Manage Property')
                     <li>
                         <a href="javascript: void(0);" class="has-arrow">

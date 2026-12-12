@@ -17,7 +17,7 @@ if (!function_exists('__')) {
                 if (session()->get('local') == null) {
                     return $key;
                 }
-                return $website[$key];
+                return calyxReplacePlaceholders($website[$key], $replace);
             }
 
             $website[$key] = $key;
@@ -25,10 +25,30 @@ if (!function_exists('__')) {
             if (session()->get('local') == null) {
                 return $key;
             }
+            return calyxReplacePlaceholders($key, $replace);
         }
         if (is_null($key)) {
             return $key;
         }
         return trans($key, $replace, $locale);
+    }
+}
+
+if (!function_exists('calyxReplacePlaceholders')) {
+    /** Fill :name, :Name and :NAME placeholders, the way Laravel's translator does. */
+    function calyxReplacePlaceholders($line, $replace = [])
+    {
+        if (!is_string($line) || empty($replace) || !is_array($replace)) {
+            return $line;
+        }
+        $pairs = [];
+        foreach ($replace as $k => $v) {
+            $v = (string) $v;
+            $pairs[':' . ucfirst($k)] = ucfirst($v);
+            $pairs[':' . strtoupper($k)] = strtoupper($v);
+            $pairs[':' . $k] = $v;
+        }
+        uksort($pairs, fn ($a, $b) => strlen($b) <=> strlen($a));
+        return strtr($line, $pairs);
     }
 }

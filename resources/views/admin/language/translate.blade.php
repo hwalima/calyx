@@ -37,6 +37,13 @@
                                                     </div>
                                                     <div class="col-md-6">
                                                         <div class="property-details-right text-end">
+                                                            @if ($language->code !== 'en' && \App\Services\AiService::isReady())
+                                                                <button type="button" class="cx-btn cx-btn--primary" id="cxAiTranslate"
+                                                                    data-url="{{ route('admin.language.ai.translate', $language->id) }}">
+                                                                    <span class="iconify" data-icon="solar:magic-stick-3-linear"></span>
+                                                                    <span>{{ __('Translate missing with AI') }}</span>
+                                                                </button>
+                                                            @endif
                                                             <button type="button" class="theme-btn" data-bs-toggle="modal"
                                                                 data-bs-target="#importModal"
                                                                 title="{{ __('Import Keywords') }}">
@@ -143,4 +150,38 @@
 
 @push('script')
     <script src="{{ asset('assets/js/custom/language.js') }}"></script>
+    <script>
+        (function () {
+            const btn = document.getElementById('cxAiTranslate');
+            if (!btn) return;
+            const label = btn.querySelector('span:last-child');
+            const token = document.querySelector('meta[name="csrf-token"]').content;
+            btn.addEventListener('click', async () => {
+                btn.disabled = true;
+                btn.classList.add('is-busy');
+                let failures = 0, last = null;
+                while (true) {
+                    try {
+                        const res = await fetch(btn.dataset.url, {method: 'POST', headers: {'X-CSRF-TOKEN': token, 'Accept': 'application/json'}});
+                        const json = await res.json();
+                        if (!res.ok || json.status === false) throw new Error(json.message);
+                        last = json.data;
+                        failures = 0;
+                        label.textContent = @json(__('Translating… :done of :total')).replace(':done', last.done).replace(':total', last.total);
+                        if (last.remaining === 0) break;
+                    } catch (e) {
+                        if (++failures >= 3) { toastr.error(e.message || @json(__('Something went wrong'))); break; }
+                    }
+                }
+                if (last && last.remaining === 0) {
+                    toastr.success(@json(__('Translation finished')));
+                    setTimeout(() => location.reload(), 800);
+                } else {
+                    btn.disabled = false;
+                    btn.classList.remove('is-busy');
+                    label.textContent = @json(__('Continue translating with AI'));
+                }
+            });
+        })();
+    </script>
 @endpush

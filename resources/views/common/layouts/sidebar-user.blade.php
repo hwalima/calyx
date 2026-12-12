@@ -11,7 +11,7 @@
 @if ($cxUser)
     <div class="cx-side-user">
         <a href="{{ route('profile') }}" class="cx-side-user__who" title="{{ __('Profile') }}">
-            <img src="{{ $cxUser->image }}" alt="" class="cx-side-user__img">
+            @include('common.layouts.avatar', ['user' => $cxUser, 'class' => 'cx-side-user__img'])
             <span class="cx-side-user__meta">
                 <strong>{{ $cxUser->name }}</strong>
                 <span>{{ $cxRole }}</span>

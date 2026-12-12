@@ -8,6 +8,13 @@
                         <span>{{ __('Dashboard') }}</span>
                     </a>
                 </li>
+                <li>
+                    <a href="{{ route('admin.ai.index') }}">
+                        <i class="cx-nav-ic"><span class="iconify" data-icon="solar:magic-stick-3-bold-duotone"></span></i>
+                        <span>{{ __('AI Insights') }}</span>
+                        <span class="cx-nav-badge">{{ __('New') }}</span>
+                    </a>
+                </li>
                 @if (isAddonInstalled('PROTYSAAS') > 3)
                     <li>
                         <a href="{{ route('admin.packages.index') }}">
