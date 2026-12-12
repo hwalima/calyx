@@ -52,8 +52,15 @@
                                                 <a href="{{ route('owner.property.show', $property->id) }}"
                                                     class="property-item-img-wrap d-block position-relative overflow-hidden radius-10">
                                                     <div class="property-item-img">
-                                                        <img src="{{ $property->thumbnail_image }}" alt=""
-                                                            class="fit-image">
+                                                        @if (!$property->has_thumbnail && $property->map_embed_url)
+                                                            <iframe class="cx-card-map" src="{{ $property->map_embed_url }}"
+                                                                title="{{ __('Map of :name', ['name' => $property->name]) }}"
+                                                                loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+                                                                tabindex="-1" aria-hidden="true"></iframe>
+                                                        @else
+                                                            <img src="{{ $property->thumbnail_image }}" alt=""
+                                                                class="fit-image">
+                                                        @endif
                                                     </div>
                                                 </a>
                                                 <div class="property-item-content p-20">

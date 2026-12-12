@@ -64,14 +64,34 @@
                             <!-- Property details content -->
                             <div class="property-details-content mb-25">
                                 <div class="col-12">
-                                    <div class="property-details-img radius-4 mb-25">
-                                        <img src="{{ $property->thumbnail_image }}" alt=""
-                                            class="fit-image radius-4">
-                                    </div>
+                                    @if ($property->has_thumbnail || !$property->map_embed_url)
+                                        <div class="property-details-img radius-4 mb-25">
+                                            <img src="{{ $property->thumbnail_image }}" alt=""
+                                                class="fit-image radius-4">
+                                        </div>
+                                    @endif
                                     <h4 class="mb-2">{{ __('Description') }}</h4>
                                     <p>{{ $property->description }}</p>
                                 </div>
                             </div>
+
+                            @if ($property->map_embed_url)
+                                <!-- Property location map -->
+                                <div class="property-details-location mb-25">
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                                        <h4 class="mb-0">{{ __('Location') }}</h4>
+                                        <a href="{{ $property->map_link_url }}" target="_blank" rel="noopener"
+                                            class="cx-map-open">
+                                            <span class="iconify" data-icon="solar:map-arrow-square-linear"></span>
+                                            {{ __('Open in Google Maps') }}
+                                        </a>
+                                    </div>
+                                    <p class="cx-map-address mb-2">{{ $property->map_query }}</p>
+                                    <iframe class="cx-detail-map" src="{{ $property->map_embed_url }}"
+                                        title="{{ __('Map of :name', ['name' => $property->name]) }}"
+                                        loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                                </div>
+                            @endif
 
                             <!-- Property details gallery -->
                             <div class="property-details-gallery mb-25">
