@@ -43,7 +43,10 @@ $php = if ($cfg.PhpBin) { $cfg.PhpBin } else { 'php' }
 function Write-Step($msg) { Write-Host "`n==> $msg" -ForegroundColor Cyan }
 function Invoke-Native {
     param([string]$Exe, [string[]]$Arguments)
-    & $Exe @Arguments
+    # git/ssh write progress to stderr; under 'Stop' PowerShell 5.1 would treat
+    # that as a terminating error. Rely on the exit code instead.
+    $ErrorActionPreference = 'Continue'
+    & $Exe @Arguments 2>&1 | ForEach-Object { "$_" }
     if ($LASTEXITCODE -ne 0) { throw "$Exe failed with exit code $LASTEXITCODE" }
 }
 
