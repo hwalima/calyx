@@ -169,3 +169,17 @@
     new MutationObserver(function () { if (document.getElementById("cxUnits")) renumber(); })
         .observe(document.body, { childList: true, subtree: true });
 })();
+
+// Leaving for a tenant's page: warn first if this step has unsaved changes.
+document.addEventListener("click", function (e) {
+    var link = e.target.closest && e.target.closest("a.cx-tenant-link");
+    if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    if (!window.cxStepDirty || !window.Swal) return;
+    e.preventDefault();
+    Swal.fire({
+        title: "Leave without saving?",
+        text: "Your unit changes have not been saved yet.",
+        icon: "warning", showCancelButton: true,
+        confirmButtonText: "Leave without saving", cancelButtonText: "Stay"
+    }).then(function (r) { if (r.value || r.isConfirmed) window.location.href = link.href; });
+});

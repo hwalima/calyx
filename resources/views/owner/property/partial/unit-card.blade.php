@@ -2,6 +2,7 @@
 @php
     $unit = $unit ?? null;
     $tenantName = $tenantName ?? null;
+    $tenantId = $tenantId ?? null;
     $photo = $photo ?? null;
     $f = fn ($field) => 'multiple[' . $field . '][' . $k . ']';
     $hasMore = $unit && ($unit->amenities || $unit->condition || $unit->description || $photo);
@@ -17,8 +18,17 @@
                 placeholder="{{ __('Unit name, e.g. Flat 2A') }}" maxlength="100" required autocomplete="off">
         </label>
         @if ($tenantName)
-            <span class="cx-ucard__let" title="{{ __('Let to :name', ['name' => $tenantName]) }}">
-                <span class="iconify" data-icon="solar:user-rounded-bold"></span>{{ $tenantName }}
+            <span class="cx-ucard__let">
+                @if ($tenantId)
+                    <a class="cx-ucard__let-name cx-tenant-link" href="{{ route('owner.tenant.details', [$tenantId, 'tab' => 'profile']) }}" title="{{ __('Open :name\'s profile', ['name' => $tenantName]) }}">
+                        <span class="iconify" data-icon="solar:user-rounded-bold"></span><span class="cx-ucard__let-text">{{ $tenantName }}</span>
+                    </a>
+                    <a class="cx-ucard__let-edit cx-tenant-link" href="{{ route('owner.tenant.edit', $tenantId) }}" title="{{ __('Edit :name\'s details', ['name' => $tenantName]) }}" aria-label="{{ __('Edit :name\'s details', ['name' => $tenantName]) }}">
+                        <span class="iconify" data-icon="solar:pen-bold"></span>
+                    </a>
+                @else
+                    <span class="cx-ucard__let-name"><span class="iconify" data-icon="solar:user-rounded-bold"></span><span class="cx-ucard__let-text">{{ $tenantName }}</span></span>
+                @endif
             </span>
         @endif
         <button type="button" class="cx-ucard__remove" @if ($tenantName) disabled data-let title="{{ __('This unit has a tenant. Move them out before removing it.') }}" @else title="{{ __('Remove this unit') }}" @endif

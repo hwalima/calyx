@@ -9,8 +9,8 @@
     $tenants = \Illuminate\Support\Facades\DB::table('tenants')
         ->join('users', 'users.id', '=', 'tenants.user_id')
         ->where('tenants.property_id', $property->id)->where('tenants.status', TENANT_STATUS_ACTIVE)->whereNull('tenants.deleted_at')
-        ->selectRaw("tenants.unit_id, TRIM(CONCAT(COALESCE(users.first_name,''),' ',COALESCE(users.last_name,''))) as name")
-        ->pluck('name', 'unit_id');
+        ->selectRaw("tenants.id, tenants.unit_id, TRIM(CONCAT(COALESCE(users.first_name,''),' ',COALESCE(users.last_name,''))) as name")
+        ->get()->keyBy('unit_id');
     $photos = \App\Models\FileManager::where('origin_type', 'App\Models\PropertyUnit')->whereIn('origin_id', $units->pluck('id'))
         ->get()->mapWithKeys(fn ($file) => [$file->origin_id => getFileUrl($file->folder_name, $file->file_name)]);
     $total = $units->count() + $blank;
@@ -37,7 +37,7 @@
 
         <div class="cx-ulist" id="cxUnits">
             @foreach ($units as $i => $unit)
-                @include('owner.property.partial.unit-card', ['k' => $i, 'n' => $i + 1, 'unit' => $unit, 'tenantName' => $tenants[$unit->id] ?? null, 'photo' => $photos[$unit->id] ?? null])
+                @include('owner.property.partial.unit-card', ['k' => $i, 'n' => $i + 1, 'unit' => $unit, 'tenantName' => $tenants[$unit->id]->name ?? null, 'tenantId' => $tenants[$unit->id]->id ?? null, 'photo' => $photos[$unit->id] ?? null])
             @endforeach
             @for ($j = 0; $j < $blank; $j++)
                 @include('owner.property.partial.unit-card', ['k' => $units->count() + $j, 'n' => $units->count() + $j + 1, 'unit' => null])
