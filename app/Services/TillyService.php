@@ -152,12 +152,12 @@ class TillyService
             ],
             'balance' => [
                 'unpaid_invoices' => $unpaid->count(),
-                'unpaid_total' => round($unpaid->sum(fn ($i) => $i->amount + $i->tax_amount + $i->late_fee), 2),
+                'unpaid_total' => round($unpaid->sum(fn ($i) => $i->amount + $i->late_fee), 2),
                 'overdue_invoices' => $unpaid->filter(fn ($i) => (int) $i->status === INVOICE_STATUS_OVER_DUE || ($i->due_date && Carbon::parse($i->due_date)->lt($today)))->count(),
             ],
             'recent_invoices' => $invoices->map(fn ($i) => [
                 'invoice' => $i->invoice_no, 'for' => $i->name, 'month' => $i->month, 'due' => $i->due_date,
-                'total' => round($i->amount + $i->tax_amount + $i->late_fee, 2), 'status' => $statusName($i),
+                'total' => round($i->amount + $i->late_fee, 2), 'status' => $statusName($i),
             ])->all(),
             'my_maintenance_requests' => $maintenance->map(fn ($m) => [
                 'issue' => $m->issue, 'reported' => substr((string) $m->created_at, 0, 10), 'resolved' => $m->resolved_date,

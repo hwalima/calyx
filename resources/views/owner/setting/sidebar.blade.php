@@ -23,13 +23,7 @@
                         {{ __('Tickets Topic') }}
                     </a>
                 </li>
-                <li>
-                    <a href="{{ route('owner.setting.tax-setting') }}"
-                        class="account-settings-menu-item {{ @$subTaxSettingActiveClass }}">
-                        <div class="d-flex"><span class="iconify" data-icon="solar:sale-linear"></span></div>
-                        {{ __('Tax Setting') }}
-                    </a>
-                </li>
+                {{-- Tax Setting hidden: Calyx charges no tax on invoices. --}}
                 <li>
                     <a href="{{ route('owner.setting.invoice-type.index') }}"
                         class="account-settings-menu-item {{ @$subInvoiceTypeActiveClass }}">

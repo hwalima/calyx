@@ -27,7 +27,7 @@ class InvoiceTypeService
                 $invoiceType = new InvoiceType();
             }
             $invoiceType->name = $request->name;
-            $invoiceType->tax = $request->tax;
+            $invoiceType->tax = 0; // no tax on invoices
             $invoiceType->owner_user_id = getOwnerUserId();
             $invoiceType->status = $request->status ?? ACTIVE;
             $invoiceType->save();

@@ -54,7 +54,6 @@
                                                         <thead>
                                                             <tr>
                                                                 <th>{{ __('Name') }}</th>
-                                                                <th>{{ __('Tax') }}</th>
                                                                 <th>{{ __('Action') }}</th>
                                                             </tr>
                                                         </thead>
@@ -62,8 +61,6 @@
                                                             @foreach ($invoiceTypes as $invoiceType)
                                                                 <tr>
                                                                     <td>{{ $invoiceType->name }}</td>
-                                                                    <td>{{ number_format($invoiceType->tax, 2) }}{{ taxSetting(auth()->id())->type == TAX_TYPE_PERCENTAGE ? '%' : '' }}
-                                                                    </td>
                                                                     <td>
                                                                         <div class="tbl-action-btns d-inline-flex">
                                                                             <a class="p-1 tbl-action-btn edit"
@@ -124,12 +121,8 @@
                                     <input type="text" name="name" class="form-control"
                                         placeholder="{{ __('Name') }}">
                                 </div>
-                                <div class="col-md-6">
-                                    <label class="label-text-title color-heading font-medium mb-2">{{ __('Tax') }}
-                                        ({{ taxSetting(auth()->id())->type == TAX_TYPE_PERCENTAGE ? '%' : 'Fixed' }})</label>
-                                    <input type="text" name="tax" class="form-control"
-                                        placeholder="{{ __('Tax') }}">
-                                </div>
+                                {{-- Calyx charges no tax on invoices. --}}
+                                <input type="hidden" name="tax" value="0">
                             </div>
                         </div>
                     </div>
@@ -166,12 +159,8 @@
                                     <input type="text" name="name" class="form-control"
                                         placeholder="{{ __('Name') }}">
                                 </div>
-                                <div class="col-md-6">
-                                    <label class="label-text-title color-heading font-medium mb-2">{{ __('Tax') }}
-                                        ({{ taxSetting(auth()->id())->type == TAX_TYPE_PERCENTAGE ? '%' : 'Fixed' }})</label>
-                                    <input type="text" name="tax" class="form-control"
-                                        placeholder="{{ __('Tax') }}">
-                                </div>
+                                {{-- Calyx charges no tax on invoices. --}}
+                                <input type="hidden" name="tax" value="0">
                             </div>
                         </div>
                     </div>

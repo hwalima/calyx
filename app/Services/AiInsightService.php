@@ -40,7 +40,7 @@ class AiInsightService
             ->get(['id', 'property_id', 'unit_id', 'general_rent', 'lease_end_date']);
 
         $invoiceBase = DB::table('invoices')->where('owner_user_id', $ownerId)->whereNull('deleted_at');
-        $invoiceTotal = DB::raw('COALESCE(SUM(amount + COALESCE(tax_amount,0) + COALESCE(late_fee,0)),0) as total');
+        $invoiceTotal = DB::raw('COALESCE(SUM(amount + COALESCE(late_fee,0)),0) as total');
 
         $invoicesByMonth = (clone $invoiceBase)
             ->where('created_at', '>=', $from)
@@ -175,7 +175,7 @@ class AiInsightService
 
         $collected = DB::table('invoices')->whereNull('deleted_at')
             ->where('status', INVOICE_STATUS_PAID)->where('updated_at', '>=', $from)
-            ->selectRaw("DATE_FORMAT(updated_at, '%Y-%m') as month, COUNT(*) as invoices, COALESCE(SUM(amount + COALESCE(tax_amount,0)),0) as total")
+            ->selectRaw("DATE_FORMAT(updated_at, '%Y-%m') as month, COUNT(*) as invoices, COALESCE(SUM(amount),0) as total")
             ->groupBy('month')->orderBy('month')->get();
 
         $units = DB::table('property_units')->whereNull('deleted_at')->count();

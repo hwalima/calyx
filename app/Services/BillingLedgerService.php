@@ -11,14 +11,14 @@ use Illuminate\Support\Facades\DB;
  * tenant/unit ledgers with running balances, arrears ageing, and the
  * month-by-month series the owner dashboard charts.
  *
- * Charges are invoices (amount + tax + late fee) dated by issue date;
+ * Charges are invoices (amount + late fee; Calyx charges no tax) dated by issue date;
  * payments are paid orders dated when they were received. An unpaid
  * invoice is "arrears" once its due date has passed.
  */
 class BillingLedgerService
 {
-    /** Invoice total including tax and late fee. */
-    public const INVOICE_TOTAL = 'invoices.amount + COALESCE(invoices.tax_amount,0) + COALESCE(invoices.late_fee,0)';
+    /** Invoice total: the invoice amount plus any late fee. No tax is charged. */
+    public const INVOICE_TOTAL = 'invoices.amount + COALESCE(invoices.late_fee,0)';
 
     public function invoiceRows(array $where): Collection
     {

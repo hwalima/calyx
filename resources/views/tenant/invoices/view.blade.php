@@ -68,10 +68,6 @@
                                 <th class="invoice-heading-color">{{ __('Date') }}</th>
                                 <th class="invoice-tbl-last-field invoice-heading-color">
                                     {{ __('Amount') }}</th>
-                                <th class="invoice-tbl-last-field invoice-heading-color">
-                                    {{ __('Tax') }}</th>
-                                <th class="invoice-tbl-last-field invoice-heading-color">
-                                    {{ __('Total') }}</th>
                             </tr>
                             </thead>
                             <tbody>
@@ -81,12 +77,6 @@
                                     <td>{{ $item->description }}</td>
                                     <td>{{ $item->created_at->format('Y-m-d') }}</td>
                                     <td class="invoice-tbl-last-field">{{ currencyPrice($item->amount) }}
-                                    <td class="invoice-tbl-last-field">
-                                        {{ currencyPrice($item->tax_amount) }}
-                                    </td>
-                                    <td class="invoice-tbl-last-field">
-                                        {{ currencyPrice($item->amount + $item->tax_amount) }}
-                                    </td>
                                 </tr>
                             @endforeach
                             </tbody>

@@ -43,7 +43,7 @@
         <thead><tr><th>{{ __('Item') }}</th><th class="num">{{ __('Amount') }}</th></tr></thead>
         <tbody>
             @forelse ($items as $item)
-                <tr><td><strong>{{ $item->type_name ?: __('Charge') }}</strong>@if ($item->description)<small>{{ $item->description }}</small>@endif</td><td class="num">{{ cxMoney($item->amount + $item->tax_amount) }}</td></tr>
+                <tr><td><strong>{{ $item->type_name ?: __('Charge') }}</strong>@if ($item->description)<small>{{ $item->description }}</small>@endif</td><td class="num">{{ cxMoney($item->amount) }}</td></tr>
             @empty
                 <tr><td>{{ $invoice->name }}</td><td class="num">{{ cxMoney($total) }}</td></tr>
             @endforelse

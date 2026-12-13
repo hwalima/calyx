@@ -54,8 +54,7 @@ class InvoicePaymentController extends Controller
         }
 
         $amount = round((float) $invoice->amount, 2);
-        $tax = round((float) $invoice->tax_amount, 2);
-        $total = round($amount + $tax + (float) $invoice->late_fee, 2);
+        $total = round($amount + (float) $invoice->late_fee, 2);
         $currency = Currency::where('current_currency', ACTIVE)->value('currency_code') ?? 'ZAR';
         // Keep the time of day so two payments on the same date still sort in the order they were made.
         $paidAt = Carbon::parse($data['paid_at'])->setTimeFrom(now());
@@ -68,7 +67,7 @@ class InvoicePaymentController extends Controller
             $order->user_id = $tenantUserId;
             $order->invoice_id = $invoice->id;
             $order->amount = $amount;
-            $order->tax_amount = $tax;
+            $order->tax_amount = 0;
             $order->system_currency = $currency;
             $order->gateway_id = $gateway->id;
             $order->gateway_currency = $currency;

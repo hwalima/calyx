@@ -81,10 +81,10 @@ class BillingDocumentController extends Controller
             ->where('orders.id', $invoice->order_id)
             ->select('orders.*', 'gateways.title as gateway_title')->first() : null;
 
-        $subtotal = (float) $items->sum('amount') ?: (float) $invoice->amount;
-        $tax = (float) ($items->sum('tax_amount') ?: $invoice->tax_amount);
+        // No tax is charged: the invoice amount is the full charge.
+        $subtotal = (float) $invoice->amount;
         $late = (float) $invoice->late_fee;
-        $total = round($subtotal + $tax + $late, 2);
+        $total = round($subtotal + $late, 2);
 
         // What else is still owed on this tenancy, so the document shows the full picture.
         $otherUnpaid = DB::table('invoices')->where('tenant_id', $invoice->tenant_id)->where('id', '!=', $invoice->id)
@@ -104,7 +104,6 @@ class BillingDocumentController extends Controller
             'tenant' => $tenant,
             'owner' => $this->ownerInfo($invoice->owner_user_id),
             'subtotal' => $subtotal,
-            'tax' => $tax,
             'late' => $late,
             'total' => $total,
             'paid' => $paid,

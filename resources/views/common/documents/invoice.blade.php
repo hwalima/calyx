@@ -58,18 +58,16 @@
 
     <table class="doc-table">
         <thead>
-            <tr><th>{{ __('Description') }}</th><th class="num">{{ __('Amount') }}</th><th class="num">{{ __('Tax') }}</th><th class="num">{{ __('Total') }}</th></tr>
+            <tr><th>{{ __('Description') }}</th><th class="num">{{ __('Amount') }}</th></tr>
         </thead>
         <tbody>
             @forelse ($items as $item)
                 <tr>
                     <td><strong>{{ $item->type_name ?: __('Charge') }}</strong>@if ($item->description)<small>{{ $item->description }}</small>@endif</td>
                     <td class="num">{{ cxMoney($item->amount) }}</td>
-                    <td class="num">{{ cxMoney($item->tax_amount) }}</td>
-                    <td class="num">{{ cxMoney($item->amount + $item->tax_amount) }}</td>
                 </tr>
             @empty
-                <tr><td>{{ $invoice->name }}</td><td class="num">{{ cxMoney($invoice->amount) }}</td><td class="num">{{ cxMoney($invoice->tax_amount) }}</td><td class="num">{{ cxMoney($invoice->amount + $invoice->tax_amount) }}</td></tr>
+                <tr><td>{{ $invoice->name }}</td><td class="num">{{ cxMoney($invoice->amount) }}</td></tr>
             @endforelse
         </tbody>
     </table>
@@ -85,8 +83,7 @@
             <p>{{ __('Please use :ref as your payment reference.', ['ref' => $invoice->invoice_no]) }}</p>
         </div>
         <dl class="doc-totals">
-            <div><dt>{{ __('Subtotal') }}</dt><dd>{{ cxMoney($subtotal) }}</dd></div>
-            @if ($tax > 0)<div><dt>{{ __('Tax') }}</dt><dd>{{ cxMoney($tax) }}</dd></div>@endif
+            @if ($late > 0)<div><dt>{{ __('Rent and charges') }}</dt><dd>{{ cxMoney($subtotal) }}</dd></div>@endif
             @if ($late > 0)<div><dt>{{ __('Late fee') }}</dt><dd>{{ cxMoney($late) }}</dd></div>@endif
             <div class="doc-totals__grand"><dt>{{ __('Total') }}</dt><dd>{{ cxMoney($total) }}</dd></div>
             @if ($paid)

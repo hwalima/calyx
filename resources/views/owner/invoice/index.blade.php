@@ -490,10 +490,6 @@
                                         <th class="invoice-heading-color">{{ __('Description') }}</th>
                                         <th class="invoice-tbl-last-field invoice-heading-color">{{ __('Amount') }}
                                         </th>
-                                        <th class="invoice-tbl-last-field invoice-heading-color">{{ __('Tax') }}
-                                        </th>
-                                        <th class="invoice-tbl-last-field invoice-heading-color">{{ __('Total') }}
-                                        </th>
                                     </tr>
                                     </thead>
                                     <tbody id="invoiceItems">
@@ -922,8 +918,6 @@
                         <td>${typeName}</td>
                         <td>${item[1].description}</td>
                         <td class="invoice-tbl-last-field">${currencyPrice(item[1].amount)}</td>
-                        <td class="invoice-tbl-last-field">${currencyPrice(item[1].tax_amount)}</td>
-                        <td class="invoice-tbl-last-field">${currencyPrice(parseFloat(parseFloat(item[1].amount) + parseFloat(item[1].tax_amount)).toFixed(2))}</td>
                     </tr>`;
             });
             selector.find('#invoiceItems').html(html);

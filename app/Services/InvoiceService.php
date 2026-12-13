@@ -130,7 +130,7 @@ class InvoiceService
         if ($invoice->status == INVOICE_STATUS_PAID) {
             return '<button type="button" class="p-1 tbl-action-btn" data-cx-unpay="' . $invoice->id . '" data-no="' . $no . '" title="' . e(__('Undo payment')) . '"><span class="iconify" data-icon="solar:undo-left-linear"></span></button>';
         }
-        $total = (float) $invoice->amount + (float) $invoice->tax_amount + (float) $invoice->late_fee;
+        $total = (float) $invoice->amount + (float) $invoice->late_fee;
         return '<button type="button" class="p-1 tbl-action-btn cx-tbl-pay" data-cx-pay="' . $invoice->id . '" data-no="' . $no . '" data-total="' . e(cxMoney($total)) . '" title="' . e(__('Record payment')) . '"><span class="iconify" data-icon="solar:hand-money-linear"></span></button>';
     }
 
@@ -392,7 +392,6 @@ class InvoiceService
             $totalAmount = 0;
             $totalTax = 0;
             $now = now();
-            $tax = taxSetting(getOwnerUserId());
             if (is_null($request->invoiceItem)) {
                 throw new Exception(__('Add invoice item at least one'));
             }
@@ -408,12 +407,9 @@ class InvoiceService
                     $invoiceItem->amount = $request->invoiceItem['amount'][$i];
                     $invoiceItem->description = $request->invoiceItem['description'][$i];
                     $invoiceItem->updated_at = $now;
-                    $invoiceType = InvoiceType::findOrFail($request->invoiceItem['invoice_type_id'][$i]);
-                    if (isset($tax) && $tax->type == TAX_TYPE_PERCENTAGE) {
-                        $invoiceItem->tax_amount = $invoiceItem->amount * $invoiceType->tax * 0.01;
-                    } else {
-                        $invoiceItem->tax_amount = $invoiceType->tax;
-                    }
+                    InvoiceType::where('owner_user_id', getOwnerUserId())->findOrFail($request->invoiceItem['invoice_type_id'][$i]);
+                    // Calyx does not charge tax on rent or any other invoice item.
+                    $invoiceItem->tax_amount = 0;
                     $invoiceItem->save();
                     $totalAmount += $invoiceItem->amount + $invoiceItem->tax_amount;
                     $totalTax += $invoiceItem->tax_amount;
