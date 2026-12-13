@@ -60,9 +60,6 @@ class MaintenanceRequestController extends Controller
     public function view($id){
 
         $data['maintenanceRequest'] = $this->maintenanceRequestService->viewById($id);
-        $data['properties'] = $this->propertyService->getAll();
-        $data['units'] = $this->propertyService->getUnitId();
-        $data['issues'] = $this->maintenanceIssueService->getActiveAll();
 
         return view('owner.maintains.view', $data);
     }

@@ -1590,3 +1590,11 @@ html[data-theme="dark"] .cx-seg button.is-on { background: var(--cx-line-strong)
 html[data-theme="dark"] .cx-seg a.cx-seg__link.is-on { background: var(--cx-line-strong); color: #fff; }
 .cx-lease-alert { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 14px 18px; margin-bottom: 25px; border-radius: 12px; border: 1px solid var(--cx-line-strong); background: var(--cx-surface-3); }
 .cx-lease-alert p { margin: 0; color: var(--cx-heading); }
+
+/* Maintenance request details */
+.cx-mr-view { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; margin: 0; }
+.cx-mr-view dt { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--cx-muted); margin-bottom: 4px; }
+.cx-mr-view dd { margin: 0; color: var(--cx-heading); }
+.cx-mr-view__wide { grid-column: 1 / -1; }
+.cx-mr-view__details { white-space: pre-line; }
+@media (max-width: 575px) { .cx-mr-view { grid-template-columns: 1fr; } }

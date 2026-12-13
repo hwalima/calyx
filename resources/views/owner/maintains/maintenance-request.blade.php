@@ -276,7 +276,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title" id="viewModalLabel">{{ __('Details') }}</h4>
+                    <h4 class="modal-title" id="viewModalLabel">{{ __('Update progress') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
                             class="iconify" data-icon="solar:close-circle-linear"></span></button>
                 </div>
@@ -345,9 +345,9 @@
                                 <a href="" class="attach" target="_blank"></a>
                             </div>
                             <div class="view-information-page-box mb-25">
-                                <label class="label-text-title color-heading font-medium mb-2">{{ __('Amount') }}</label>
-                                <input type="number" class="form-control amount" name="amount" step="any"
-                                    value="0" placeholder="{{ __('Amount') }}">
+                                <label class="label-text-title color-heading font-medium mb-2">{{ __('Cost of the repair') }}</label>
+                                <input type="number" class="form-control amount" name="amount" step="any" min="0"
+                                    placeholder="{{ __('Leave empty if not known yet') }}">
                             </div>
                             <div class="view-information-page-box mb-25">
                                 <label class="label-text-title color-heading font-medium mb-2">{{ __('Invoice') }}</label>
@@ -368,6 +368,11 @@
         </div>
     </div>
     <!-- Add Information Modal End -->
+    <div class="modal fade" id="detailsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content"></div>
+        </div>
+    </div>
     <input type="hidden" id="getInfoRoute" value="{{ route('owner.maintenance-request.get.info') }}">
     <input type="hidden" id="route" value="{{ route('owner.maintenance-request.index') }}">
     <input type="hidden" id="getPropertyUnitsRoute" value="{{ route('owner.property.getPropertyUnits') }}">
@@ -378,5 +383,5 @@
 
 @push('script')
     @include('common.layouts.datatable-script')
-    <script src="{{ asset('assets/js/custom/maintenance-request.js') }}"></script>
+    <script src="{{ asset('assets/js/custom/maintenance-request.js') }}?v={{ @filemtime(public_path('assets/js/custom/maintenance-request.js')) }}"></script>
 @endpush

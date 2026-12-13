@@ -1,92 +1,35 @@
+@php
+    $m = $maintenanceRequest;
+    $roleNames = [USER_ROLE_OWNER => __('Owner'), USER_ROLE_TENANT => __('Tenant'), USER_ROLE_MAINTAINER => __('Maintainer'), USER_ROLE_ADMIN => __('Admin'), USER_ROLE_TEAM_MEMBER => __('Team Member')];
+    $by = trim($m->first_name . ' ' . $m->last_name);
+    $fmt = fn ($d) => $d ? \Carbon\Carbon::parse($d)->format('d M Y') : '—';
+@endphp
 <div class="modal-header">
-    <h4 class="modal-title">{{__('Maintenance Request View') }}</h4>
-    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
+    <div>
+        <h4 class="modal-title">{{ __('Maintenance request') }} {{ $m->request_id }}</h4>
+        <p class="cx-panel__sub mb-0">{{ $m->issue_name }}</p>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"><span
             class="iconify" data-icon="solar:close-circle-linear"></span></button>
 </div>
 <div class="modal-body">
-    <div class="modal-inner-form-box">
-        <div class="row">
-            <div class="col-md-6 mb-25">
-                <label
-                    class="label-text-title color-heading font-medium mb-2">{{__('Request Id') }}</label>
-                     <input type="text" class="datepicker form-control start_date"
-                          name="created_date" autocomplete="off" value="{{ $maintenanceRequest->request_id }}" disabled>
-            </div>
-            <div class="col-md-6 mb-25">
-                <label
-                    class="label-text-title color-heading font-medium mb-2">{{__('Issued By') }}</label>
-                <input type="text" class="datepicker form-control start_date"
-                       name="created_date" autocomplete="off"
-                       value="{{ $maintenanceRequest->first_name }} {{ $maintenanceRequest->last_name }}({{ $maintenanceRequest->role == USER_ROLE_OWNER ? 'Owner' :($maintenanceRequest->role == USER_ROLE_TENANT ? 'Tenant' :($maintenanceRequest->role == USER_ROLE_MAINTAINER ? 'Maintainer' :($maintenanceRequest->role == USER_ROLE_ADMIN ? 'Admin' :($maintenanceRequest->role == USER_ROLE_TEAM_MEMBER ? 'Team Member' : 'Unknown')))) }})"
-                       disabled>
-            </div>
-            <div class="col-md-6 mb-25">
-                <label
-                    class="label-text-title color-heading font-medium mb-2">{{__('Property') }}</label>
-                    <select class="form-select flex-shrink-0 property_id" name="property_id" disabled>
-                        <option value="" selected>--{{__('Select Property') }}--</option>
-                        @foreach ($properties as $property)
-                            <option {{ $property->id == $maintenanceRequest->property_id ? 'selected' : '' }} value="{{ $property->id }}">{{ $property->name }}</option>
-                        @endforeach
-                    </select>
-            </div>
-            <div class="col-md-6 mb-25">
-                <label
-                    class="label-text-title color-heading font-medium mb-2">{{__('Unit') }}</label>
-                    <select class="form-select flex-shrink-0 unit_id" name="unit_id" disabled>
-                        <option value="">--{{ __('Select Unit') }}--</option>
-                        @foreach ($units as $unit)
-                            <option {{ $unit->id == $maintenanceRequest->unit_id ? 'selected' : '' }} value="{{ $unit->id }}">{{ $unit->unit_name }}</option>
-                        @endforeach
-                    </select>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-md-6 mb-25">
-                <label
-                    class="label-text-title color-heading font-medium mb-2">{{ __('Issue') }}</label>
-                    <select class="form-select flex-shrink-0 issue_id" name="issue_id" disabled>
-                        <option value="">--{{ __('Select Issue') }}--</option>
-                        @foreach ($issues as $issue)
-                            <option {{ $issue->id == $maintenanceRequest->issue_id ? 'selected' : '' }} value="{{ $issue->id }}">{{ $issue->name }}</option>
-                        @endforeach
-                    </select>
-            </div>
-            <div class="col-md-6 mb-25">
-                <label class="label-text-title color-heading font-medium mb-2">{{ __('Status') }}</label>
-                <select class="form-select flex-shrink-0 status" name="status" disabled>
-                    <option value="1" {{ $maintenanceRequest->status == 1 ? 'selected' : '' }}>{{ __('Completed') }}</option>
-                    <option value="2" {{ $maintenanceRequest->status == 2 ? 'selected' : '' }}>{{ __('In Progress') }}</option>
-                    <option value="3" {{ $maintenanceRequest->status == 3 ? 'selected' : '' }}>{{ __('Pending') }}</option>
-                </select>
-            </div>
-        </div>
-       <div class="row">
-           <div class="col-md-6 mb-25">
-               <label
-                   class="label-text-title color-heading font-medium mb-2">{{__('Amount') }}</label>
-               <input type="text" class="datepicker form-control start_date"
-                      name="created_date" autocomplete="off" value="{{ $maintenanceRequest->amount }}" disabled>
-           </div>
-
-           <div class="col-md-6 mb-25">
-               <label
-                   class="label-text-title color-heading font-medium mb-2">{{ __('Created Date') }}</label>
-               <div class="custom-datepicker">
-                   <div class="custom-datepicker-inner position-relative">
-                       <input type="text" class="datepicker form-control start_date"
-                              name="created_date" value="{{ $maintenanceRequest->created_at }}" disabled>
-                       <i class="iconify" data-icon="solar:calendar-linear"></i>
-                   </div>
-               </div>
-           </div>
-       </div>
-        <div class="row">
-            <div class="col-md-12 mb-25">
-                <label
-                    class="label-text-title color-heading font-medium mb-2">{{ __('Details') }}</label>
-                <textarea class="form-control details" name="details" placeholder="{{ __('Details') }}" disabled>{{ $maintenanceRequest->details }}</textarea>
-            </div>
-        </div>
-    </div>
+    <dl class="cx-mr-view">
+        <div><dt>{{ __('Status') }}</dt><dd>{!! \App\Services\MaintenanceRequestService::statusLabel($m->status) !!}</dd></div>
+        <div><dt>{{ __('Reported by') }}</dt><dd>{{ $by !== '' ? $by : '—' }}@if (isset($roleNames[$m->role])) <span class="cx-muted">({{ $roleNames[$m->role] }})</span>@endif</dd></div>
+        <div><dt>{{ __('Property') }}</dt><dd>{{ $m->property_name ?? '—' }}</dd></div>
+        <div><dt>{{ __('Unit') }}</dt><dd>{{ $m->unit_name ?? '—' }}</dd></div>
+        <div><dt>{{ __('Reported on') }}</dt><dd>{{ $fmt($m->created_date ?? $m->created_at) }}</dd></div>
+        <div><dt>{{ __('Resolved on') }}</dt><dd>{{ $fmt($m->resolved_date) }}</dd></div>
+        <div><dt>{{ __('Cost') }}</dt><dd>{{ (float) $m->amount > 0 ? cxMoney($m->amount) : '—' }}</dd></div>
+        <div class="cx-mr-view__wide"><dt>{{ __('Details') }}</dt><dd class="cx-mr-view__details">{{ $m->details }}</dd></div>
+        @if ($m->attach_id && $m->fileAttachFile)
+            <div><dt>{{ __('Photo or file') }}</dt><dd><a href="{{ $m->attach }}" target="_blank" rel="noopener">{{ __('Open attachment') }}</a></dd></div>
+        @endif
+        @if ($m->invoice_id && $m->fileAttachInvoice)
+            <div><dt>{{ __('Invoice') }}</dt><dd><a href="{{ $m->invoice }}" target="_blank" rel="noopener">{{ __('Open invoice') }}</a></dd></div>
+        @endif
+    </dl>
+</div>
+<div class="modal-footer justify-content-end">
+    <button type="button" class="theme-btn-back" data-bs-dismiss="modal">{{ __('Close') }}</button>
 </div>

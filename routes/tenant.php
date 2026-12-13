@@ -52,7 +52,7 @@ Route::group(['prefix' => 'tenant', 'as' => 'tenant.', 'middleware' => ['auth', 
         Route::get('/', [MaintenanceRequestController::class, 'index'])->name('index');
         Route::post('store', [MaintenanceRequestController::class, 'store'])->name('store');
         Route::get('get-info', [MaintenanceRequestController::class, 'getInfo'])->name('get.info'); // ajax
-        Route::get('delete/{id}', [MaintenanceRequestController::class, 'delete'])->name('delete');
+        Route::post('delete/{id}', [MaintenanceRequestController::class, 'delete'])->name('delete');
         Route::get('view/{id}', [MaintenanceRequestController::class, 'view'])->name('view');
     });
     Route::group(['prefix' => 'chats', 'as' => 'chats.'], function () {

@@ -50,24 +50,24 @@ class MaintainerService
             ->addColumn('property', function ($maintainer) {
                 $data = '';
                 foreach ($maintainer->properties as $property) {
-                    $data .= '<span class="badge bg-info me-1">' . $property->name . '</span>';
+                    $data .= '<span class="badge bg-info me-1">' . e($property->name) . '</span>';
                 }
                 return $data;
             })
             ->addColumn('status', function ($maintainer) {
                 if ($maintainer->status == USER_STATUS_ACTIVE) {
-                    return '<div class="status-btn status-btn-green font-13 radius-4">Active</div>';
+                    return '<div class="status-btn status-btn-green font-13 radius-4">' . __('Active') . '</div>';
                 } else if ($maintainer->status == USER_STATUS_DELETED) {
-                    return '<div class="status-btn status-btn-orange font-13 radius-4">Deleted</div>';
+                    return '<div class="status-btn status-btn-orange font-13 radius-4">' . __('Deleted') . '</div>';
                 } else {
-                    return '<div class="status-btn status-btn-orange font-13 radius-4">Deactivate</div>';
+                    return '<div class="status-btn status-btn-orange font-13 radius-4">' . __('Deactivated') . '</div>';
                 }
             })
             ->addColumn('action', function ($maintainer) {
                 $id = $maintainer->id;
                 return '<div class="tbl-action-btns d-inline-flex">
                             <button type="button" class="p-1 tbl-action-btn edit" data-id="' . $id . '" title="' . __('Edit') . '"><span class="iconify" data-icon="solar:pen-new-square-linear"></span></button>
-                            <button onclick="deleteItem(\'' . route('owner.maintainer.delete', $id) . '\', \'allDatatable\')" class="p-1 tbl-action-btn"   title="' . __('Delete') . '"><span class="iconify" data-icon="solar:trash-bin-trash-linear"></span></button>
+                            <button onclick="deleteItem(\'' . route('owner.maintainer.delete', $id) . '\', \'allMaintainerDataTable\', \'POST\')" class="p-1 tbl-action-btn" title="' . __('Delete') . '" aria-label="' . __('Delete') . '"><span class="iconify" data-icon="solar:trash-bin-trash-linear"></span></button>
                         </div>';
             })
             ->rawColumns(['image', 'property', 'status', 'action'])
@@ -130,14 +130,15 @@ class MaintainerService
 
             // Maintainer
             $maintainer->user_id = $user->id;
-            if (isset($request->property_id) && count($request->property_id) > 0) {
-                Property::where('maintainer_id', $maintainer->user_id)
-                    ->update(['maintainer_id' =>  null]);
-                foreach ($request->property_id as $propertyId) {
-                    Property::where('id', $propertyId)
-                        ->update(['maintainer_id' =>  $maintainer->user_id]);
-                }
-            }
+            // Only this owner's properties can be assigned; the list replaces the old one
+            $propertyIds = Property::where('owner_user_id', getOwnerUserId())
+                ->whereIn('id', array_filter((array) $request->property_id))
+                ->pluck('id');
+            Property::where('owner_user_id', getOwnerUserId())
+                ->where('maintainer_id', $maintainer->user_id)
+                ->whereNotIn('id', $propertyIds)
+                ->update(['maintainer_id' => null]);
+            Property::whereIn('id', $propertyIds)->update(['maintainer_id' => $maintainer->user_id]);
             $maintainer->owner_user_id = getOwnerUserId();
             $maintainer->save();
 
@@ -231,8 +232,10 @@ class MaintainerService
         DB::beginTransaction();
         try {
             $maintainer =  Maintainer::where('owner_user_id', getOwnerUserId())->findOrFail($id);
-            $user = User::find($maintainer->user_id);
-            $user->delete();
+            Property::where('owner_user_id', getOwnerUserId())
+                ->where('maintainer_id', $maintainer->user_id)
+                ->update(['maintainer_id' => null]);
+            User::where('id', $maintainer->user_id)->delete();
             $maintainer->delete();
             DB::commit();
             $message = __(DELETED_SUCCESSFULLY);

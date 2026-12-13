@@ -223,5 +223,5 @@
     @include('common.layouts.datatable-script')
     <script src="{{ asset('assets/libs/bootstrap-select/bootstrap-select.min.js') }}"></script>
     <script src="{{ asset('assets/js/pages/maintainer-profile-photo.init.js') }}"></script>
-    <script src="{{ asset('assets/js/custom/maintainer.js') }}"></script>
+    <script src="{{ asset('assets/js/custom/maintainer.js') }}?v={{ @filemtime(public_path('assets/js/custom/maintainer.js')) }}"></script>
 @endpush

@@ -91,20 +91,20 @@ Route::group(['prefix' => 'owner', 'as' => 'owner.', 'middleware' => ['auth', 'o
         Route::get('delete/{id}', [InformationController::class, 'delete'])->name('delete');
     });
 
-    Route::group(['prefix' => 'maintainer', 'as' => 'maintainer.'], function () {
-        Route::get('/', [MaintainerController::class, 'index'])->name('index')->middleware('can:Manage Maintains');
+    Route::group(['prefix' => 'maintainer', 'as' => 'maintainer.', 'middleware' => 'can:Manage Maintains'], function () {
+        Route::get('/', [MaintainerController::class, 'index'])->name('index');
         Route::post('store', [MaintainerController::class, 'store'])->name('store');
         Route::get('get-info', [MaintainerController::class, 'getInfo'])->name('get.info'); // ajax
-        Route::get('delete/{id}', [MaintainerController::class, 'delete'])->name('delete');
+        Route::post('delete/{id}', [MaintainerController::class, 'delete'])->name('delete');
     });
 
-    Route::group(['prefix' => 'maintenance-request', 'as' => 'maintenance-request.'], function () {
-        Route::get('/', [MaintenanceRequestController::class, 'index'])->name('index')->middleware('can:Manage Maintains');
+    Route::group(['prefix' => 'maintenance-request', 'as' => 'maintenance-request.', 'middleware' => 'can:Manage Maintains'], function () {
+        Route::get('/', [MaintenanceRequestController::class, 'index'])->name('index');
         Route::post('store', [MaintenanceRequestController::class, 'store'])->name('store');
         Route::get('get-info', [MaintenanceRequestController::class, 'getInfo'])->name('get.info'); // ajax
         Route::post('status-change', [MaintenanceRequestController::class, 'statusChange'])->name('status.change');
         Route::get('view/{id}', [MaintenanceRequestController::class, 'view'])->name('view');
-        Route::get('delete/{id}', [MaintenanceRequestController::class, 'delete'])->name('delete');
+        Route::post('delete/{id}', [MaintenanceRequestController::class, 'delete'])->name('delete');
     });
 
     Route::group(['prefix' => 'notice-board', 'as' => 'noticeboard.'], function () {

@@ -38,6 +38,10 @@ $(document).on('click', '.view', function () {
 });
 
 function getDataRes(response) {
+    if (!response || !response.data) { toastr.error((response && response.message) || 'Not found'); return; }
+    $('#viewModal').find('form').trigger('reset');
+    $('#viewModal').find('.error-message').remove();
+    $('#viewModal').find('.is-invalid').removeClass('is-invalid');
     $('#viewId').val(response.data.id)
     $('.amount').val(response.data.amount)
     $('.status').val(response.data.status)
@@ -63,6 +67,7 @@ function getDataRes(response) {
     $('.view_details').text(response.data.details);
     $('.resolved_date').val(response.data.resolved_date);
     $(document).find('#statusSelect').trigger('change');
+    $('#viewModal').modal('show');
 }
 
 
