@@ -28,6 +28,16 @@ class UnitRequest extends FormRequest
             'multiple.bedroom.*' => 'required',
             'multiple.bath.*' => 'required',
             'multiple.kitchen.*' => 'required',
+            'multiple.images.*' => 'nullable|image|max:5120',
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'multiple.unit_name.*.required' => __('Every unit needs a name.'),
+            'multiple.images.*.image' => __('Unit photos must be images.'),
+            'multiple.images.*.max' => __('Unit photos must be 5 MB or smaller.'),
         ];
     }
 }

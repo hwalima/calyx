@@ -99,5 +99,6 @@
 @endsection
 
 @push('script')
-    <script src="{{ asset('assets/js/custom/property.js') }}"></script>
+    <script src="{{ asset('assets/js/custom/property.js') }}?v={{ @filemtime(public_path('assets/js/custom/property.js')) }}"></script>
+    <script src="{{ asset('assets/js/custom/property-units.js') }}?v={{ @filemtime(public_path('assets/js/custom/property-units.js')) }}"></script>
 @endpush

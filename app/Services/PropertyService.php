@@ -309,73 +309,84 @@ class PropertyService
         DB::beginTransaction();
         try {
             $property = Property::where('owner_user_id', getOwnerUserId())->findOrFail($request->property_id);
-            $property->unit_type = $request->unit_type;
-            $property->save();
-
-            $notDeletedIds = array();
-            if ($request->unit_type == PROPERTY_UNIT_TYPE_SINGLE) {
-                for ($i = 0; $i < count($request->single['unit_name']); $i++) {
-                    $property_unit = PropertyUnit::find($request->single['id'][$i]);
-                    array_push($notDeletedIds, $request->single['id'][$i]);
-                    if (!$property_unit) {
-                        if (getOwnerLimit(RULES_UNIT) < 1) {
-                            throw new Exception(__('Your unit Limit finished'));
-                        }
-                        $property_unit = new PropertyUnit();
-                    }
-                    $property_unit->property_id = $property->id;
-                    $property_unit->unit_name = $request->single['unit_name'][$i];
-                    $property_unit->bedroom = $request->single['bedroom'][$i];
-                    $property_unit->bath = $request->single['bath'][$i];
-                    $property_unit->kitchen = $request->single['kitchen'][$i];
-                    $property_unit->save();
+            $rows = is_array($request->multiple) ? $request->multiple : [];
+            $names = $rows['unit_name'] ?? [];
+            if (!$names) {
+                throw new Exception(__('Add at least one unit.'));
+            }
+            $seen = [];
+            foreach ($names as $key => $name) {
+                $name = trim((string) $name);
+                if ($name === '') {
+                    throw new Exception(__('Every unit needs a name.'));
                 }
-            } else {
-                for ($i = 0; $i < count($request->multiple['unit_name']); $i++) {
-                    $property_unit = PropertyUnit::find((int) $request->multiple['id'][$i]);
-                    array_push($notDeletedIds, $request->multiple['id'][$i]);
-                    if (!$property_unit) {
-                        if (getOwnerLimit(RULES_UNIT) < 1) {
-                            throw new Exception(__('Your unit Limit finished'));
-                        }
-                        $property_unit = new PropertyUnit();
+                if (isset($seen[mb_strtolower($name)])) {
+                    throw new Exception(__('Two units are called :name. Give each unit its own name.', ['name' => $name]));
+                }
+                $seen[mb_strtolower($name)] = true;
+            }
+
+            $count = fn ($v) => max(0, min(50, (int) $v));
+            $text = fn ($v, $max = 191) => ($v = trim((string) $v)) === '' ? null : mb_substr($v, 0, $max);
+
+            $keptIds = [];
+            foreach ($names as $key => $name) {
+                $id = (int) ($rows['id'][$key] ?? 0);
+                // Only units of this property can be updated.
+                $property_unit = $id ? PropertyUnit::where('property_id', $property->id)->find($id) : null;
+                if (!$property_unit) {
+                    if (getOwnerLimit(RULES_UNIT) < 1) {
+                        throw new Exception(__('Your unit Limit finished'));
                     }
-                    $property_unit->property_id = $property->id;
-                    $property_unit->unit_name = $request->multiple['unit_name'][$i];
-                    $property_unit->bedroom = $request->multiple['bedroom'][$i];
-                    $property_unit->bath = $request->multiple['bath'][$i];
-                    $property_unit->kitchen = $request->multiple['kitchen'][$i];
-                    $property_unit->square_feet = $request->multiple['square_feet'][$i];
-                    $property_unit->amenities = $request->multiple['amenities'][$i];
-                    $property_unit->condition = $request->multiple['condition'][$i];
-                    $property_unit->parking = $request->multiple['parking'][$i];
-                    $property_unit->description = $request->multiple['description'][$i];
-                    $property_unit->save();
+                    $property_unit = new PropertyUnit();
+                }
+                $property_unit->property_id = $property->id;
+                $property_unit->unit_name = mb_substr(trim($name), 0, 100);
+                $property_unit->bedroom = $count($rows['bedroom'][$key] ?? 0);
+                $property_unit->bath = $count($rows['bath'][$key] ?? 0);
+                $property_unit->kitchen = $count($rows['kitchen'][$key] ?? 0);
+                $property_unit->square_feet = $text($rows['square_feet'][$key] ?? null, 50);
+                $property_unit->amenities = $text($rows['amenities'][$key] ?? null);
+                $property_unit->condition = $text($rows['condition'][$key] ?? null, 100);
+                $property_unit->parking = $text($rows['parking'][$key] ?? null, 100);
+                $property_unit->description = $text($rows['description'][$key] ?? null, 1000);
+                $property_unit->save();
+                $keptIds[] = $property_unit->id;
 
-                    if (isset($request->multiple['images'][$i])) {
-                        $exitFile = FileManager::where('origin_type', 'App\Models\PropertyUnit')->where('origin_id', $property_unit->id)->first();
-                        if ($exitFile) {
-                            $exitFile->removeFile();
-                            $upload = $exitFile->updateUpload($exitFile->id, 'PropertyUnit', $request->multiple['images'][$i], $property_unit->id);
-                        } else {
-                            $newFile = new FileManager();
-                            $upload = $newFile->upload('PropertyUnit', $request->multiple['images'][$i], $property_unit->id);
-                        }
+                $image = $request->file('multiple.images.' . $key);
+                if ($image) {
+                    $exitFile = FileManager::where('origin_type', 'App\Models\PropertyUnit')->where('origin_id', $property_unit->id)->first();
+                    if ($exitFile) {
+                        $exitFile->removeFile();
+                        $upload = $exitFile->updateUpload($exitFile->id, 'PropertyUnit', $image, $property_unit->id);
+                    } else {
+                        $newFile = new FileManager();
+                        $upload = $newFile->upload('PropertyUnit', $image, $property_unit->id);
+                    }
 
-                        if ($upload['status']) {
-                            $upload['file']->origin_id = $property_unit->id;
-                            $upload['file']->origin_type = "App\Models\PropertyUnit";
-                            $upload['file']->save();
-                        } else {
-                            throw new Exception($upload['message']);
-                        }
+                    if ($upload['status']) {
+                        $upload['file']->origin_id = $property_unit->id;
+                        $upload['file']->origin_type = "App\Models\PropertyUnit";
+                        $upload['file']->save();
+                    } else {
+                        throw new Exception($upload['message']);
                     }
                 }
             }
 
-            PropertyUnit::whereNotIn('id', $notDeletedIds)->where('property_id', $property->id)->get()->map(function ($q) {
-                $q->delete();
-            });
+            // Units left out of the form are removed, but never one that has a tenant.
+            $removed = PropertyUnit::where('property_id', $property->id)->whereNotIn('id', $keptIds)->get();
+            foreach ($removed as $unit) {
+                $let = Tenant::where('unit_id', $unit->id)->where('status', TENANT_STATUS_ACTIVE)->exists();
+                if ($let) {
+                    throw new Exception(__(':unit has a tenant, so it cannot be removed. Move the tenant out first.', ['unit' => $unit->unit_name]));
+                }
+                $unit->delete();
+            }
+
+            $property->unit_type = count($keptIds) > 1 ? PROPERTY_UNIT_TYPE_MULTIPLE : PROPERTY_UNIT_TYPE_SINGLE;
+            $property->number_of_unit = count($keptIds);
+            $property->save();
 
             DB::commit();
             $response['property'] = $property;
