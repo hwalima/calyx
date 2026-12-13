@@ -149,6 +149,7 @@ class PropertyController extends Controller
             'unpaid' => $i->is_paid ? 0 : $i->total,
             'no' => $i->invoice_no,
         ]);
+        $data['canManageBilling'] = auth()->user()->role == USER_ROLE_OWNER || auth()->user()->can('Manage Billing');
         return view('owner.property.unit', $data);
     }
 

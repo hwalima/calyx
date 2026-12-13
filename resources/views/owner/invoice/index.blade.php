@@ -719,6 +719,8 @@
         </div>
     </div>
 
+    @include('owner.partials.invoice-payment')
+
     <input type="hidden" class="invoiceTypes" value="{{ $invoiceTypes }}">
     <input type="hidden" id="getPropertyUnitsRoute" value="{{ route('owner.property.getPropertyUnits') }}">
     <input type="hidden" id="invoiceIndex" value="{{ route('owner.invoice.index') }}">

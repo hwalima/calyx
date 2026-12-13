@@ -115,11 +115,23 @@ class InvoiceService
                     $html .= '<a href="' . route('owner.invoice.receipt', $invoice->id) . '" target="_blank" class="p-1 tbl-action-btn" title="' . __('Receipt') . '"><span class="iconify" data-icon="solar:bill-check-linear"></span></a>';
                     $html .= '<button type="button" class="p-1 tbl-action-btn reminder" data-id="' . $invoice->id . '" title="' . __('Send Reminder') . '"><span class="iconify" data-icon="solar:plain-bold"></span></button>';
                 }
+                $html .= $this->paymentButton($invoice);
                 $html .= '</div>';
                 return $html;
             })
             ->rawColumns(['invoice', 'property', 'status', 'gateway', 'action'])
             ->make(true);
+    }
+
+    /** "Record payment" for unpaid invoices, "Undo payment" for paid ones (see owner.partials.invoice-payment). */
+    private function paymentButton($invoice): string
+    {
+        $no = e($invoice->invoice_no);
+        if ($invoice->status == INVOICE_STATUS_PAID) {
+            return '<button type="button" class="p-1 tbl-action-btn" data-cx-unpay="' . $invoice->id . '" data-no="' . $no . '" title="' . e(__('Undo payment')) . '"><span class="iconify" data-icon="solar:undo-left-linear"></span></button>';
+        }
+        $total = (float) $invoice->amount + (float) $invoice->tax_amount + (float) $invoice->late_fee;
+        return '<button type="button" class="p-1 tbl-action-btn cx-tbl-pay" data-cx-pay="' . $invoice->id . '" data-no="' . $no . '" data-total="' . e(cxMoney($total)) . '" title="' . e(__('Record payment')) . '"><span class="iconify" data-icon="solar:hand-money-linear"></span></button>';
     }
 
     public function getPaidInvoicesData($request)
@@ -168,6 +180,7 @@ class InvoiceService
                     $html .= '<button type="button" class="p-1 tbl-action-btn view" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('View') . '"><span class="iconify" data-icon="solar:eye-linear"></span></button>';
                     $html .= '<a href="' . route('owner.invoice.receipt', $invoice->id) . '" target="_blank" class="p-1 tbl-action-btn" title="' . __('Receipt') . '"><span class="iconify" data-icon="solar:bill-check-linear"></span></a>';
                 }
+                $html .= $this->paymentButton($invoice);
                 $html .= '</div>';
                 return $html;
             })
@@ -220,13 +233,12 @@ class InvoiceService
                     if ($invoice->gatewaySlug == 'bank') {
                         $html .= '<a href="' . getFileUrl($invoice->folder_name, $invoice->file_name) . '"  class="p-1 tbl-action-btn" title="' . __('Bank slip download') . '" download><span class="iconify" data-icon="solar:download-minimalistic-linear"></span></a>';
                         $html .= '<button type="button" class="p-1 tbl-action-btn payStatus" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('Payment Status Change') . '"><span class="iconify" data-icon="solar:undo-left-round-linear"></span></button>';
-                    } else {
-                        $html .= '<button type="button" class="p-1 tbl-action-btn payStatus" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('Payment Status Change') . '"><span class="iconify" data-icon="solar:undo-left-round-linear"></span></button>';
                     }
                 } elseif ($invoice->status == INVOICE_STATUS_PAID) {
                     $html .= '<button type="button" class="p-1 tbl-action-btn view" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('View') . '"><span class="iconify" data-icon="solar:eye-linear"></span></button>';
                     $html .= '<a href="' . route('owner.invoice.receipt', $invoice->id) . '" target="_blank" class="p-1 tbl-action-btn" title="' . __('Receipt') . '"><span class="iconify" data-icon="solar:bill-check-linear"></span></a>';
                 }
+                $html .= $this->paymentButton($invoice);
                 $html .= '</div>';
                 return $html;
             })
@@ -289,6 +301,7 @@ class InvoiceService
                     $html .= '<button type="button" class="p-1 tbl-action-btn view" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('View') . '"><span class="iconify" data-icon="solar:eye-linear"></span></button>';
                     $html .= '<a href="' . route('owner.invoice.receipt', $invoice->id) . '" target="_blank" class="p-1 tbl-action-btn" title="' . __('Receipt') . '"><span class="iconify" data-icon="solar:bill-check-linear"></span></a>';
                 }
+                $html .= $this->paymentButton($invoice);
                 $html .= '</div>';
                 return $html;
             })
@@ -328,6 +341,7 @@ class InvoiceService
                             <a href="#" data-updateurl="' . route('owner.invoice.update', $invoice->id) . '" class="p-1 tbl-action-btn edit" data-id="' . $invoice->id . '" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('Edit') . '"><span class="iconify" data-icon="solar:pen-new-square-linear"></span></a>
                             <a href="#" class="p-1 tbl-action-btn" title="View"><span class="iconify" data-icon="solar:eye-linear"></span></a>
                             <button onclick="deleteItem(\'' . route('owner.invoice.destroy', $invoice->id) . '\', \'overdueInvoiceDatatable\')" class="p-1 tbl-action-btn" title="' . __('Delete') . '"><span class="iconify" data-icon="solar:trash-bin-trash-linear"></span></button>
+                            ' . $this->paymentButton($invoice) . '
                         </div>';
             })
             ->rawColumns(['invoice', 'property', 'status', 'action'])

@@ -146,6 +146,8 @@ Route::group(['prefix' => 'owner', 'as' => 'owner.', 'middleware' => ['auth', 'o
         Route::get('print/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'invoice'])->name('print');
         Route::get('receipt/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'receipt'])->name('receipt');
         Route::post('pay/{id}', [InvoiceController::class, 'pay'])->name('pay');
+        Route::post('record-payment/{id}', [\App\Http\Controllers\Owner\InvoicePaymentController::class, 'record'])->name('payment.record')->middleware('can:Manage Billing');
+        Route::post('undo-payment/{id}', [\App\Http\Controllers\Owner\InvoicePaymentController::class, 'undo'])->name('payment.undo')->middleware('can:Manage Billing');
         Route::post('sendNotification', [InvoiceController::class, 'sendNotification'])->name('send.notification');
         Route::get('get-currency-by-gateway', [InvoiceController::class, 'getCurrencyByGateway'])->name('get.currency');
         // recurring

@@ -1561,3 +1561,13 @@ a.cx-chip { text-decoration: none; }
 .cx-ai-report__body p { margin: 0 0 10px; }
 .cx-table--nowrap td { white-space: nowrap; }
 html[data-theme="dark"] .cx-seg button.is-on { background: var(--cx-line-strong); color: #fff; }
+
+/* Record / undo payment */
+.cx-icon-btn { border: 0; background: none; cursor: pointer; }
+.cx-icon-btn--pay { color: var(--cx-good, #1f8a4c) !important; }
+.cx-pay-amount { display: grid; gap: 2px; padding: 14px 16px; margin-bottom: 18px; border-radius: 12px; background: var(--cx-surface-3); }
+.cx-pay-amount span { font-size: 12.5px; color: var(--cx-muted); }
+.cx-pay-amount strong { font-size: 24px; color: var(--cx-heading); font-variant-numeric: tabular-nums; }
+.cx-pay-amount small { font-size: 12px; color: var(--cx-muted); }
+.cx-pay-modal .modal-header { align-items: flex-start; }
+.cx-pay-modal .modal-footer .cx-btn { display: inline-flex; align-items: center; gap: 6px; }

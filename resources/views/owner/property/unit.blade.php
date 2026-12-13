@@ -143,6 +143,11 @@
                                                             <a class="cx-icon-btn" href="{{ route('owner.invoice.print', $inv->id) }}" target="_blank" title="{{ __('Invoice') }}" aria-label="{{ __('Open invoice :no', ['no' => $inv->invoice_no]) }}"><span class="iconify" data-icon="solar:document-text-linear"></span></a>
                                                             @if ($inv->is_paid)
                                                                 <a class="cx-icon-btn" href="{{ route('owner.invoice.receipt', $inv->id) }}" target="_blank" title="{{ __('Receipt') }}" aria-label="{{ __('Open receipt for :no', ['no' => $inv->invoice_no]) }}"><span class="iconify" data-icon="solar:bill-check-linear"></span></a>
+                                                                @if ($canManageBilling)
+                                                                    <button type="button" class="cx-icon-btn" data-cx-unpay="{{ $inv->id }}" data-no="{{ $inv->invoice_no }}" title="{{ __('Undo payment') }}" aria-label="{{ __('Undo payment for :no', ['no' => $inv->invoice_no]) }}"><span class="iconify" data-icon="solar:undo-left-linear"></span></button>
+                                                                @endif
+                                                            @elseif ($canManageBilling)
+                                                                <button type="button" class="cx-icon-btn cx-icon-btn--pay" data-cx-pay="{{ $inv->id }}" data-no="{{ $inv->invoice_no }}" data-total="{{ cxMoney($inv->total) }}" data-tenant="{{ $tenantNames[$inv->tenant_id] ?? '' }}" title="{{ __('Record payment') }}" aria-label="{{ __('Record payment for :no', ['no' => $inv->invoice_no]) }}"><span class="iconify" data-icon="solar:hand-money-linear"></span></button>
                                                             @endif
                                                         </td>
                                                     </tr>
@@ -229,6 +234,9 @@
             </div>
         </div>
     </div>
+    @if ($canManageBilling)
+        @include('owner.partials.invoice-payment')
+    @endif
 @endsection
 
 @push('script')
