@@ -57,6 +57,9 @@
                                 <a href="{{ route('owner.tenant.index', ['type' => 'all']) }}"
                                     class="{{ @$subNavAllTenantActiveClass }}">{{ __('All Tenants') }}</a>
                             </li>
+                            <li class="{{ request()->routeIs('owner.leases.*') ? 'mm-active' : '' }}">
+                                <a href="{{ route('owner.leases.index') }}" class="{{ request()->routeIs('owner.leases.*') ? 'active' : '' }}">{{ __('Leases') }}</a>
+                            </li>
                             <li class="{{ @$subNavTenantHistoryMMActiveClass }}">
                                 <a href="{{ route('owner.tenant.index', ['type' => 'history']) }}"
                                     class="{{ @$subNavTenantHistoryActiveClass }}">{{ __('Tenant History') }}</a>

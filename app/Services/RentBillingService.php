@@ -80,7 +80,7 @@ class RentBillingService
                 'tenant' => trim($t->first_name . ' ' . $t->last_name),
                 'property' => $t->property_name,
                 'unit' => $t->unit_name,
-                'amount' => round((float) $t->general_rent, 2),
+                'amount' => LeaseService::rentFor($t, $start),
                 'due_date' => $this->dueDate($start, (int) $t->due_date)->toDateString(),
                 'note' => null,
             ];
@@ -101,11 +101,17 @@ class RentBillingService
                 $skip[] = $row + ['reason' => __('No rent amount set on the tenant')];
                 continue;
             }
+            if ($t->move_out_date && Carbon::parse($t->move_out_date)->lt($start)) {
+                $skip[] = $row + ['reason' => __('Moved out :date', ['date' => Carbon::parse($t->move_out_date)->format('d M Y')])];
+                continue;
+            }
             if ($t->lease_start_date && Carbon::parse($t->lease_start_date)->gt($end)) {
                 $skip[] = $row + ['reason' => __('Lease starts :date', ['date' => Carbon::parse($t->lease_start_date)->format('d M Y')])];
                 continue;
             }
-            if ($t->lease_end_date && Carbon::parse($t->lease_end_date)->lt($start)) {
+            if ($t->move_out_date && Carbon::parse($t->move_out_date)->between($start, $end)) {
+                $row['note'] = __('Last month: moving out :date', ['date' => Carbon::parse($t->move_out_date)->format('d M Y')]);
+            } elseif ($t->lease_end_date && Carbon::parse($t->lease_end_date)->lt($start)) {
                 // Still marked active, so still billed, but the owner should know the lease has run out.
                 $row['note'] = __('Lease ended :date', ['date' => Carbon::parse($t->lease_end_date)->format('d M Y')]);
             }
@@ -166,6 +172,7 @@ class RentBillingService
                 $item->tax_amount = 0;
                 $item->description = __('Rent :month', ['month' => $start->translatedFormat('F Y')]);
                 $item->save();
+                LeaseService::promoteRent($tenant, $start);
                 $created++;
                 $createdFor[] = $tenant->user_id;
                 $createdInvoices[] = $invoice->id;

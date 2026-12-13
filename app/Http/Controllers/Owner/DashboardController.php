@@ -49,6 +49,14 @@ class DashboardController extends Controller
             $data['aiReady'] = \App\Services\AiService::isReady();
             $data['aiReport'] = (new \App\Services\AiInsightService())->cached('owner', (int) getOwnerUserId());
         }
+        $data['leaseAlert'] = null;
+        if (auth()->user()->can('Manage Tenant')) {
+            $soon = (new \App\Services\LeaseService())->leases((int) getOwnerUserId(), 30);
+            $data['leaseAlert'] = [
+                'expired' => $soon->where('state', 'expired')->count(),
+                'soon' => $soon->where('state', 'soon')->count(),
+            ];
+        }
         return view('owner.dashboard')->with($data);
     }
 

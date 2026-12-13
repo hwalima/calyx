@@ -1581,3 +1581,12 @@ html[data-theme="dark"] .cx-seg button.is-on { background: var(--cx-line-strong)
 .cx-arrears__tools .form-control { width: 220px; }
 .cx-arrears .cx-table tfoot th { border-top: 2px solid var(--cx-line-strong); padding-top: 10px; }
 .cx-arrears .cx-table tbody tr[hidden] { display: none; }
+
+/* Leases: segmented control made of links */
+.cx-seg a.cx-seg__link { padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--cx-muted); text-decoration: none; }
+.cx-seg a.cx-seg__link:hover { color: var(--cx-heading); }
+.cx-seg a.cx-seg__link.is-on { background: var(--cx-surface); color: var(--cx-heading); box-shadow: var(--cx-shadow-sm); }
+.cx-seg a.cx-seg__link:focus-visible { outline: none; box-shadow: var(--cx-focus); }
+html[data-theme="dark"] .cx-seg a.cx-seg__link.is-on { background: var(--cx-line-strong); color: #fff; }
+.cx-lease-alert { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 14px 18px; margin-bottom: 25px; border-radius: 12px; border: 1px solid var(--cx-line-strong); background: var(--cx-surface-3); }
+.cx-lease-alert p { margin: 0; color: var(--cx-heading); }

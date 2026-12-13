@@ -21,6 +21,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('calyx:apply-late-fees')->dailyAt('00:30')->withoutOverlapping();
         $schedule->command('calyx:arrears-reminders')->weeklyOn(1, '08:00')->withoutOverlapping();
         $schedule->command('calyx:bill-rent')->dailyAt('06:00')->withoutOverlapping();
+        $schedule->command('calyx:lease-reminders')->dailyAt('07:00')->withoutOverlapping();
     }
 
     /**

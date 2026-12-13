@@ -70,6 +70,22 @@
                     </div>
                     <!-- dashboard-feature-item row -->
 
+                    @if ($leaseAlert && ($leaseAlert['expired'] || $leaseAlert['soon']))
+                        <div class="cx-lease-alert" role="status">
+                            <p>
+                                <span class="iconify me-1" data-icon="solar:calendar-mark-bold-duotone" aria-hidden="true"></span>
+                                @if ($leaseAlert['expired'])
+                                    <strong>{{ trans_choice(':n lease has ended|:n leases have ended', $leaseAlert['expired'], ['n' => $leaseAlert['expired']]) }}</strong>{{ $leaseAlert['soon'] ? ',' : '.' }}
+                                @endif
+                                @if ($leaseAlert['soon'])
+                                    {{ trans_choice(':n ends in the next 30 days.|:n end in the next 30 days.', $leaseAlert['soon'], ['n' => $leaseAlert['soon']]) }}
+                                @endif
+                                <span class="cx-muted">{{ __('Renew them or plan the move-outs.') }}</span>
+                            </p>
+                            <a href="{{ route('owner.leases.index', ['range' => 30]) }}" class="cx-btn cx-btn--primary cx-btn--sm">{{ __('Review leases') }}</a>
+                        </div>
+                    @endif
+
                     @if ($canMoney)
                         @include('owner.partials.dashboard-money')
                     @endif
