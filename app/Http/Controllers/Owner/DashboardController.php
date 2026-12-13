@@ -39,32 +39,39 @@ class DashboardController extends Controller
         $data['tickets'] = $this->ticketService->getAll();
         $data['totalMaintainers'] = Maintainer::where('owner_user_id', getOwnerUserId())->count();
 
-        // Chart Rent overview
-        $data['months'] = array_values(month());
-        $invoices = Invoice::query()
-            ->select(
-                DB::raw('sum(amount) as `total`'),
-                DB::raw("month"),
-                DB::raw('max(created_at) as createdAt')
-            )
-            ->whereYear('created_at', date('Y'))
-            ->groupBy('month')
-            ->where('owner_user_id', getOwnerUserId())
-            ->where('status', INVOICE_STATUS_PAID)
-            ->get();
-        $data['yearlyTotalAmount'] = $invoices->sum('total');
-
-        $invoiceMonthlyAmount = [];
-        foreach ($data['months'] as $month) {
-            $valueMonth = $invoices->where('month', $month)->first();
-            if (!is_null($valueMonth)) {
-                array_push($invoiceMonthlyAmount, $valueMonth->total);
-            } else {
-                array_push($invoiceMonthlyAmount, 0);
-            }
+        // Money charts and insights
+        $ledger = new \App\Services\BillingLedgerService();
+        $data['canMoney'] = $this->canSeeMoney();
+        if ($data['canMoney']) {
+            $data['dash'] = $ledger->dashboard((int) getOwnerUserId(), 12);
+            $data['quickInsights'] = $ledger->quickInsights($data['dash'], getCurrencySymbol());
+            $data['propertyOptions'] = Property::where('owner_user_id', getOwnerUserId())->orderBy('name')->pluck('name', 'id');
+            $data['aiReady'] = \App\Services\AiService::isReady();
+            $data['aiReport'] = (new \App\Services\AiInsightService())->cached('owner', (int) getOwnerUserId());
         }
-        $data['invoiceMonthlyAmount'] = $invoiceMonthlyAmount;
         return view('owner.dashboard')->with($data);
+    }
+
+    /** JSON for the dashboard filters (period and property). */
+    public function data(Request $request)
+    {
+        abort_unless($this->canSeeMoney(), 403);
+        $months = in_array((int) $request->months, [3, 6, 12, 24, 36]) ? (int) $request->months : 12;
+        $propertyId = $request->filled('property')
+            ? Property::where('owner_user_id', getOwnerUserId())->whereKey($request->property)->value('id')
+            : null;
+        $ledger = new \App\Services\BillingLedgerService();
+        $dash = $ledger->dashboard((int) getOwnerUserId(), $months, $propertyId);
+        return response()->json([
+            'dash' => $dash,
+            'insights' => $ledger->quickInsights($dash, getCurrencySymbol()),
+        ]);
+    }
+
+    private function canSeeMoney(): bool
+    {
+        $user = auth()->user();
+        return $user->role == USER_ROLE_OWNER || $user->can('Manage Billing') || $user->can('Manage Report');
     }
 
     public function notification()

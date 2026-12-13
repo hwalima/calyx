@@ -135,7 +135,7 @@
                                                             </span>
                                                         @endif
                                                         <div class="min-w-0">
-                                                            <h4 class="cx-unit__name">{{ $unit->unit_name }}</h4>
+                                                            <h4 class="cx-unit__name"><a class="cx-unit__link" href="{{ route('owner.property.unit.show', $unit->id) }}">{{ $unit->unit_name }}</a></h4>
                                                             @if ($cxTaken)
                                                                 <span class="cx-chip cx-chip--red">{{ __('Occupied') }}</span>
                                                             @else
@@ -164,6 +164,7 @@
                                                             @if ($unit->condition)<div><dt>{{ __('Condition') }}</dt><dd>{{ $unit->condition }}</dd></div>@endif
                                                         </dl>
                                                     @endif
+                                                    <span class="cx-unit__go" aria-hidden="true">{{ __('View unit') }}<span class="iconify" data-icon="solar:arrow-right-linear"></span></span>
                                                 </article>
                                             @endforeach
                                         </div>

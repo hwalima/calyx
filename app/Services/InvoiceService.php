@@ -112,6 +112,7 @@ class InvoiceService
                     $html .= '<button type="button" class="p-1 tbl-action-btn reminder" data-id="' . $invoice->id . '" title="' . __('Send Reminder') . '"><span class="iconify" data-icon="solar:plain-bold"></span></button>';
                 } elseif ($invoice->status == INVOICE_STATUS_PAID) {
                     $html .= '<button type="button" class="p-1 tbl-action-btn view" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('View') . '"><span class="iconify" data-icon="solar:eye-linear"></span></button>';
+                    $html .= '<a href="' . route('owner.invoice.receipt', $invoice->id) . '" target="_blank" class="p-1 tbl-action-btn" title="' . __('Receipt') . '"><span class="iconify" data-icon="solar:bill-check-linear"></span></a>';
                     $html .= '<button type="button" class="p-1 tbl-action-btn reminder" data-id="' . $invoice->id . '" title="' . __('Send Reminder') . '"><span class="iconify" data-icon="solar:plain-bold"></span></button>';
                 }
                 $html .= '</div>';
@@ -165,6 +166,7 @@ class InvoiceService
                     }
                 } elseif ($invoice->status == INVOICE_STATUS_PAID) {
                     $html .= '<button type="button" class="p-1 tbl-action-btn view" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('View') . '"><span class="iconify" data-icon="solar:eye-linear"></span></button>';
+                    $html .= '<a href="' . route('owner.invoice.receipt', $invoice->id) . '" target="_blank" class="p-1 tbl-action-btn" title="' . __('Receipt') . '"><span class="iconify" data-icon="solar:bill-check-linear"></span></a>';
                 }
                 $html .= '</div>';
                 return $html;
@@ -223,6 +225,7 @@ class InvoiceService
                     }
                 } elseif ($invoice->status == INVOICE_STATUS_PAID) {
                     $html .= '<button type="button" class="p-1 tbl-action-btn view" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('View') . '"><span class="iconify" data-icon="solar:eye-linear"></span></button>';
+                    $html .= '<a href="' . route('owner.invoice.receipt', $invoice->id) . '" target="_blank" class="p-1 tbl-action-btn" title="' . __('Receipt') . '"><span class="iconify" data-icon="solar:bill-check-linear"></span></a>';
                 }
                 $html .= '</div>';
                 return $html;
@@ -284,6 +287,7 @@ class InvoiceService
                     }
                 } elseif ($invoice->status == INVOICE_STATUS_PAID) {
                     $html .= '<button type="button" class="p-1 tbl-action-btn view" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('View') . '"><span class="iconify" data-icon="solar:eye-linear"></span></button>';
+                    $html .= '<a href="' . route('owner.invoice.receipt', $invoice->id) . '" target="_blank" class="p-1 tbl-action-btn" title="' . __('Receipt') . '"><span class="iconify" data-icon="solar:bill-check-linear"></span></a>';
                 }
                 $html .= '</div>';
                 return $html;

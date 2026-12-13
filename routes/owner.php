@@ -39,6 +39,7 @@ Route::group(['prefix' => 'owner', 'as' => 'owner.', 'middleware' => ['auth', 'o
     });
     Route::get('top-search', [DashboardController::class, 'topSearch'])->name('top.search');
     Route::get('notification', [DashboardController::class, 'notification'])->name('notification');
+    Route::get('dashboard-data', [DashboardController::class, 'data'])->name('dashboard.data');
 
     Route::group(['prefix' => 'property', 'as' => 'property.'], function () {
         Route::get('all-property', [PropertyController::class, 'allProperty'])->name('allProperty')->middleware('can:Manage Property');
@@ -47,6 +48,7 @@ Route::group(['prefix' => 'owner', 'as' => 'owner.', 'middleware' => ['auth', 'o
         Route::get('lease-property', [PropertyController::class, 'leaseProperty'])->name('leaseProperty')->middleware('can:Manage Property');
         Route::get('add', [PropertyController::class, 'add'])->name('add');
         Route::get('show/{id}', [PropertyController::class, 'show'])->name('show');
+        Route::get('unit/{id}', [PropertyController::class, 'unitShow'])->name('unit.show');
         Route::get('edit/{id}', [PropertyController::class, 'edit'])->name('edit');
         Route::delete('destroy/{id}', [PropertyController::class, 'destroy'])->name('destroy');
         Route::get('delete/{id}', [PropertyController::class, 'destroy'])->name('delete');
@@ -77,6 +79,7 @@ Route::group(['prefix' => 'owner', 'as' => 'owner.', 'middleware' => ['auth', 'o
         Route::post('store', [TenantController::class, 'store'])->name('store');
         Route::get('document/delete/{id}', [TenantController::class, 'documentDestroy'])->name('document.destroy');
         Route::get('details/{id}', [TenantController::class, 'details'])->name('details');
+        Route::get('statement/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'statement'])->name('statement');
         Route::post('close-history-store/{id}', [TenantController::class, 'closeHistoryStore'])->name('close.history.store');
         Route::post('delete', [TenantController::class, 'delete'])->name('delete');
     });
@@ -140,7 +143,8 @@ Route::group(['prefix' => 'owner', 'as' => 'owner.', 'middleware' => ['auth', 'o
         Route::get('destroy/{id}', [InvoiceController::class, 'destroy'])->name('destroy');
         Route::get('types', [InvoiceController::class, 'types'])->name('types');
         Route::post('payment/status', [InvoiceController::class, 'paymentStatus'])->name('payment.status');
-        Route::get('print/{id}', [InvoiceController::class, 'print'])->name('print');
+        Route::get('print/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'invoice'])->name('print');
+        Route::get('receipt/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'receipt'])->name('receipt');
         Route::post('pay/{id}', [InvoiceController::class, 'pay'])->name('pay');
         Route::post('sendNotification', [InvoiceController::class, 'sendNotification'])->name('send.notification');
         Route::get('get-currency-by-gateway', [InvoiceController::class, 'getCurrencyByGateway'])->name('get.currency');

@@ -47,6 +47,8 @@
                                     <div class="tenants-top-bar-right">
                                         <div class="row justify-content-end">
                                             <div class="col-auto mb-25">
+                                                <a href="{{ route('owner.tenant.statement', $tenant->id) }}" class="cx-btn cx-btn--ghost me-2">
+                                                    <span class="iconify" data-icon="solar:document-text-linear"></span> {{ __('Statement') }}</a>
                                                 <button type="button" id="addInvoice" class="theme-btn w-auto"
                                                     title="{{ __('Add New Invoice') }}">{{ __('Add New Invoice') }}</button>
                                             </div>

@@ -70,29 +70,9 @@
                     </div>
                     <!-- dashboard-feature-item row -->
 
-                    <!-- Chart row -->
-                    <div class="row">
-                        <div class="col-12 col-lg-12 col-xl-12">
-                            <div class="bg-off-white radius-4 mb-25 theme-border p-20 w-100">
-                                <div class="bg-transparent">
-                                    <div class="row align-items-center">
-                                        <div class="col-12">
-                                            <div class="d-flex align-items-center justify-content-between">
-                                                <h4 class="mb-0">{{ __('Rent Overview') }}</h4>
-                                            </div>
-                                        </div>
-                                        <div class="col-12">
-                                            <h2>{{ currencyPrice($yearlyTotalAmount) }}</h2>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="">
-                                    <div id="chart1"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Chart row -->
+                    @if ($canMoney)
+                        @include('owner.partials.dashboard-money')
+                    @endif
 
                     <div class="row">
                         @can('Manage Property')
@@ -225,10 +205,31 @@
 @endsection
 
 @push('script')
-    <script>
-        const MONTHS = @json($months);
-        const INVOICEMONTLYAMOUNT = @json($invoiceMonthlyAmount);
-    </script>
-    <script src="{{ asset('assets/libs/apexcharts/apexcharts.min.js') }}"></script>
-    <script src="{{ asset('assets/js/pages/index-charts.js') }}"></script>
+    @if ($canMoney)
+        @php
+            $cxDashText = [
+                    'paid' => __('Paid'), 'unpaid' => __('Still unpaid'), 'collected' => __('Collected'),
+                    'expenses' => __('Expenses'), 'net' => __('Net'), 'rate' => __('Collection rate'),
+                    'invoices' => __('invoices'), 'months' => __('months unpaid'), 'since' => __('since'),
+                    'noArrears' => __('Nobody is behind. Well done.'), 'noData' => __('No data for this selection yet.'),
+                    'statement' => __('Statement'), 'loading' => __('Working…'), 'aiFail' => __('Could not generate the report. Try again in a minute.'),
+                    'd30' => __('1–30 days'), 'd60' => __('31–60 days'), 'd90' => __('61–90 days'), 'd90plus' => __('Over 90 days'),
+                    'vsLast' => __('vs last month'), 'ofBilled' => __('of billed'), 'tenants' => __('tenants'), 'units' => __('units let'),
+                    'billed' => __('Billed'), 'lastMonth' => __('Last month:'),
+                ];
+        @endphp
+        <script src="{{ asset('assets/libs/apexcharts/apexcharts.min.js') }}"></script>
+        <script>
+            window.CX_CHART_CFG = { symbol: @json(getCurrencySymbol()), placement: @json(getCurrencyPlacement()) };
+            window.CX_DASH = {
+                data: @json($dash),
+                url: @json(route('owner.dashboard.data')),
+                aiUrl: @json(route('owner.ai.report')),
+                csrf: @json(csrf_token()),
+                t: @json($cxDashText),
+            };
+        </script>
+        <script src="{{ asset('assets/js/calyx-charts.js') }}?v=1"></script>
+        <script src="{{ asset('assets/js/pages/owner-dashboard.js') }}?v=1"></script>
+    @endif
 @endpush

@@ -102,6 +102,56 @@ class PropertyController extends Controller
         return view('owner.property.show')->with($data);
     }
 
+    public function unitShow($id)
+    {
+        $unit = \App\Models\PropertyUnit::query()
+            ->join('properties', 'properties.id', '=', 'property_units.property_id')
+            ->where('properties.owner_user_id', getOwnerUserId())
+            ->whereNull('properties.deleted_at')
+            ->select('property_units.*', 'properties.name as property_name')
+            ->findOrFail($id);
+
+        $ledger = new \App\Services\BillingLedgerService();
+        $invoices = $ledger->invoiceRows([
+            'invoices.property_unit_id' => $unit->id,
+            'invoices.owner_user_id' => getOwnerUserId(),
+        ]);
+
+        $tenants = \App\Models\Tenant::query()
+            ->join('users', 'users.id', '=', 'tenants.user_id')
+            ->where('tenants.unit_id', $unit->id)
+            ->where('tenants.owner_user_id', getOwnerUserId())
+            ->select('tenants.*', 'users.first_name', 'users.last_name', 'users.email', 'users.contact_number')
+            ->orderByDesc('tenants.id')
+            ->get();
+        $current = $tenants->firstWhere('status', TENANT_STATUS_ACTIVE);
+
+        $data['pageTitle'] = $unit->unit_name;
+        $data['navPropertyMMShowClass'] = 'mm-show';
+        $data['subNavAllPropertyMMActiveClass'] = 'mm-active';
+        $data['subNavAllPropertyActiveClass'] = 'active';
+        $data['unit'] = $unit;
+        $data['tenant'] = $current;
+        $data['pastTenants'] = $tenants->where('status', '!=', TENANT_STATUS_ACTIVE)->values();
+        $data['tenantNames'] = $tenants->mapWithKeys(fn ($t) => [$t->id => trim($t->first_name . ' ' . $t->last_name)]);
+        $data['invoices'] = $invoices->sortByDesc('created_at')->values();
+        $data['ageing'] = $ledger->ageing($invoices);
+        $data['stats'] = [
+            'collected' => round($invoices->sum('paid_amount'), 2),
+            'outstanding' => round($invoices->where('is_paid', false)->sum('total'), 2),
+            'paid_count' => $invoices->where('is_paid', true)->count(),
+            'unpaid_count' => $invoices->where('is_paid', false)->count(),
+            'last_paid' => $invoices->where('is_paid', true)->max('paid_at'),
+        ];
+        $data['chart'] = $invoices->sortBy('created_at')->values()->slice(-24)->values()->map(fn ($i) => [
+            'label' => \Carbon\Carbon::parse($i->created_at)->format('M Y'),
+            'paid' => $i->is_paid ? $i->paid_amount : 0,
+            'unpaid' => $i->is_paid ? 0 : $i->total,
+            'no' => $i->invoice_no,
+        ]);
+        return view('owner.property.unit', $data);
+    }
+
     public function edit($id)
     {
         $data['pageTitle'] = __("Edit Property");

@@ -14,9 +14,11 @@ Route::group(['prefix' => 'tenant', 'as' => 'tenant.', 'middleware' => ['auth', 
     Route::get('notification', [DashboardController::class, 'notification'])->name('notification');
     Route::get('notices', [DashboardController::class, 'notices'])->name('notices');
 
+    Route::get('statement', [\App\Http\Controllers\BillingDocumentController::class, 'statement'])->name('statement');
     Route::group(['prefix' => 'invoice', 'as' => 'invoice.'], function () {
         Route::get('/', [InvoiceController::class, 'index'])->name('index');
-        Route::get('print/{id}', [InvoiceController::class, 'details'])->name('print');
+        Route::get('print/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'invoice'])->name('print');
+        Route::get('receipt/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'receipt'])->name('receipt');
         Route::get('view/{id}', [InvoiceController::class, 'view'])->name('view');
         Route::get('pay/{id}', [InvoiceController::class, 'pay'])->name('pay');
         Route::get('get-currency-by-gateway', [InvoiceController::class, 'getCurrencyByGateway'])->name('get.currency');

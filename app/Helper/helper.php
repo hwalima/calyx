@@ -433,6 +433,15 @@ function getCurrencyPlacement()
     return $placement;
 }
 
+/** Money with currency symbol; unlike currencyPrice() it formats zero and negatives too. */
+function cxMoney($price)
+{
+    $n = (float) $price;
+    $str = number_format(abs($n), 2);
+    $str = getCurrencyPlacement() == 'after' ? $str . ' ' . getCurrencySymbol() : getCurrencySymbol() . $str;
+    return ($n < 0 ? '−' : '') . $str;
+}
+
 function currencyPrice($price)
 {
     if ($price == null) {

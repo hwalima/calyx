@@ -12,7 +12,9 @@
                                 <div class="page-title-left">
                                     <h3 class="mb-sm-0">{{ $pageTitle }}</h3>
                                 </div>
-                                <div class="page-title-right">
+                                <div class="page-title-right d-flex align-items-center gap-3 flex-wrap">
+                                    <a href="{{ route('tenant.statement') }}" class="cx-btn cx-btn--ghost cx-btn--sm">
+                                        <span class="iconify" data-icon="solar:document-text-linear"></span>{{ __('My statement') }}</a>
                                     <ol class="breadcrumb mb-0">
                                         <li class="breadcrumb-item"><a href="{{ route('tenant.dashboard') }}"
                                                 title="{{ __('Dashboard') }}">{{ __('Dashboard') }}</a></li>
@@ -34,7 +36,7 @@
                                             <th class="desktop">{{ __('Issus Date') }}</th>
                                             <th class="desktop">{{ __('Due Date') }}</th>
                                             <th class="desktop">{{ __('Amount') }}</th>
-                                            <th class="all">{{ __('Recept') }}</th>
+                                            <th class="all">{{ __('Documents') }}</th>
                                             <th class="desktop">{{ __('Action') }}</th>
                                         </tr>
                                     </thead>
@@ -57,9 +59,10 @@
                                                 </td>
                                                 <td>{{ currencyPrice($invoice->amount) }}</td>
                                                 <td>
-                                                    <button type="button" onclick="getEditModal('{{route('tenant.invoice.view', $invoice->id)}}', '#viewModal')" class="download-invoice status-btn theme-btn-green" title="' . __('View') . '">
-                                                        {{__('View')}}
-                                                    </button>
+                                                    <a href="{{ route('tenant.invoice.print', $invoice->id) }}" class="status-btn theme-btn-green" title="{{ __('Invoice') }}">{{ __('Invoice') }}</a>
+                                                    @if ($invoice->status == INVOICE_STATUS_PAID)
+                                                        <a href="{{ route('tenant.invoice.receipt', $invoice->id) }}" class="status-btn theme-btn-purple ms-1" title="{{ __('Receipt') }}">{{ __('Receipt') }}</a>
+                                                    @endif
                                                 </td>
                                                 <td>
                                                     @if ($invoice->status == INVOICE_STATUS_PENDING)
