@@ -5,7 +5,9 @@ namespace App\Services;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\InvoiceType;
+use App\Models\EmailTemplate;
 use App\Models\Tenant;
+use App\Services\SmsMail\MailService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -128,9 +130,10 @@ class RentBillingService
         $typeId = $this->rentTypeId($ownerId);
         $created = 0;
         $createdFor = [];
+        $createdInvoices = [];
 
         foreach ($plan['bill'] as $row) {
-            DB::transaction(function () use ($row, $ownerId, $start, $monthName, $typeId, &$created, &$createdFor) {
+            DB::transaction(function () use ($row, $ownerId, $start, $monthName, $typeId, &$created, &$createdFor, &$createdInvoices) {
                 // Re-check inside the transaction so two runs at once cannot double-bill.
                 $exists = Invoice::where('owner_user_id', $ownerId)->where('tenant_id', $row['tenant_id'])
                     ->where('month', $monthName)->whereYear('created_at', $start->year)->lockForUpdate()->exists();
@@ -165,6 +168,7 @@ class RentBillingService
                 $item->save();
                 $created++;
                 $createdFor[] = $tenant->user_id;
+                $createdInvoices[] = $invoice->id;
             });
         }
 
@@ -178,7 +182,60 @@ class RentBillingService
             }
         }
 
-        return $plan + ['created' => $created];
+        // Emails go out after every invoice is saved, so a mail failure can never undo a bill.
+        $emailed = 0;
+        if ($createdInvoices && self::emailEnabled()) {
+            foreach (Invoice::with('tenant.user')->whereIn('id', $createdInvoices)->get() as $invoice) {
+                if ($this->emailInvoice($invoice, $ownerId, $plan['label'])) {
+                    $emailed++;
+                }
+            }
+        }
+
+        return $plan + ['created' => $created, 'emailed' => $emailed];
+    }
+
+    /** Same switches the rest of the app uses: the admin's "send email" setting and working SMTP. */
+    public static function emailEnabled(): bool
+    {
+        return getOption('send_email_status', 0) == ACTIVE && env('MAIL_STATUS', 0) == 1 && env('MAIL_USERNAME');
+    }
+
+    /** Send the tenant their new invoice: the owner's own invoice email template if they set one, else the standard one. */
+    private function emailInvoice(Invoice $invoice, int $ownerId, string $monthLabel): bool
+    {
+        $email = optional(optional($invoice->tenant)->user)->email;
+        if (!$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return false;
+        }
+        $due = Carbon::parse($invoice->due_date)->format('d M Y');
+        try {
+            $template = EmailTemplate::where('owner_user_id', $ownerId)->where('category', EMAIL_TEMPLATE_INVOICE)->where('status', ACTIVE)->first();
+            if ($template) {
+                $content = getEmailTemplate($template->body, [
+                    '{{amount}}' => cxMoney($invoice->amount),
+                    '{{due_date}}' => $due,
+                    '{{month}}' => $monthLabel,
+                    '{{invoice_no}}' => $invoice->invoice_no,
+                    '{{app_name}}' => getOption('app_name'),
+                ]);
+                MailService::sendCustomizeMail([$email], $template->subject, $content);
+            } else {
+                $link = route('tenant.invoice.print', $invoice->id);
+                $message = e(__('Your rent invoice for :month is ready. Please pay by :due.', ['month' => $monthLabel, 'due' => $due]))
+                    . '<br><br><a href="' . e($link) . '" style="color:#1f2a5c;font-weight:bold;">' . e(__('View your invoice')) . '</a>';
+                MailService::sendInvoiceMail(
+                    [$email],
+                    __('Rent invoice :no for :month', ['no' => $invoice->invoice_no, 'month' => $monthLabel]),
+                    $message, $ownerId, __('Your rent invoice for :month', ['month' => $monthLabel]),
+                    $invoice->amount, $due, $monthLabel, $invoice->invoice_no, __('Pending')
+                );
+            }
+            return true;
+        } catch (\Throwable $e) {
+            \Log::warning('Rent run email failed for invoice ' . $invoice->id . ': ' . $e->getMessage());
+            return false;
+        }
     }
 
     private function dueDate(Carbon $start, int $day): Carbon

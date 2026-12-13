@@ -23,6 +23,7 @@ class RentRunController extends Controller
     {
         $plan = $billing->preview(getOwnerUserId(), $this->month($request));
         $plan['total_text'] = cxMoney($plan['total']);
+        $plan['email_on'] = RentBillingService::emailEnabled();
         foreach ($plan['bill'] as &$row) {
             $row['amount_text'] = cxMoney($row['amount']);
             $row['due_text'] = \Carbon\Carbon::parse($row['due_date'])->format('d M Y');
@@ -36,6 +37,11 @@ class RentRunController extends Controller
         $message = $result['created'] > 0
             ? trans_choice(':n rent invoice created for :month.|:n rent invoices created for :month.', $result['created'], ['n' => $result['created'], 'month' => $result['label']])
             : __('Nothing to bill: everyone already has an invoice for :month.', ['month' => $result['label']]);
-        return $this->success(['created' => $result['created']], $message);
+        if ($result['created'] > 0) {
+            $message .= ' ' . ($result['emailed'] > 0
+                ? trans_choice(':n tenant emailed.|:n tenants emailed.', $result['emailed'], ['n' => $result['emailed']])
+                : __('No emails were sent (email is switched off or not set up).'));
+        }
+        return $this->success(['created' => $result['created'], 'emailed' => $result['emailed']], $message);
     }
 }

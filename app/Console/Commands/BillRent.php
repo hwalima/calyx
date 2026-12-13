@@ -11,7 +11,7 @@ class BillRent extends Command
     protected $signature = 'calyx:bill-rent
                             {--month= : Month to bill as YYYY-MM (default: this month)}
                             {--owner= : Only this owner user id (default: every owner)}
-                            {--dry-run : Show who would be billed without creating anything}';
+                            {--dry-run : Show who would be billed without creating or emailing anything}';
 
     protected $description = 'Create this month\'s rent invoice for every active tenant who does not have one yet (no tax)';
 
@@ -28,10 +28,10 @@ class BillRent extends Command
                 : $billing->run($ownerId, $month);
 
             $this->info(sprintf(
-                'Owner #%d, %s: %s %d tenant(s), %s; skipped %d.',
+                'Owner #%d, %s: %s %d tenant(s), %s; skipped %d; emailed %d.',
                 $ownerId, $result['label'], $this->option('dry-run') ? 'would bill' : 'billed',
                 $this->option('dry-run') ? count($result['bill']) : $result['created'],
-                number_format($result['total'], 2), count($result['skip'])
+                number_format($result['total'], 2), count($result['skip']), $result['emailed'] ?? 0
             ));
             foreach ($result['bill'] as $row) {
                 if ($row['note']) {

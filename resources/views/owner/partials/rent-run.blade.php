@@ -8,7 +8,7 @@
             <div class="modal-header">
                 <div>
                     <h4 class="modal-title" id="cxRentRunTitle">{{ __('Bill rent') }}</h4>
-                    <p class="cx-panel__sub mb-0">{{ __('Creates one rent invoice for every active tenant who has not been billed for the month. No tax is added.') }}</p>
+                    <p class="cx-panel__sub mb-0">{{ __('Creates one rent invoice for every active tenant who has not been billed for the month and sends it to them. No tax is added.') }}</p>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}">
                     <span class="iconify" data-icon="solar:close-circle-linear"></span>
@@ -29,6 +29,7 @@
                         <strong data-run-total>—</strong>
                     </div>
                 </div>
+                <p class="small cx-muted mb-3" data-run-email hidden></p>
                 <p class="text-danger small" data-run-error role="alert" hidden></p>
                 <div class="table-responsive" data-run-bill-wrap>
                     <table class="cx-table cx-table--nowrap">
@@ -67,7 +68,9 @@
         none: @json(__('Nobody left to bill for :month')),
         skipped: @json(__(':n not billed (show why)')),
         create: @json(__('Create :n invoices')),
-        failed: @json(__('Something went wrong. Please try again.'))
+        failed: @json(__('Something went wrong. Please try again.')),
+        emailOn: @json(__('Each tenant will also be emailed their invoice and get a notification in the app.')),
+        emailOff: @json(__('Tenants get a notification in the app. Email is switched off or not set up, so no emails will be sent.'))
     };
     var plan = null;
 
@@ -96,6 +99,9 @@
                 $('[data-run-skip]').innerHTML = plan.skip.map(function (r) {
                     return '<li><span>' + esc(r.tenant) + ' <span class="cx-muted">(' + esc(r.property) + ' · ' + esc(r.unit) + ')</span></span><span class="cx-muted">' + esc(r.reason) + '</span></li>';
                 }).join('');
+                var em = $('[data-run-email]');
+                em.textContent = plan.email_on ? t.emailOn : t.emailOff;
+                em.hidden = !n;
                 $('[data-run-go-label]').textContent = t.create.replace(':n', n);
                 go.disabled = !n;
             })
