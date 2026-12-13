@@ -125,7 +125,7 @@ function dateFormat(date, format = 'MM-DD-YYYY') {
     return moment(date).format(format);
 }
 
-function deleteItem(url, id) {
+function deleteItem(url, id, method) {
     let deleteTitle = $('#deleteTitle').val();
     let deleteText = $('#deleteText').val();
 
@@ -141,7 +141,7 @@ function deleteItem(url, id) {
     }).then((result) => {
         if (result.value) {
             $.ajax({
-                type: 'GET',
+                type: method || 'GET',
                 url: url,
                 success: function (data) {
                     Swal.fire({

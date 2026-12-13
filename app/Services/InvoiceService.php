@@ -104,7 +104,7 @@ class InvoiceService
                 if ($invoice->status == INVOICE_STATUS_PENDING) {
                     $html .= '<button type="button" class="p-1 tbl-action-btn edit" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('Edit') . '"><span class="iconify" data-icon="solar:pen-new-square-linear"></span></button>';
                     $html .= '<button type="button" class="p-1 tbl-action-btn view" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('View') . '"><span class="iconify" data-icon="solar:eye-linear"></span></button>';
-                    $html .= '<button type="button" onclick="deleteItem(\'' . route('owner.invoice.destroy', $invoice->id) . '\', \'allInvoiceDatatable\')" class="p-1 tbl-action-btn" title="' . __('Delete') . '"><span class="iconify" data-icon="solar:trash-bin-trash-linear"></span></button>';
+                    $html .= '<button type="button" onclick="deleteItem(\'' . route('owner.invoice.destroy', $invoice->id) . '\', \'allInvoiceDatatable\', \'POST\')" class="p-1 tbl-action-btn" title="' . __('Delete') . '"><span class="iconify" data-icon="solar:trash-bin-trash-linear"></span></button>';
                     if ($invoice->gatewaySlug == 'bank') {
                         $html .= '<a href="' . getFileUrl($invoice->folder_name, $invoice->file_name) . '"  class="p-1 tbl-action-btn" title="' . __('Bank slip download') . '" download><span class="iconify" data-icon="solar:download-minimalistic-linear"></span></a>';
                         $html .= '<button type="button" class="p-1 tbl-action-btn payStatus" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('Payment Status Change') . '"><span class="iconify" data-icon="solar:undo-left-round-linear"></span></button>';
@@ -171,7 +171,7 @@ class InvoiceService
                 if ($invoice->status == INVOICE_STATUS_PENDING) {
                     $html .= '<button type="button" class="p-1 tbl-action-btn edit" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('Edit') . '"><span class="iconify" data-icon="solar:pen-new-square-linear"></span></button>';
                     $html .= '<button type="button" class="p-1 tbl-action-btn view" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('View') . '"><span class="iconify" data-icon="solar:eye-linear"></span></button>';
-                    $html .= '<button type="button" onclick="deleteItem(\'' . route('owner.invoice.destroy', $invoice->id) . '\', \'allInvoiceDatatable\')" class="p-1 tbl-action-btn" title="Delete"><span class="iconify" data-icon="solar:trash-bin-trash-linear"></span></button>';
+                    $html .= '<button type="button" onclick="deleteItem(\'' . route('owner.invoice.destroy', $invoice->id) . '\', \'allInvoiceDatatable\', \'POST\')" class="p-1 tbl-action-btn" title="Delete"><span class="iconify" data-icon="solar:trash-bin-trash-linear"></span></button>';
                     if ($invoice->gatewaySlug == 'bank') {
                         $html .= '<a href="' . getFileUrl($invoice->folder_name, $invoice->file_name) . '"  class="p-1 tbl-action-btn" title="' . __('Bank slip download') . '" download><span class="iconify" data-icon="solar:download-minimalistic-linear"></span></a>';
                         $html .= '<button type="button" class="p-1 tbl-action-btn payStatus" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('Payment Status Change') . '"><span class="iconify" data-icon="solar:undo-left-round-linear"></span></button>';
@@ -229,7 +229,7 @@ class InvoiceService
                 if ($invoice->status == INVOICE_STATUS_PENDING) {
                     $html .= '<button type="button" class="p-1 tbl-action-btn edit" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('Edit') . '"><span class="iconify" data-icon="solar:pen-new-square-linear"></span></button>';
                     $html .= '<button type="button" class="p-1 tbl-action-btn view" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('View') . '"><span class="iconify" data-icon="solar:eye-linear"></span></button>';
-                    $html .= '<button type="button" onclick="deleteItem(\'' . route('owner.invoice.destroy', $invoice->id) . '\', \'allInvoiceDatatable\')" class="p-1 tbl-action-btn" title="Delete"><span class="iconify" data-icon="solar:trash-bin-trash-linear"></span></button>';
+                    $html .= '<button type="button" onclick="deleteItem(\'' . route('owner.invoice.destroy', $invoice->id) . '\', \'allInvoiceDatatable\', \'POST\')" class="p-1 tbl-action-btn" title="Delete"><span class="iconify" data-icon="solar:trash-bin-trash-linear"></span></button>';
                     if ($invoice->gatewaySlug == 'bank') {
                         $html .= '<a href="' . getFileUrl($invoice->folder_name, $invoice->file_name) . '"  class="p-1 tbl-action-btn" title="' . __('Bank slip download') . '" download><span class="iconify" data-icon="solar:download-minimalistic-linear"></span></a>';
                         $html .= '<button type="button" class="p-1 tbl-action-btn payStatus" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('Payment Status Change') . '"><span class="iconify" data-icon="solar:undo-left-round-linear"></span></button>';
@@ -292,7 +292,7 @@ class InvoiceService
                 if ($invoice->status == INVOICE_STATUS_PENDING) {
                     $html .= '<button type="button" class="p-1 tbl-action-btn edit" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('Edit') . '"><span class="iconify" data-icon="solar:pen-new-square-linear"></span></button>';
                     $html .= '<button type="button" class="p-1 tbl-action-btn view" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('View') . '"><span class="iconify" data-icon="solar:eye-linear"></span></button>';
-                    $html .= '<button type="button" onclick="deleteItem(\'' . route('owner.invoice.destroy', $invoice->id) . '\', \'allInvoiceDatatable\')" class="p-1 tbl-action-btn" title="' . __('Delete') . '"><span class="iconify" data-icon="solar:trash-bin-trash-linear"></span></button>';
+                    $html .= '<button type="button" onclick="deleteItem(\'' . route('owner.invoice.destroy', $invoice->id) . '\', \'allInvoiceDatatable\', \'POST\')" class="p-1 tbl-action-btn" title="' . __('Delete') . '"><span class="iconify" data-icon="solar:trash-bin-trash-linear"></span></button>';
                     if ($invoice->gatewaySlug == 'bank') {
                         $html .= '<a href="' . getFileUrl($invoice->folder_name, $invoice->file_name) . '"  class="p-1 tbl-action-btn" title="' . __('Bank slip download') . '" download><span class="iconify" data-icon="solar:download-minimalistic-linear"></span></a>';
                         $html .= '<button type="button" class="p-1 tbl-action-btn payStatus" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('Payment Status Change') . '"><span class="iconify" data-icon="solar:undo-left-round-linear"></span></button>';
@@ -340,7 +340,7 @@ class InvoiceService
                 return '<div class="tbl-action-btns d-inline-flex">
                             <a href="#" data-updateurl="' . route('owner.invoice.update', $invoice->id) . '" class="p-1 tbl-action-btn edit" data-id="' . $invoice->id . '" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('Edit') . '"><span class="iconify" data-icon="solar:pen-new-square-linear"></span></a>
                             <a href="#" class="p-1 tbl-action-btn" title="View"><span class="iconify" data-icon="solar:eye-linear"></span></a>
-                            <button onclick="deleteItem(\'' . route('owner.invoice.destroy', $invoice->id) . '\', \'overdueInvoiceDatatable\')" class="p-1 tbl-action-btn" title="' . __('Delete') . '"><span class="iconify" data-icon="solar:trash-bin-trash-linear"></span></button>
+                            <button onclick="deleteItem(\'' . route('owner.invoice.destroy', $invoice->id) . '\', \'overdueInvoiceDatatable\', \'POST\')" class="p-1 tbl-action-btn" title="' . __('Delete') . '"><span class="iconify" data-icon="solar:trash-bin-trash-linear"></span></button>
                             ' . $this->paymentButton($invoice) . '
                         </div>';
             })
@@ -355,6 +355,9 @@ class InvoiceService
             $tenant = Tenant::where('owner_user_id', getOwnerUserId())->where('unit_id', $request->property_unit_id)->where('status', TENANT_STATUS_ACTIVE)->first();
             if (!$tenant) {
                 throw new Exception(__('Tenant Not Found'));
+            }
+            if ((int) $tenant->property_id !== (int) $request->property_id) {
+                throw new Exception(__('That unit does not belong to the selected property.'));
             }
             $id = $request->get('id', '');
             $invoiceExist = Invoice::query()
@@ -373,7 +376,10 @@ class InvoiceService
                 throw new Exception(__('Invoice Already Generated'));
             }
             if ($id != '') {
-                $invoice = Invoice::findOrFail($request->id);
+                $invoice = Invoice::where('owner_user_id', getOwnerUserId())->findOrFail($id);
+                if ((int) $invoice->status === INVOICE_STATUS_PAID) {
+                    throw new Exception(__('This invoice is paid. Undo the payment first if it needs changing.'));
+                }
             } else {
                 if (!getOwnerLimit(RULES_INVOICE) > 0) {
                     throw new Exception(__('Your Invoice Limit finished'));
@@ -398,7 +404,7 @@ class InvoiceService
             if ($request->invoiceItem['invoice_type_id'] > 0) {
                 for ($i = 0; $i < count($request->invoiceItem['invoice_type_id']); $i++) {
                     if ($request->invoiceItem['id'][$i]) {
-                        $invoiceItem = InvoiceItem::findOrFail($request->invoiceItem['id'][$i]);
+                        $invoiceItem = InvoiceItem::where('invoice_id', $invoice->id)->findOrFail($request->invoiceItem['id'][$i]);
                     } else {
                         $invoiceItem = new InvoiceItem();
                     }
@@ -546,6 +552,9 @@ class InvoiceService
         DB::beginTransaction();
         try {
             $invoice = Invoice::where('owner_user_id', getOwnerUserId())->findOrFail($id);
+            if ((int) $invoice->status === INVOICE_STATUS_PAID) {
+                throw new Exception(__('A paid invoice cannot be deleted. Undo the payment first.'));
+            }
             $invoice->delete();
             DB::commit();
             $message = __(DELETED_SUCCESSFULLY);
@@ -570,7 +579,12 @@ class InvoiceService
         } else {
             $userId = auth()->user()->owner_user_id;
         }
-        $data = Invoice::where('owner_user_id', $userId)->findOrFail($id);
+        $data = Invoice::where('owner_user_id', $userId)
+            // A tenant may only open invoices addressed to them, not other tenants of the same owner.
+            ->when(auth()->user()->role == USER_ROLE_TENANT, function ($q) {
+                $q->whereIn('tenant_id', Tenant::where('user_id', auth()->id())->pluck('id'));
+            })
+            ->findOrFail($id);
         return $data?->makeHidden(['created_at', 'updated_at', 'deleted_at', 'invoice_recurring_setting_id']);
     }
 

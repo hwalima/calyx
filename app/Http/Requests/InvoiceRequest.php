@@ -31,10 +31,10 @@ class InvoiceRequest extends FormRequest
             'name' => 'required',
             'property_id' => 'required',
             'property_unit_id' => 'required',
-            'due_date' => 'required',
+            'due_date' => 'required|date',
             'month' => 'required',
             'invoiceItem.invoice_type_id.*' => 'required',
-            'invoiceItem.amount.*' => 'required',
+            'invoiceItem.amount.*' => 'required|numeric|min:0.01',
             'invoiceItem.description.*' => 'required',
         ];
     }

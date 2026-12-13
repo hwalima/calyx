@@ -52,6 +52,10 @@
                                             <span class="iconify font-12 me-2"
                                                 data-icon="solar:bell-bold-duotone"></span>{{ __('Send Group Reminder') }}
                                         </button>
+                                        <button type="button" class="theme-btn-green me-2 mb-25" data-bs-toggle="modal" data-bs-target="#cxRentRunModal"
+                                            title="{{ __('Bill rent') }}">
+                                            <span class="iconify font-12 me-2" data-icon="solar:bill-list-bold-duotone"></span>{{ __('Bill rent') }}
+                                        </button>
                                         <button type="button" class="theme-btn mb-25" id="add"
                                             title="{{ __('New Invoice') }}">{{ __('New Invoice') }}
                                         </button>
@@ -716,6 +720,7 @@
     </div>
 
     @include('owner.partials.invoice-payment')
+    @include('owner.partials.rent-run')
 
     <input type="hidden" class="invoiceTypes" value="{{ $invoiceTypes }}">
     <input type="hidden" id="getPropertyUnitsRoute" value="{{ route('owner.property.getPropertyUnits') }}">

@@ -140,12 +140,14 @@ Route::group(['prefix' => 'owner', 'as' => 'owner.', 'middleware' => ['auth', 'o
         Route::get('details/{id}', [InvoiceController::class, 'details'])->name('details');
         Route::post('store', [InvoiceController::class, 'store'])->name('store');
         Route::put('update/{id}', [InvoiceController::class, 'update'])->name('update');
-        Route::get('destroy/{id}', [InvoiceController::class, 'destroy'])->name('destroy');
+        Route::post('destroy/{id}', [InvoiceController::class, 'destroy'])->name('destroy');
         Route::get('types', [InvoiceController::class, 'types'])->name('types');
         Route::post('payment/status', [InvoiceController::class, 'paymentStatus'])->name('payment.status');
         Route::get('print/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'invoice'])->name('print');
         Route::get('receipt/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'receipt'])->name('receipt');
         Route::post('pay/{id}', [InvoiceController::class, 'pay'])->name('pay');
+        Route::get('rent-run/preview', [\App\Http\Controllers\Owner\RentRunController::class, 'preview'])->name('rent-run.preview')->middleware('can:Manage Billing');
+        Route::post('rent-run', [\App\Http\Controllers\Owner\RentRunController::class, 'store'])->name('rent-run.store')->middleware('can:Manage Billing');
         Route::post('record-payment/{id}', [\App\Http\Controllers\Owner\InvoicePaymentController::class, 'record'])->name('payment.record')->middleware('can:Manage Billing');
         Route::post('undo-payment/{id}', [\App\Http\Controllers\Owner\InvoicePaymentController::class, 'undo'])->name('payment.undo')->middleware('can:Manage Billing');
         Route::post('sendNotification', [InvoiceController::class, 'sendNotification'])->name('send.notification');

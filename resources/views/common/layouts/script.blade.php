@@ -41,7 +41,7 @@
 <script src="{{ asset('assets/sweetalert2/sweetalert2.all.js') }}"></script>
 <script src="{{ asset('assets/js/toastr.min.js') }}"></script>
 <script src="{{ asset('assets/js/calyx.js') }}?v={{ @filemtime(public_path('assets/js/calyx.js')) }}"></script>
-<script src="{{ asset('assets/js/custom/common.js') }}"></script>
+<script src="{{ asset('assets/js/custom/common.js') }}?v=2"></script>
 <script src="{{ asset('assets/js/moment.js') }}"></script>
 <script src="{{ asset('assets/js/dropify.js') }}"></script>
 <input type="hidden" id="deleteTitle" value="{{__("Sure! You want to delete?")}}">
