@@ -36,7 +36,9 @@ class InvoiceService
             ->where('invoices.owner_user_id', getOwnerUserId())
             ->join('orders', 'invoices.order_id', '=', 'orders.id')
             ->join('gateways', 'orders.gateway_id', '=', 'gateways.id')
-            ->where('gateways.slug', 'bank')
+            ->whereIn('gateways.slug', ['bank', 'cash'])
+            ->whereNull('orders.deleted_at')
+            ->where('invoices.status', '!=', INVOICE_STATUS_PAID)
             ->where('orders.payment_status', INVOICE_STATUS_PENDING)
             ->count();
         $response['totalPaidInvoice'] = Invoice::where('owner_user_id', getOwnerUserId())->paid()->count();
@@ -105,9 +107,12 @@ class InvoiceService
                     $html .= '<button type="button" class="p-1 tbl-action-btn edit" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('Edit') . '"><span class="iconify" data-icon="solar:pen-new-square-linear"></span></button>';
                     $html .= '<button type="button" class="p-1 tbl-action-btn view" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('View') . '"><span class="iconify" data-icon="solar:eye-linear"></span></button>';
                     $html .= '<button type="button" onclick="deleteItem(\'' . route('owner.invoice.destroy', $invoice->id) . '\', \'allInvoiceDatatable\', \'POST\')" class="p-1 tbl-action-btn" title="' . __('Delete') . '"><span class="iconify" data-icon="solar:trash-bin-trash-linear"></span></button>';
-                    if ($invoice->gatewaySlug == 'bank') {
+                    if ($invoice->gatewaySlug == 'bank' && !empty($invoice->file_name)) {
                         $html .= '<a href="' . getFileUrl($invoice->folder_name, $invoice->file_name) . '"  class="p-1 tbl-action-btn" title="' . __('Bank slip download') . '" download><span class="iconify" data-icon="solar:download-minimalistic-linear"></span></a>';
-                        $html .= '<button type="button" class="p-1 tbl-action-btn payStatus" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('Payment Status Change') . '"><span class="iconify" data-icon="solar:undo-left-round-linear"></span></button>';
+                    }
+                    if (in_array($invoice->gatewaySlug, ['bank', 'cash'])) {
+                        // Approve with the "Record payment" button; decline if the money never arrived.
+                        $html .= '<button type="button" class="p-1 tbl-action-btn" data-cx-decline="' . $invoice->id . '" data-no="' . e($invoice->invoice_no) . '" title="' . e(__('Decline: money not received')) . '"><span class="iconify" data-icon="solar:close-circle-linear"></span></button>';
                     }
                     $html .= '<button type="button" class="p-1 tbl-action-btn reminder" data-id="' . $invoice->id . '" title="' . __('Send Reminder') . '"><span class="iconify" data-icon="solar:plain-bold"></span></button>';
                 } elseif ($invoice->status == INVOICE_STATUS_PAID) {
@@ -172,9 +177,12 @@ class InvoiceService
                     $html .= '<button type="button" class="p-1 tbl-action-btn edit" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('Edit') . '"><span class="iconify" data-icon="solar:pen-new-square-linear"></span></button>';
                     $html .= '<button type="button" class="p-1 tbl-action-btn view" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('View') . '"><span class="iconify" data-icon="solar:eye-linear"></span></button>';
                     $html .= '<button type="button" onclick="deleteItem(\'' . route('owner.invoice.destroy', $invoice->id) . '\', \'allInvoiceDatatable\', \'POST\')" class="p-1 tbl-action-btn" title="Delete"><span class="iconify" data-icon="solar:trash-bin-trash-linear"></span></button>';
-                    if ($invoice->gatewaySlug == 'bank') {
+                    if ($invoice->gatewaySlug == 'bank' && !empty($invoice->file_name)) {
                         $html .= '<a href="' . getFileUrl($invoice->folder_name, $invoice->file_name) . '"  class="p-1 tbl-action-btn" title="' . __('Bank slip download') . '" download><span class="iconify" data-icon="solar:download-minimalistic-linear"></span></a>';
-                        $html .= '<button type="button" class="p-1 tbl-action-btn payStatus" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('Payment Status Change') . '"><span class="iconify" data-icon="solar:undo-left-round-linear"></span></button>';
+                    }
+                    if (in_array($invoice->gatewaySlug, ['bank', 'cash'])) {
+                        // Approve with the "Record payment" button; decline if the money never arrived.
+                        $html .= '<button type="button" class="p-1 tbl-action-btn" data-cx-decline="' . $invoice->id . '" data-no="' . e($invoice->invoice_no) . '" title="' . e(__('Decline: money not received')) . '"><span class="iconify" data-icon="solar:close-circle-linear"></span></button>';
                     }
                 } elseif ($invoice->status == INVOICE_STATUS_PAID) {
                     $html .= '<button type="button" class="p-1 tbl-action-btn view" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('View') . '"><span class="iconify" data-icon="solar:eye-linear"></span></button>';
@@ -230,9 +238,12 @@ class InvoiceService
                     $html .= '<button type="button" class="p-1 tbl-action-btn edit" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('Edit') . '"><span class="iconify" data-icon="solar:pen-new-square-linear"></span></button>';
                     $html .= '<button type="button" class="p-1 tbl-action-btn view" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('View') . '"><span class="iconify" data-icon="solar:eye-linear"></span></button>';
                     $html .= '<button type="button" onclick="deleteItem(\'' . route('owner.invoice.destroy', $invoice->id) . '\', \'allInvoiceDatatable\', \'POST\')" class="p-1 tbl-action-btn" title="Delete"><span class="iconify" data-icon="solar:trash-bin-trash-linear"></span></button>';
-                    if ($invoice->gatewaySlug == 'bank') {
+                    if ($invoice->gatewaySlug == 'bank' && !empty($invoice->file_name)) {
                         $html .= '<a href="' . getFileUrl($invoice->folder_name, $invoice->file_name) . '"  class="p-1 tbl-action-btn" title="' . __('Bank slip download') . '" download><span class="iconify" data-icon="solar:download-minimalistic-linear"></span></a>';
-                        $html .= '<button type="button" class="p-1 tbl-action-btn payStatus" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('Payment Status Change') . '"><span class="iconify" data-icon="solar:undo-left-round-linear"></span></button>';
+                    }
+                    if (in_array($invoice->gatewaySlug, ['bank', 'cash'])) {
+                        // Approve with the "Record payment" button; decline if the money never arrived.
+                        $html .= '<button type="button" class="p-1 tbl-action-btn" data-cx-decline="' . $invoice->id . '" data-no="' . e($invoice->invoice_no) . '" title="' . e(__('Decline: money not received')) . '"><span class="iconify" data-icon="solar:close-circle-linear"></span></button>';
                     }
                 } elseif ($invoice->status == INVOICE_STATUS_PAID) {
                     $html .= '<button type="button" class="p-1 tbl-action-btn view" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('View') . '"><span class="iconify" data-icon="solar:eye-linear"></span></button>';
@@ -251,9 +262,12 @@ class InvoiceService
         $invoice = Invoice::query()
             ->join('orders', 'invoices.order_id', '=', 'orders.id')
             ->join('gateways', 'orders.gateway_id', '=', 'gateways.id')
-            ->join('file_managers', ['orders.deposit_slip_id' => 'file_managers.id', 'file_managers.origin_type' => (DB::raw("'App\\\Models\\\Order'"))])
-            ->select(['invoices.*', 'gateways.title as gatewayTitle', 'gateways.slug as gatewaySlug', 'file_managers.file_name', 'file_managers.folder_name'])
-            ->where('gateways.slug', 'bank')
+            // Tenants' "I paid" requests: bank transfers (with a deposit slip) and cash.
+            ->leftJoin('file_managers', ['orders.deposit_slip_id' => 'file_managers.id', 'file_managers.origin_type' => (DB::raw("'App\\\Models\\\Order'"))])
+            ->select(['invoices.*', 'gateways.title as gatewayTitle', 'gateways.slug as gatewaySlug', 'file_managers.file_name', 'file_managers.folder_name', 'orders.created_at as requested_at'])
+            ->whereIn('gateways.slug', ['bank', 'cash'])
+            ->whereNull('orders.deleted_at')
+            ->where('invoices.status', '!=', INVOICE_STATUS_PAID)
             ->where('invoices.owner_user_id', getOwnerUserId())
             ->orderByDesc('invoices.id')
             ->where('orders.payment_status', INVOICE_STATUS_PENDING);
@@ -273,10 +287,14 @@ class InvoiceService
                 return currencyPrice(invoiceItemTotalAmount($invoice->id));
             })
             ->addColumn('gateway', function ($invoice) {
-                if ($invoice->gatewaySlug == 'bank') {
-                    return '<a href="' . getFileUrl($invoice->folder_name, $invoice->file_name) . '" title="Bank slip download" download>' . $invoice->gatewayTitle . '</a>';
+                $when = $invoice->requested_at ? '<p class="font-13">' . e(__('Sent :date', ['date' => \Carbon\Carbon::parse($invoice->requested_at)->format('d M Y')])) . '</p>' : '';
+                if ($invoice->gatewaySlug == 'bank' && $invoice->file_name) {
+                    return '<a href="' . getFileUrl($invoice->folder_name, $invoice->file_name) . '" title="' . e(__('Download deposit slip')) . '" download>' . e($invoice->gatewayTitle) . '</a>' . $when;
                 }
-                return $invoice->gatewayTitle;
+                if ($invoice->gatewaySlug == 'cash') {
+                    return e(__('Cash (tenant says paid)')) . $when;
+                }
+                return e($invoice->gatewayTitle) . $when;
             })
             ->addColumn('status', function ($invoice) {
                 if ($invoice->status == INVOICE_STATUS_PAID) {
@@ -293,9 +311,12 @@ class InvoiceService
                     $html .= '<button type="button" class="p-1 tbl-action-btn edit" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('Edit') . '"><span class="iconify" data-icon="solar:pen-new-square-linear"></span></button>';
                     $html .= '<button type="button" class="p-1 tbl-action-btn view" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('View') . '"><span class="iconify" data-icon="solar:eye-linear"></span></button>';
                     $html .= '<button type="button" onclick="deleteItem(\'' . route('owner.invoice.destroy', $invoice->id) . '\', \'allInvoiceDatatable\', \'POST\')" class="p-1 tbl-action-btn" title="' . __('Delete') . '"><span class="iconify" data-icon="solar:trash-bin-trash-linear"></span></button>';
-                    if ($invoice->gatewaySlug == 'bank') {
+                    if ($invoice->gatewaySlug == 'bank' && !empty($invoice->file_name)) {
                         $html .= '<a href="' . getFileUrl($invoice->folder_name, $invoice->file_name) . '"  class="p-1 tbl-action-btn" title="' . __('Bank slip download') . '" download><span class="iconify" data-icon="solar:download-minimalistic-linear"></span></a>';
-                        $html .= '<button type="button" class="p-1 tbl-action-btn payStatus" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('Payment Status Change') . '"><span class="iconify" data-icon="solar:undo-left-round-linear"></span></button>';
+                    }
+                    if (in_array($invoice->gatewaySlug, ['bank', 'cash'])) {
+                        // Approve with the "Record payment" button; decline if the money never arrived.
+                        $html .= '<button type="button" class="p-1 tbl-action-btn" data-cx-decline="' . $invoice->id . '" data-no="' . e($invoice->invoice_no) . '" title="' . e(__('Decline: money not received')) . '"><span class="iconify" data-icon="solar:close-circle-linear"></span></button>';
                     }
                 } elseif ($invoice->status == INVOICE_STATUS_PAID) {
                     $html .= '<button type="button" class="p-1 tbl-action-btn view" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('View') . '"><span class="iconify" data-icon="solar:eye-linear"></span></button>';

@@ -54,6 +54,7 @@ class PaymentController extends Controller
                 $invoice->order_id = $order->id;
                 $invoice->save();
                 DB::commit();
+                $this->notifyOwnerOfRequest($invoice, __('bank transfer'));
                 return redirect()->route('tenant.invoice.index')->with('success', __('Bank Details Sent Successfully! Wait for approval'));
             } catch (\Exception $e) {
                 DB::rollBack();
@@ -63,6 +64,7 @@ class PaymentController extends Controller
             $order = $this->placeOrder($invoice, $gateway, $gatewayCurrency); // new order create
             $invoice->order_id = $order->id;
             $invoice->save();
+            $this->notifyOwnerOfRequest($invoice, __('cash'));
             return redirect()->route('tenant.invoice.index')->with('success', __('Cash Payment Request Sent Successfully! Wait for approval'));
         } else {
             $order = $this->placeOrder($invoice, $gateway, $gatewayCurrency); // new order create
@@ -120,7 +122,7 @@ class PaymentController extends Controller
         $payment_id = $request->get('payment_id', NULL);
 
         $order = Order::findOrFail($order_id);
-        if ($order->status == INVOICE_STATUS_PAID) {
+        if ((int) $order->payment_status === INVOICE_STATUS_PAID) {
             return redirect()->route('tenant.invoice.index')->with('error', __('Your order has been paid!'));
         }
 
@@ -137,20 +139,28 @@ class PaymentController extends Controller
             $gatewayBasePayment = new Payment($gateway->slug, ['currency' => $order->gateway_currency]);
             $payment_data = $gatewayBasePayment->paymentConfirmation($payment_id, $payerId);
 
-            if ($payment_data['success']) {
-                if ($payment_data['data']['payment_status'] == 'success') {
-                    $order->payment_status = INVOICE_STATUS_PAID;
-                    $order->save();
-                    $invoice = Invoice::find($order->invoice_id);
+            if ($payment_data['success'] && ($payment_data['data']['payment_status'] ?? null) == 'success') {
+                $order->payment_status = INVOICE_STATUS_PAID;
+                $order->save();
+                $invoice = Invoice::find($order->invoice_id);
+                if ($invoice && (int) $invoice->status !== INVOICE_STATUS_PAID) {
                     $invoice->status = INVOICE_STATUS_PAID;
                     $invoice->order_id = $order->id;
                     $invoice->save();
-                    DB::commit();
-                    return redirect()->route('tenant.invoice.index')->with('success', __('Payment Successful!'));
+                } elseif ($invoice) {
+                    // Already marked paid some other way, so the tenant has paid twice. Tell the owner to refund or credit.
+                    addNotification(
+                        __('Double payment on :no', ['no' => $invoice->invoice_no]),
+                        __('An online payment came in for an invoice that was already marked paid. Check it and refund or credit the tenant.'),
+                        null, null, $invoice->owner_user_id, $order->user_id
+                    );
                 }
-            } else {
-                return redirect()->route('tenant.invoice.index')->with('error', __('Payment Failed!'));
+                DB::commit();
+                return redirect()->route('tenant.invoice.index')->with('success', __('Payment Successful!'));
             }
+            // The gateway said no, or the payment is not complete yet: change nothing.
+            DB::rollBack();
+            return redirect()->route('tenant.invoice.index')->with('error', __('Payment Failed!'));
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->route('tenant.invoice.index')->with('error', __('Payment Failed!'));
@@ -171,5 +181,15 @@ class PaymentController extends Controller
             $data['message'] = __('Payment Failed!');
         }
         return view('common.verify-redirect', $data);
+    }
+
+    /** The owner (and nobody else) hears straight away that a tenant says they paid. */
+    private function notifyOwnerOfRequest($invoice, string $method): void
+    {
+        addNotification(
+            __(':tenant says they paid :no by :method', ['tenant' => trim(auth()->user()->first_name . ' ' . auth()->user()->last_name), 'no' => $invoice->invoice_no, 'method' => $method]),
+            __('Check the money arrived, then confirm it under Billing Center → All Invoices → Payment requests.'),
+            route('owner.invoice.index'), null, $invoice->owner_user_id, auth()->id()
+        );
     }
 }

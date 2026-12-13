@@ -18,6 +18,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('reminder:invoice')->daily();
         $schedule->command('generate:invoice')->daily();
         // Bills every active tenant's rent once a month. Runs daily so a missed day catches up; it never double-bills.
+        $schedule->command('calyx:apply-late-fees')->dailyAt('00:30')->withoutOverlapping();
+        $schedule->command('calyx:arrears-reminders')->weeklyOn(1, '08:00')->withoutOverlapping();
         $schedule->command('calyx:bill-rent')->dailyAt('06:00')->withoutOverlapping();
     }
 

@@ -121,4 +121,30 @@ class InvoicePaymentController extends Controller
 
         return $this->success([], __('Payment removed. The invoice is unpaid again and can now be edited or deleted.'));
     }
+
+    /** A tenant said they paid (cash or bank slip) but the money never arrived: drop the request, keep the invoice unpaid. */
+    public function decline($id)
+    {
+        $invoice = $this->invoice($id);
+        $order = $invoice->order_id ? Order::find($invoice->order_id) : null;
+        if ((int) $invoice->status === INVOICE_STATUS_PAID || !$order || (int) $order->payment_status !== INVOICE_STATUS_PENDING) {
+            return $this->error([], __('There is no payment request waiting on this invoice.'));
+        }
+
+        DB::transaction(function () use ($invoice, $order) {
+            $order->delete(); // soft delete keeps a record of the request
+            $invoice->order_id = null;
+            $invoice->save();
+        });
+
+        $userId = optional(optional($invoice->tenant)->user)->id;
+        if ($userId) {
+            addNotification(
+                __('Payment for :no not confirmed', ['no' => $invoice->invoice_no]),
+                __('We could not find your payment for this invoice, so it is still unpaid. Please contact us if you think this is wrong.'),
+                null, null, $userId, auth()->id()
+            );
+        }
+        return $this->success([], __('Request declined. The invoice is still unpaid and the tenant has been notified.'));
+    }
 }

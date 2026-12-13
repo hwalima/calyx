@@ -84,15 +84,8 @@ class InvoiceController extends Controller
     {
         $data['invoice'] = $this->invoiceService->getById($id);
 
-        if ($data['invoice']->due_date < date('Y-m-d')) {
-            $tenant = Tenant::findOrFail($data['invoice']->tenant_id);
-            if ($tenant->late_fee_type == TYPE_PERCENTAGE) {
-                $lateFeeAmount = $data['invoice']->amount * $tenant->late_fee * 0.01;
-            } else {
-                $lateFeeAmount =  $tenant->late_fee;
-            }
-            $data['invoice']->update(['late_fee' => $lateFeeAmount]);
-        }
+        // Unpaid and overdue only: a paid invoice keeps the total it was paid at.
+        (new \App\Services\LateFeeService)->apply($data['invoice']);
 
         $data['items'] = $this->invoiceService->getItemsByInvoiceId($id);
         $data['tenant'] = $this->tenantService->getDetailsById($data['invoice']->tenant_id);

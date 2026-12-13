@@ -12,7 +12,8 @@
 @endphp
 <div class="modal fade" id="cxPayModal" tabindex="-1" aria-labelledby="cxPayModalTitle" aria-hidden="true"
      data-record-url="{{ route('owner.invoice.payment.record', '@') }}"
-     data-undo-url="{{ route('owner.invoice.payment.undo', '@') }}">
+     data-undo-url="{{ route('owner.invoice.payment.undo', '@') }}"
+     data-decline-url="{{ route('owner.invoice.payment.decline', '@') }}">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content cx-pay-modal">
             <form id="cxPayForm" novalidate>
@@ -77,6 +78,9 @@
     var current = null;
     var t = {
         undoTitle: @json(__('Undo this payment?')),
+        declineTitle: @json(__('Decline this payment request?')),
+        declineText: @json(__('Only do this if the money for :no never arrived. The invoice stays unpaid and the tenant is told.')),
+        declineBtn: @json(__('Decline')),
         undoText: @json(__(':no will go back to unpaid and its receipt will no longer be valid. This does not refund any money.')),
         undoBtn: @json(__('Yes, undo payment')),
         cancel: @json(__('Cancel')),
@@ -126,6 +130,26 @@
             var today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
             form.paid_at.value = today.toISOString().slice(0, 10);
             modal().show();
+            return;
+        }
+        var decline = e.target.closest('[data-cx-decline]');
+        if (decline) {
+            e.preventDefault();
+            var did = decline.getAttribute('data-cx-decline');
+            var dtext = t.declineText.replace(':no', decline.dataset.no || '');
+            var dgo = function () {
+                post(modalEl.dataset.declineUrl.replace('@', did)).then(function (res) {
+                    notify(res.ok, res.ok ? res.j.message : firstError(res.j));
+                    if (res.ok) refresh();
+                }).catch(function () { notify(false, t.failed); });
+            };
+            if (window.Swal) {
+                Swal.fire({ title: t.declineTitle, text: dtext, icon: 'warning', showCancelButton: true,
+                    confirmButtonText: t.declineBtn, cancelButtonText: t.cancel, confirmButtonColor: '#c8372d' })
+                    .then(function (r) { if (r.isConfirmed || r.value) dgo(); });
+            } else if (confirm(t.declineTitle + '\n\n' + dtext)) {
+                dgo();
+            }
             return;
         }
         var undo = e.target.closest('[data-cx-unpay]');

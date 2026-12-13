@@ -1571,3 +1571,13 @@ html[data-theme="dark"] .cx-seg button.is-on { background: var(--cx-line-strong)
 .cx-pay-amount small { font-size: 12px; color: var(--cx-muted); }
 .cx-pay-modal .modal-header { align-items: flex-start; }
 .cx-pay-modal .modal-footer .cx-btn { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Arrears screen */
+.cx-arrears { display: flex; flex-direction: column; gap: 18px; }
+.cx-arrears__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.cx-arrears__filter .form-select { min-width: 220px; }
+.cx-arrears__note { display: flex; align-items: center; gap: 8px; margin: -6px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--cx-surface-3); color: var(--cx-muted); font-size: 14px; }
+.cx-arrears__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.cx-arrears__tools .form-control { width: 220px; }
+.cx-arrears .cx-table tfoot th { border-top: 2px solid var(--cx-line-strong); padding-top: 10px; }
+.cx-arrears .cx-table tbody tr[hidden] { display: none; }

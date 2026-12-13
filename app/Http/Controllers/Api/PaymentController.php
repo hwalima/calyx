@@ -139,20 +139,28 @@ class PaymentController extends Controller
             $gatewayBasePayment = new Payment($gateway->slug, ['currency' => $order->gateway_currency]);
             $payment_data = $gatewayBasePayment->paymentConfirmation($payment_id, $payerId);
 
-            if ($payment_data['success']) {
-                if ($payment_data['data']['payment_status'] == 'success') {
-                    $order->payment_status = INVOICE_STATUS_PAID;
-                    $order->save();
-                    $invoice = Invoice::find($order->invoice_id);
+            if ($payment_data['success'] && ($payment_data['data']['payment_status'] ?? null) == 'success') {
+                $order->payment_status = INVOICE_STATUS_PAID;
+                $order->save();
+                $invoice = Invoice::find($order->invoice_id);
+                if ($invoice && (int) $invoice->status !== INVOICE_STATUS_PAID) {
                     $invoice->status = INVOICE_STATUS_PAID;
                     $invoice->order_id = $order->id;
                     $invoice->save();
-                    DB::commit();
-                    return redirect()->route('payment.verify.redirect', 'success');
+                } elseif ($invoice) {
+                    // Already marked paid some other way, so the tenant has paid twice. Tell the owner to refund or credit.
+                    addNotification(
+                        __('Double payment on :no', ['no' => $invoice->invoice_no]),
+                        __('An online payment came in for an invoice that was already marked paid. Check it and refund or credit the tenant.'),
+                        null, null, $invoice->owner_user_id, $order->user_id
+                    );
                 }
-            } else {
-                return redirect()->route('payment.verify.redirect', 'error');
+                DB::commit();
+                return redirect()->route('payment.verify.redirect', 'success');
             }
+            // The gateway said no, or the payment is not complete yet: change nothing.
+            DB::rollBack();
+            return redirect()->route('payment.verify.redirect', 'error');
         } catch (Exception $e) {
             DB::rollBack();
             return redirect()->route('payment.verify.redirect', 'error');

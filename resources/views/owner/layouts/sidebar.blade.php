@@ -74,6 +74,9 @@
                             <li class="">
                                 <a href="{{ route('owner.invoice.index') }}" class="">{{ __('All Invoices') }}</a>
                             </li>
+                            <li class="{{ request()->routeIs('owner.arrears.*') ? 'mm-active' : '' }}">
+                                <a href="{{ route('owner.arrears.index') }}" class="{{ request()->routeIs('owner.arrears.*') ? 'active' : '' }}">{{ __('Arrears') }}</a>
+                            </li>
                             <li class="">
                                 <a href="{{ route('owner.invoice.recurring-setting.index') }}"
                                     class="">{{ __('Recurring Setting') }}</a>

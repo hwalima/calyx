@@ -131,6 +131,12 @@ Route::group(['prefix' => 'owner', 'as' => 'owner.', 'middleware' => ['auth', 'o
         Route::get('delete/{id}', [DocumentController::class, 'delete'])->name('delete');
     });
 
+    Route::group(['prefix' => 'arrears', 'as' => 'arrears.', 'middleware' => 'can:Manage Billing'], function () {
+        Route::get('/', [\App\Http\Controllers\Owner\ArrearsController::class, 'index'])->name('index');
+        Route::post('email/{tenantId}', [\App\Http\Controllers\Owner\ArrearsController::class, 'email'])->name('email');
+        Route::post('weekly', [\App\Http\Controllers\Owner\ArrearsController::class, 'weekly'])->name('weekly');
+    });
+
     Route::group(['prefix' => 'invoice', 'as' => 'invoice.'], function () {
         Route::get('/', [InvoiceController::class, 'index'])->name('index')->middleware('can:Manage Billing');
         Route::get('paid', [InvoiceController::class, 'paidInvoiceIndex'])->name('paid');
@@ -149,6 +155,7 @@ Route::group(['prefix' => 'owner', 'as' => 'owner.', 'middleware' => ['auth', 'o
         Route::get('rent-run/preview', [\App\Http\Controllers\Owner\RentRunController::class, 'preview'])->name('rent-run.preview')->middleware('can:Manage Billing');
         Route::post('rent-run', [\App\Http\Controllers\Owner\RentRunController::class, 'store'])->name('rent-run.store')->middleware('can:Manage Billing');
         Route::post('record-payment/{id}', [\App\Http\Controllers\Owner\InvoicePaymentController::class, 'record'])->name('payment.record')->middleware('can:Manage Billing');
+        Route::post('decline-request/{id}', [\App\Http\Controllers\Owner\InvoicePaymentController::class, 'decline'])->name('payment.decline')->middleware('can:Manage Billing');
         Route::post('undo-payment/{id}', [\App\Http\Controllers\Owner\InvoicePaymentController::class, 'undo'])->name('payment.undo')->middleware('can:Manage Billing');
         Route::post('sendNotification', [InvoiceController::class, 'sendNotification'])->name('send.notification');
         Route::get('get-currency-by-gateway', [InvoiceController::class, 'getCurrencyByGateway'])->name('get.currency');

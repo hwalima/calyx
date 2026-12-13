@@ -91,7 +91,7 @@
                                         <button class="nav-link" id="tableBank-tab" data-bs-toggle="tab"
                                                 data-bs-target="#tableBank-tab-pane" type="button" role="tab"
                                                 aria-controls="tableBank-tab-pane" aria-selected="false">
-                                            {{ __('Bank Pending') }} ({{ $totalBankPendingInvoice }})
+                                            {{ __('Payment requests') }} ({{ $totalBankPendingInvoice }})
                                         </button>
                                     </li>
                                     {{-- <li class="nav-item" role="presentation">
