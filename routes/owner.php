@@ -192,6 +192,8 @@ Route::group(['prefix' => 'owner', 'as' => 'owner.', 'middleware' => ['auth', 'o
     Route::group(['prefix' => 'reports', 'as' => 'reports.'], function () {
         Route::get('earning', [ReportController::class, 'earning'])->name('earning')->middleware('can:Manage Report');
         Route::get('loss-profit', [ReportController::class, 'lossProfitByMonth'])->name('loss-profit.by.month')->middleware('can:Manage Report');
+        Route::get('loss-profit/print', [ReportController::class, 'lossProfitPrint'])->name('loss-profit.print')->middleware('can:Manage Report');
+        Route::get('loss-profit/excel', [ReportController::class, 'lossProfitExcel'])->name('loss-profit.excel')->middleware('can:Manage Report');
         Route::get('expenses', [ReportController::class, 'expenses'])->name('expenses')->middleware('can:Manage Report');
         Route::get('lease', [ReportController::class, 'lease'])->name('lease')->middleware('can:Manage Report');
         Route::get('occupancy', [ReportController::class, 'occupancy'])->name('occupancy')->middleware('can:Manage Report');

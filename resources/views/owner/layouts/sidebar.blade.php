@@ -186,7 +186,7 @@
                             </li>
                             <li>
                                 <a
-                                    href="{{ route('owner.reports.loss-profit.by.month') }}">{{ __('Loss / Profit By Month') }}</a>
+                                    href="{{ route('owner.reports.loss-profit.by.month') }}">{{ __('Profit & Loss') }}</a>
                             </li>
                             <li>
                                 <a href="{{ route('owner.reports.expenses') }}">{{ __('Expenses') }}</a>

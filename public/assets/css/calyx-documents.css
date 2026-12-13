@@ -159,3 +159,21 @@ a { color: var(--ochre); }
     .doc-table tr { break-inside: avoid; }
     .doc-totals__due, .doc-figures__due.is-owing { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Profit & Loss report */
+.doc-h2 { margin: 26px 0 4px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
+.doc-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.doc-figures__due.is-loss { background: var(--crit-soft); border-color: #efc2bd; }
+.doc-figures__due.is-loss strong { color: var(--crit); }
+.doc-loss, .doc-loss strong { color: var(--crit) !important; }
+.doc-notes { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 13px; }
+.doc-notes li { padding: 8px 12px; border-left: 3px solid var(--line-strong); background: #fafbfd; border-radius: 4px; }
+.doc-notes li.is-good { border-left-color: var(--good); }
+.doc-notes li.is-warning { border-left-color: var(--amber); }
+.doc-notes li.is-serious, .doc-notes li.is-critical { border-left-color: var(--crit); }
+.doc-fine { margin: 20px 0 0; font-size: 11.5px; color: var(--muted); }
+@media (max-width: 720px) { .doc-split { grid-template-columns: 1fr; } }
+@media print {
+    .doc-break { break-before: page; }
+    .doc-figures__due.is-loss, .doc-notes li { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

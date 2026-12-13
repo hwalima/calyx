@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('assets/css/calyx-documents.css') }}?v=1">
+    <link rel="stylesheet" href="{{ asset('assets/css/calyx-documents.css') }}?v={{ @filemtime(public_path('assets/css/calyx-documents.css')) }}">
     <script src="{{ asset('assets/js/iconify.min.js') }}"></script>
 </head>
 <body class="doc-body doc-body--{{ $doc }}">
