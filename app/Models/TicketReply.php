@@ -12,6 +12,11 @@ class TicketReply extends Model
 
     protected $fillable = ['ticket_id','user_id','reply'];
 
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id', 'id');
+    }
+
     public function attachments()
     {
         return $this->hasMany(FileManager::class, 'origin_id', 'id')->where('origin_type', 'App\Models\TicketReply');

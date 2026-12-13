@@ -25,7 +25,8 @@ class TicketController extends Controller
                 return abort(403);
             }
         }
-        $data['tickets'] = $this->ticketService->getAll();
+        $data['tickets'] = $this->ticketService->visible()->with('topic')->latest('id')->get()
+            ->makeHidden(['created_at', 'updated_at', 'deleted_at']);
         return $this->success($data);
     }
 

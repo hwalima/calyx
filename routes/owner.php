@@ -182,11 +182,13 @@ Route::group(['prefix' => 'owner', 'as' => 'owner.', 'middleware' => ['auth', 'o
 
     Route::get('cache-clear', [SettingController::class, 'cache_clear'])->name('cache.clear');
 
-    Route::group(['prefix' => 'ticket', 'as' => 'ticket.'], function () {
-        Route::get('/', [TicketController::class, 'index'])->name('index')->middleware('can:Manage Ticket');
-        Route::get('details/{id}', [TicketController::class, 'details'])->name('details');
+    Route::group(['prefix' => 'ticket', 'as' => 'ticket.', 'middleware' => 'can:Manage Ticket'], function () {
+        Route::get('/', [TicketController::class, 'index'])->name('index');
+        Route::get('details/{id}', [TicketController::class, 'details'])->whereNumber('id')->name('details');
         Route::post('reply', [TicketController::class, 'reply'])->name('reply');
-        Route::get('status-change', [TicketController::class, 'statusChange'])->name('status.change');
+        Route::post('status-change', [TicketController::class, 'statusChange'])->name('status.change');
+        Route::post('priority', [TicketController::class, 'priority'])->name('priority');
+        Route::delete('delete/{id}', [TicketController::class, 'delete'])->whereNumber('id')->name('delete');
     });
 
     Route::group(['prefix' => 'reports', 'as' => 'reports.'], function () {
@@ -244,8 +246,8 @@ Route::group(['prefix' => 'owner', 'as' => 'owner.', 'middleware' => ['auth', 'o
 
         Route::group(['prefix' => 'ticket-topic', 'as' => 'ticket-topic.'], function () {
             Route::get('/', [TicketTopicController::class, 'index'])->name('index')->middleware('can:Manage Settings');
-            Route::post('store', [TicketTopicController::class, 'store'])->name('store');
-            Route::delete('destroy/{id}', [TicketTopicController::class, 'destroy'])->name('destroy');
+            Route::post('store', [TicketTopicController::class, 'store'])->name('store')->middleware('can:Manage Settings');
+            Route::delete('destroy/{id}', [TicketTopicController::class, 'destroy'])->name('destroy')->middleware('can:Manage Settings');
         });
 
         Route::group(['prefix' => 'expense-type', 'as' => 'expense-type.'], function () {

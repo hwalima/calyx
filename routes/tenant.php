@@ -39,13 +39,11 @@ Route::group(['prefix' => 'tenant', 'as' => 'tenant.', 'middleware' => ['auth', 
 
     Route::group(['prefix' => 'ticket', 'as' => 'ticket.'], function () {
         Route::get('/', [TicketController::class, 'index'])->name('index');
-        Route::get('get-info', [TicketController::class, 'getInfo'])->name('get.info'); // ajax
-        Route::get('details/{id}', [TicketController::class, 'details'])->name('details');
+        Route::get('details/{id}', [TicketController::class, 'details'])->whereNumber('id')->name('details');
         Route::post('store', [TicketController::class, 'store'])->name('store');
         Route::post('reply', [TicketController::class, 'reply'])->name('reply');
-        Route::get('status-change', [TicketController::class, 'statusChange'])->name('status.change');
-        Route::delete('delete/{id}', [TicketController::class, 'delete'])->name('delete');
-        Route::get('search', [TicketController::class, 'search'])->name('search'); // ajax
+        Route::post('status-change', [TicketController::class, 'statusChange'])->name('status.change');
+        Route::delete('delete/{id}', [TicketController::class, 'delete'])->whereNumber('id')->name('delete');
     });
 
     Route::group(['prefix' => 'maintenance-request', 'as' => 'maintenance-request.'], function () {

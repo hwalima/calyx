@@ -28,7 +28,21 @@ class TicketReplyRequest extends FormRequest
     public function rules()
     {
         return [
-            'reply' => 'required'
+            'ticket_id' => 'required|integer',
+            'reply' => 'nullable|required_without:attachments|string|max:5000',
+            'status' => 'nullable|integer|in:2,3,5',
+            'attachments' => 'nullable|array|max:5',
+            'attachments.*' => 'file|max:10240|mimes:jpg,jpeg,png,gif,pdf,doc,docx,xls,xlsx',
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'reply.required_without' => __('Write a reply or attach a file.'),
+            'attachments.max' => __('You can attach up to 5 files.'),
+            'attachments.*.max' => __('Each file must be 10 MB or smaller.'),
+            'attachments.*.mimes' => __('Attach photos, PDFs or Office files only.'),
         ];
     }
 

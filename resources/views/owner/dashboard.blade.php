@@ -190,7 +190,7 @@
                                                                             </h6>
                                                                             <div>
                                                                                 <a href="{{ route('owner.ticket.details', $ticket->id) }}"
-                                                                                    class="primary-color font-13 me-2">{{ Str::limit($ticket->topic->name, 25, '...') }}</a>
+                                                                                    class="primary-color font-13 me-2">{{ Str::limit($ticket->topic?->name ?? __('General'), 25, '...') }}</a>
                                                                                 <span href="#"
                                                                                     class="orange-color font-13 me-2">{{ __('Issue') }}</span>
                                                                             </div>

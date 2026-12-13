@@ -25,8 +25,9 @@ Route::group(['prefix' => 'maintainer', 'as' => 'maintainer.', 'middleware' => [
 
     Route::group(['prefix' => 'ticket', 'as' => 'ticket.'], function () {
         Route::get('/', [TicketController::class, 'index'])->name('index');
-        Route::get('details/{id}', [TicketController::class, 'details'])->name('details');
+        Route::get('details/{id}', [TicketController::class, 'details'])->whereNumber('id')->name('details');
         Route::post('reply', [TicketController::class, 'reply'])->name('reply');
-        Route::get('status-change', [TicketController::class, 'statusChange'])->name('status.change');
+        Route::post('status-change', [TicketController::class, 'statusChange'])->name('status.change');
+        Route::post('priority', [TicketController::class, 'priority'])->name('priority');
     });
 });

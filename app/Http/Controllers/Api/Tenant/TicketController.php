@@ -36,8 +36,7 @@ class TicketController extends Controller
     public function search(Request $request)
     {
         $data['tickets'] = $this->ticketService->searchByUnitId($request, auth()->user()->tenant->unit_id);
-        $view = view('tenant.tickets.single-view', $data)->render();
-        return $this->success($view);
+        return $this->success($data);
     }
 
     public function details($id)

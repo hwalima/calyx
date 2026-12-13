@@ -28,11 +28,17 @@ class TicketTopicService
         try {
             $id = $request->get('id', '');
             if ($id != '') {
-                $ticket = TicketTopic::findOrFail($request->id);
+                $ticket = TicketTopic::where('owner_user_id', getOwnerUserId())->findOrFail($request->id);
             } else {
                 $ticket = new TicketTopic();
             }
-            $ticket->name = $request->name;
+            $name = trim($request->name);
+            $taken = TicketTopic::where('owner_user_id', getOwnerUserId())->where('name', $name)
+                ->when($id != '', fn ($q) => $q->where('id', '!=', $id))->exists();
+            if ($taken) {
+                throw new Exception(__('You already have a topic called ":name".', ['name' => $name]));
+            }
+            $ticket->name = $name;
             $ticket->owner_user_id = getOwnerUserId();
             $ticket->status = $request->status;
             $ticket->save();
