@@ -32,7 +32,9 @@
         var wrap = document.createElement("div");
         wrap.innerHTML = html.trim();
         var card = wrap.firstElementChild;
+        card.classList.add("is-new");
         box.appendChild(card);
+        card.addEventListener("animationend", function () { card.classList.remove("is-new"); }, { once: true });
         renumber();
         if (focus) {
             var input = field(card, "unit_name");
@@ -49,7 +51,13 @@
         if (step) {
             var input = step.parentNode.querySelector("input");
             var v = (parseInt(input.value, 10) || 0) + parseInt(step.dataset.step, 10);
-            input.value = Math.max(0, Math.min(50, v));
+            var nv = Math.max(0, Math.min(50, v));
+            if (String(nv) !== input.value) {
+                input.value = nv;
+                input.classList.remove("is-bump");
+                void input.offsetWidth;
+                input.classList.add("is-bump");
+            }
             input.dispatchEvent(new Event("change", { bubbles: true }));
             return;
         }
@@ -64,7 +72,12 @@
             var card = remove.closest(".cx-ucard");
             var name = (field(card, "unit_name").value || "").trim();
             var existing = card.dataset.existing === "1";
-            var go = function () { card.remove(); renumber(); };
+            var go = function () {
+                var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                if (reduce) { card.remove(); renumber(); return; }
+                card.classList.add("is-leaving");
+                setTimeout(function () { card.remove(); renumber(); }, 260);
+            };
             if (existing && window.Swal) {
                 Swal.fire({
                     title: name ? "Remove " + name + "?" : "Remove this unit?",

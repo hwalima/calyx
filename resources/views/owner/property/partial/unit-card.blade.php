@@ -18,7 +18,7 @@
         </label>
         @if ($tenantName)
             <span class="cx-ucard__let" title="{{ __('Let to :name', ['name' => $tenantName]) }}">
-                <span class="iconify" data-icon="solar:user-rounded-linear"></span>{{ $tenantName }}
+                <span class="iconify" data-icon="solar:user-rounded-bold"></span>{{ $tenantName }}
             </span>
         @endif
         <button type="button" class="cx-ucard__remove" @if ($tenantName) disabled data-let title="{{ __('This unit has a tenant. Move them out before removing it.') }}" @else title="{{ __('Remove this unit') }}" @endif
@@ -28,10 +28,10 @@
     </header>
 
     <div class="cx-ucard__facts">
-        @foreach ([['bedroom', __('Bedrooms'), 'solar:bed-linear'], ['bath', __('Bathrooms'), 'solar:bath-linear'], ['kitchen', __('Kitchens'), 'solar:chef-hat-linear']] as [$field, $label, $icon])
+        @foreach ([['bedroom', __('Bedrooms'), 'solar:bed-bold-duotone', 'bed'], ['bath', __('Bathrooms'), 'solar:bath-bold-duotone', 'bath'], ['kitchen', __('Kitchens'), 'solar:chef-hat-bold-duotone', 'kitchen']] as [$field, $label, $icon, $hue])
             @php($val = (int) ($unit->{$field} ?? ($field === 'kitchen' ? 1 : 0)))
-            <div class="cx-step">
-                <span class="cx-step__label"><span class="iconify" data-icon="{{ $icon }}"></span>{{ $label }}</span>
+            <div class="cx-step" data-hue="{{ $hue }}">
+                <span class="cx-step__label"><span class="cx-uicon"><span class="iconify" data-icon="{{ $icon }}"></span></span>{{ $label }}</span>
                 <div class="cx-step__ctl">
                     <button type="button" class="cx-step__btn" data-step="-1" aria-label="{{ __('Fewer :what', ['what' => mb_strtolower($label)]) }}">−</button>
                     <input type="number" name="{{ $f($field) }}" value="{{ $val }}" min="0" max="50" inputmode="numeric" aria-label="{{ $label }}">
@@ -39,15 +39,15 @@
                 </div>
             </div>
         @endforeach
-        <label class="cx-ufield">
-            <span class="cx-step__label"><span class="iconify" data-icon="solar:ruler-angular-linear"></span>{{ __('Size') }}</span>
+        <label class="cx-ufield" data-hue="size">
+            <span class="cx-step__label"><span class="cx-uicon"><span class="iconify" data-icon="solar:ruler-angular-bold-duotone"></span></span>{{ __('Size') }}</span>
             <span class="cx-ufield__box">
                 <input type="number" name="{{ $f('square_feet') }}" value="{{ $unit->square_feet ?? '' }}" min="0" step="any" inputmode="decimal" placeholder="0">
                 <span class="cx-ufield__suffix">m²</span>
             </span>
         </label>
-        <label class="cx-ufield">
-            <span class="cx-step__label"><span class="iconify" data-icon="solar:wheel-linear"></span>{{ __('Parking') }}</span>
+        <label class="cx-ufield" data-hue="parking">
+            <span class="cx-step__label"><span class="cx-uicon"><span class="iconify" data-icon="solar:wheel-bold-duotone"></span></span>{{ __('Parking') }}</span>
             <span class="cx-ufield__box">
                 <input type="text" name="{{ $f('parking') }}" value="{{ $unit->parking ?? '' }}" maxlength="100" placeholder="{{ __('e.g. 1 bay') }}">
             </span>
@@ -56,25 +56,25 @@
 
     <details class="cx-ucard__more" @if ($hasMore) open @endif>
         <summary>
-            <span class="iconify" data-icon="solar:alt-arrow-right-linear"></span>{{ __('More details') }}
+            <span class="iconify" data-icon="solar:alt-arrow-right-linear"></span><span class="cx-ucard__more-title">{{ __('More details') }}</span>
             <small>{{ __('Condition, features, photo and notes. Optional.') }}</small>
         </summary>
         <div class="cx-ucard__more-grid">
-            <label class="cx-ufield">
-                <span class="cx-step__label"><span class="iconify" data-icon="solar:shield-check-linear"></span>{{ __('Condition') }}</span>
+            <label class="cx-ufield" data-hue="condition">
+                <span class="cx-step__label"><span class="cx-uicon"><span class="iconify" data-icon="solar:shield-check-bold-duotone"></span></span>{{ __('Condition') }}</span>
                 <span class="cx-ufield__box">
                     <input type="text" name="{{ $f('condition') }}" value="{{ $unit->condition ?? '' }}" list="cxUnitConditions" maxlength="100" placeholder="{{ __('Pick or type') }}">
                 </span>
             </label>
-            <label class="cx-ufield cx-ufield--wide">
-                <span class="cx-step__label"><span class="iconify" data-icon="solar:star-linear"></span>{{ __('Features') }}</span>
+            <label class="cx-ufield cx-ufield--wide" data-hue="features">
+                <span class="cx-step__label"><span class="cx-uicon"><span class="iconify" data-icon="solar:star-bold-duotone"></span></span>{{ __('Features') }}</span>
                 <span class="cx-ufield__box">
                     <input type="text" name="{{ $f('amenities') }}" value="{{ $unit->amenities ?? '' }}" maxlength="255"
                         placeholder="{{ __('e.g. Balcony, built-in cupboards, fibre') }}">
                 </span>
             </label>
-            <div class="cx-ufield cx-uphoto">
-                <span class="cx-step__label"><span class="iconify" data-icon="solar:camera-linear"></span>{{ __('Photo') }}</span>
+            <div class="cx-ufield cx-uphoto" data-hue="photo">
+                <span class="cx-step__label"><span class="cx-uicon"><span class="iconify" data-icon="solar:camera-bold-duotone"></span></span>{{ __('Photo') }}</span>
                 <label class="cx-uphoto__pick">
                     <img class="cx-uphoto__img" src="{{ $photo ?? '' }}" alt="" @if (!$photo) hidden @endif>
                     <span class="cx-uphoto__text">
@@ -84,8 +84,8 @@
                     <input type="file" name="{{ $f('images') }}" accept="image/*" class="visually-hidden cx-uphoto__input">
                 </label>
             </div>
-            <label class="cx-ufield cx-ufield--full">
-                <span class="cx-step__label"><span class="iconify" data-icon="solar:notes-linear"></span>{{ __('Notes') }}</span>
+            <label class="cx-ufield cx-ufield--full" data-hue="notes">
+                <span class="cx-step__label"><span class="cx-uicon"><span class="iconify" data-icon="solar:notes-bold-duotone"></span></span>{{ __('Notes') }}</span>
                 <textarea name="{{ $f('description') }}" rows="2" maxlength="1000" placeholder="{{ __('Anything a tenant or maintainer should know') }}">{{ $unit->description ?? '' }}</textarea>
             </label>
         </div>
