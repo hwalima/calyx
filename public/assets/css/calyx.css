@@ -1707,3 +1707,12 @@ html[data-theme="dark"] .cx-seg a.cx-seg__link.is-on { background: var(--cx-line
     .cx-ucard__num { display: none; }
     .cx-ucard__let { order: 3; max-width: 100%; }
 }
+
+/* Property wizard: clickable steps when editing */
+#progressbar.cx-stepper-jump li[data-step] { cursor: pointer; }
+#progressbar.cx-stepper-jump li[data-step] .form-stepper-nav-icon { transition: transform .15s var(--cx-ease), box-shadow .15s; }
+#progressbar.cx-stepper-jump li[data-step]:hover .form-stepper-nav-icon { transform: translateY(-2px); box-shadow: var(--cx-shadow-sm); }
+#progressbar.cx-stepper-jump li[data-step]:focus-visible { outline: none; }
+#progressbar.cx-stepper-jump li[data-step]:focus-visible .form-stepper-nav-icon { box-shadow: var(--cx-focus); }
+#progressbar li.is-current .form-stepper-nav-icon { box-shadow: 0 0 0 3px var(--cx-amber); }
+#progressbar li.is-current > span:last-child { font-weight: 700; }

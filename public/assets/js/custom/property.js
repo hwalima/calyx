@@ -46,6 +46,9 @@ function stepChange(response) {
 
 // Go to Step
 function stepActiveClass(step) {
+    $('#progressbar li').removeClass('is-current').removeAttr('aria-current');
+    $('#progressbar li[data-step="' + step + '"]').addClass('is-current').attr('aria-current', 'step');
+    cxStepDirty = false;
     if (step == 1) {
         $('#accountInformationStep').addClass('active');
         $('#locationStep').removeClass('active');
@@ -385,3 +388,76 @@ $(document).on("click", ".add-field", function () {
     )
 });
 
+
+// Jump to any step while editing a property
+var cxStepDirty = false;
+
+$(document).on('input change', '#addHtmlForm :input', function () {
+    cxStepDirty = true;
+});
+$(document).on('click', '#addHtmlForm .cx-step__btn, #cxUnitsAdd, #cxUnitsCopy, #cxUnitsName, #addHtmlForm .cx-ucard__remove', function () {
+    cxStepDirty = true;
+});
+
+function cxLoadStep(step) {
+    var id = $('.property_id').val() || $('#property_id').val();
+    if (!id) {
+        return;
+    }
+    if (step == 1) {
+        getPropertyInformation(id);
+    } else if (step == 2) {
+        getLocation(id);
+    } else if (step == 3) {
+        getUnitByPropertyId(id);
+    } else if (step == 4) {
+        getRentCharge(id);
+    } else if (step == 5) {
+        commonAjax('GET', $('#imageDoc').val(), function (response) {
+            $('#addHtmlForm').html(response.data.view);
+            thumbmnilImage();
+            dropzone();
+        }, commonHandler, { 'id': id });
+    }
+    stepActiveClass(step);
+    $('html, body').animate({ scrollTop: $('#progressbar').offset().top - 90 }, 200);
+}
+
+function cxJumpTo(step) {
+    if ($('#progressbar li[data-step="' + step + '"]').hasClass('is-current')) {
+        return;
+    }
+    if (!cxStepDirty || typeof Swal === 'undefined') {
+        cxLoadStep(step);
+        return;
+    }
+    Swal.fire({
+        title: 'Leave this step?',
+        text: 'Changes on this step have not been saved.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Leave without saving',
+        cancelButtonText: 'Stay'
+    }).then(function (result) {
+        if (result.isConfirmed || result.value) {
+            cxLoadStep(step);
+        }
+    });
+}
+
+$(function () {
+    $('#progressbar.cx-stepper-jump li[data-step]').attr({ role: 'button', tabindex: 0 }).each(function () {
+        $(this).attr('title', 'Go to ' + $(this).text().trim());
+    });
+});
+
+$(document).on('click', '#progressbar.cx-stepper-jump li[data-step]', function () {
+    cxJumpTo($(this).data('step'));
+});
+
+$(document).on('keydown', '#progressbar.cx-stepper-jump li[data-step]', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        cxJumpTo($(this).data('step'));
+    }
+});

@@ -39,28 +39,28 @@
                                     <div id="msform">
                                         <!-- progressbar -->
                                         <div class="stepper-progressbar-wrap radius-10 theme-border p-25 mb-25">
-                                            <ul id="progressbar" class="text-center">
-                                                <li class="active" id="accountInformationStep">
+                                            <ul id="progressbar" class="text-center{{ @$property->id ? ' cx-stepper-jump' : '' }}">
+                                                <li class="active is-current" id="accountInformationStep" data-step="1">
                                                     <span class="form-stepper-nav-icon"><i
                                                             class="iconify" data-icon="solar:home-bold-duotone"></i></span>
                                                     <span>{{ __('Property Information') }}</span>
                                                 </li>
-                                                <li id="locationStep">
+                                                <li id="locationStep" data-step="2">
                                                     <span class="form-stepper-nav-icon"><i
                                                             class="iconify" data-icon="solar:map-point-bold-duotone"></i></span>
                                                     <span>{{ __('Location') }}</span>
                                                 </li>
-                                                <li id="unitStep">
+                                                <li id="unitStep" data-step="3">
                                                     <span class="form-stepper-nav-icon"><i
                                                             class="iconify" data-icon="solar:widget-4-bold-duotone"></i></span>
                                                     <span>{{ __('Unit') }}</span>
                                                 </li>
-                                                <li id="rentChargesStep">
+                                                <li id="rentChargesStep" data-step="4">
                                                     <span class="form-stepper-nav-icon"><i
                                                             class="iconify" data-icon="solar:document-text-bold-duotone"></i></span>
                                                     <span>{{ __('Rent & Charges') }}</span>
                                                 </li>
-                                                <li id="imageStep">
+                                                <li id="imageStep" data-step="5">
                                                     <span class="form-stepper-nav-icon"><i
                                                             class="iconify" data-icon="solar:gallery-add-bold-duotone"></i></span>
                                                     <span>{{ __('Image') }}</span>
