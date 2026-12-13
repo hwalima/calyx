@@ -96,9 +96,11 @@
                     </li>
                 @endcan
                 <li>
+                    @php $cxChatUnread = (new \App\Services\ChatService())->totalUnread(); @endphp
                     <a href="{{ route('owner.chats.index') }}">
                         <i class="cx-nav-ic"><span class="iconify" data-icon="solar:chat-round-dots-bold-duotone"></span></i>
                         <span>{{ __('Chats') }}</span>
+                        <span class="cx-nav-badge cx-nav-chat-count" aria-label="{{ __('unread messages') }}" @if (!$cxChatUnread) hidden @endif>{{ $cxChatUnread > 99 ? '99+' : $cxChatUnread }}</span>
                     </a>
                 </li>
                 @can('Manage Documents')

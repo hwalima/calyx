@@ -39,9 +39,11 @@
                     </a>
                 </li>
                 <li>
+                    @php $cxChatUnread = (new \App\Services\ChatService())->totalUnread(); @endphp
                     <a href="{{ route('tenant.chats.index') }}">
                         <i class="cx-nav-ic"><span class="iconify" data-icon="solar:chat-round-dots-bold-duotone"></span></i>
                         <span>{{ __('Chats') }}</span>
+                        <span class="cx-nav-badge cx-nav-chat-count" aria-label="{{ __('unread messages') }}" @if (!$cxChatUnread) hidden @endif>{{ $cxChatUnread > 99 ? '99+' : $cxChatUnread }}</span>
                     </a>
                 </li>
                 <li>

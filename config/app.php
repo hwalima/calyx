@@ -72,6 +72,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Times are stored in UTC; screens that show clock times (chats) use this zone.
+    'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Africa/Johannesburg'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

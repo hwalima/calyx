@@ -287,7 +287,9 @@ Route::group(['prefix' => 'owner', 'as' => 'owner.', 'middleware' => ['auth', 'o
     // Chat route start
     Route::group(['prefix' => 'chats', 'as' => 'chats.'], function () {
         Route::get('/', [MessageController::class, 'index'])->name('index');
-        Route::get('single-user-chat', [MessageController::class, 'getSingleChat'])->name('single_user_chat');
+        Route::get('single-user-chat', [MessageController::class, 'thread'])->name('single_user_chat');
+        Route::get('poll', [MessageController::class, 'poll'])->name('poll');
+        Route::get('file/{id}', [MessageController::class, 'attachment'])->whereNumber('id')->name('file');
         Route::post('send-message', [MessageController::class, 'send'])->name('send_message');
     });
 

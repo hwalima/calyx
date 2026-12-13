@@ -68,8 +68,4 @@ class User extends Authenticatable
     {
         return $this->morphOne(FileManager::class, 'origin');
     }
-    public function unseen_message()
-    {
-        return $this->hasMany(Chat::class, 'sender_id')->where(['is_seen' => 0]);
-    }
 }
