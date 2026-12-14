@@ -137,6 +137,12 @@ Route::group(['prefix' => 'owner', 'as' => 'owner.', 'middleware' => ['auth', 'o
         Route::post('move-out/{id}', [\App\Http\Controllers\Owner\LeaseController::class, 'moveOut'])->name('move-out');
     });
 
+    Route::group(['prefix' => 'rent-roll', 'as' => 'rent-roll.', 'middleware' => 'can:Manage Billing'], function () {
+        Route::get('/', [\App\Http\Controllers\Owner\RentRollController::class, 'index'])->name('index');
+        Route::get('cell', [\App\Http\Controllers\Owner\RentRollController::class, 'cell'])->name('cell');
+        Route::post('save', [\App\Http\Controllers\Owner\RentRollController::class, 'save'])->name('save');
+    });
+
     Route::group(['prefix' => 'arrears', 'as' => 'arrears.', 'middleware' => 'can:Manage Billing'], function () {
         Route::get('/', [\App\Http\Controllers\Owner\ArrearsController::class, 'index'])->name('index');
         Route::post('email/{tenantId}', [\App\Http\Controllers\Owner\ArrearsController::class, 'email'])->name('email');

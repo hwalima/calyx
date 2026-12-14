@@ -77,6 +77,9 @@
                             <li class="">
                                 <a href="{{ route('owner.invoice.index') }}" class="">{{ __('All Invoices') }}</a>
                             </li>
+                            <li class="{{ request()->routeIs('owner.rent-roll.*') ? 'mm-active' : '' }}">
+                                <a href="{{ route('owner.rent-roll.index') }}" class="{{ request()->routeIs('owner.rent-roll.*') ? 'active' : '' }}">{{ __('Rent roll') }}</a>
+                            </li>
                             <li class="{{ request()->routeIs('owner.arrears.*') ? 'mm-active' : '' }}">
                                 <a href="{{ route('owner.arrears.index') }}" class="{{ request()->routeIs('owner.arrears.*') ? 'active' : '' }}">{{ __('Arrears') }}</a>
                             </li>
