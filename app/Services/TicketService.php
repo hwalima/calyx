@@ -7,25 +7,32 @@ use App\Models\Ticket;
 use App\Models\TicketReply;
 use App\Models\TicketTopic;
 use App\Traits\ResponseTrait;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 /**
- * Tickets: questions and problems a tenant raises with their landlord.
+ * Maintenance: problems, repairs and questions about a property, stored in the tickets table.
+ * (Tickets and maintenance requests used to be two modules; they are one now.)
  *
  * Who sees what:
- *  - a tenant sees only the tickets they opened themselves;
- *  - an owner and their team see every ticket of that owner;
- *  - a maintainer sees the owner's tickets for the properties they look after.
- * Every read and write goes through visible(), so an id from the browser can never reach someone else's ticket.
+ *  - a tenant sees the requests that concern them (they raised it, or the landlord shared it with them);
+ *  - an owner and their team see every request of that owner;
+ *  - a maintainer sees the owner's requests for the properties they look after.
+ * Every read and write goes through visible(), so an id from the browser can never reach someone else's request.
+ *
+ * Anyone can raise one: a tenant for their own unit, the owner's side for any of their properties,
+ * a maintainer for the properties they look after. The cost is optional and can be added later.
  */
 class TicketService
 {
     use ResponseTrait;
 
     public const PER_PAGE = 20;
+    public const EXPORT_LIMIT = 5000;
 
     /* ------------------------------------------------------------------ access */
 
@@ -44,7 +51,7 @@ class TicketService
         return $this->role() === USER_ROLE_MAINTAINER;
     }
 
-    /** Owner, team member or maintainer: the people who answer tickets. */
+    /** Owner, team member or maintainer: the people who handle requests. */
     public function isLandlordSide(): bool
     {
         return !$this->isTenant();
@@ -77,7 +84,37 @@ class TicketService
 
     public function find($id): Ticket
     {
-        return $this->visible()->with(['user', 'topic', 'property:id,name', 'unit:id,unit_name', 'attachments'])->findOrFail((int) $id);
+        return $this->visible()
+            ->with(['user', 'creator:id,first_name,last_name,role', 'topic', 'property:id,name,maintainer_id', 'unit:id,unit_name', 'attachments', 'costFiles'])
+            ->findOrFail((int) $id);
+    }
+
+    /** Properties the landlord side may raise a request for, with their units and current tenants. */
+    public function propertyOptions(): array
+    {
+        if ($this->isTenant()) {
+            return [];
+        }
+        $properties = DB::table('properties')->where('owner_user_id', getOwnerUserId())->whereNull('deleted_at')
+            ->when($this->isMaintainer(), fn ($q) => $q->whereIn('id', $this->maintainerPropertyIds()))
+            ->orderBy('name')->get(['id', 'name']);
+        $units = DB::table('property_units')->whereIn('property_id', $properties->pluck('id'))->whereNull('deleted_at')
+            ->orderBy('unit_name')->get(['id', 'property_id', 'unit_name']);
+        $tenants = DB::table('tenants')->join('users', 'users.id', '=', 'tenants.user_id')
+            ->whereIn('tenants.unit_id', $units->pluck('id'))->where('tenants.status', TENANT_STATUS_ACTIVE)->whereNull('tenants.deleted_at')
+            ->orderByDesc('tenants.id')
+            ->get(['tenants.unit_id', 'users.id as user_id', DB::raw("TRIM(CONCAT(users.first_name, ' ', users.last_name)) as name")])
+            ->unique('unit_id')->keyBy('unit_id');
+
+        return $properties->map(fn ($p) => [
+            'id' => $p->id,
+            'name' => $p->name,
+            'units' => $units->where('property_id', $p->id)->values()->map(fn ($u) => [
+                'id' => $u->id,
+                'name' => $u->unit_name,
+                'tenant' => isset($tenants[$u->id]) ? $tenants[$u->id]->name : null,
+            ])->all(),
+        ])->all();
     }
 
     /* ------------------------------------------------------------------ lists */
@@ -85,15 +122,27 @@ class TicketService
     /** Filter groups shown as tabs on the list page. */
     public static function filters(bool $landlord): array
     {
-        $filters = [
+        return [
             'active' => __('Active'),
             'waiting' => $landlord ? __('Needs reply') : __('Awaiting landlord'),
             'progress' => __('In progress'),
-            'resolved' => __('Resolved'),
+            'resolved' => __('Completed'),
             'closed' => __('Closed'),
             'all' => __('All'),
         ];
-        return $filters;
+    }
+
+    /** Period choices for the list and its exports: key => [label, from, to]. */
+    public static function periods(): array
+    {
+        $today = Carbon::today();
+        return [
+            'this_month' => [__('This month'), $today->copy()->startOfMonth(), $today->copy()->endOfDay()],
+            'last_month' => [__('Last month'), $today->copy()->subMonthNoOverflow()->startOfMonth(), $today->copy()->subMonthNoOverflow()->endOfMonth()],
+            'last_3' => [__('Last 3 months'), $today->copy()->startOfMonth()->subMonths(2), $today->copy()->endOfDay()],
+            'this_year' => [__('This year'), $today->copy()->startOfYear(), $today->copy()->endOfDay()],
+            'last_year' => [__('Last year'), $today->copy()->subYear()->startOfYear(), $today->copy()->subYear()->endOfYear()],
+        ];
     }
 
     private function applyFilter(Builder $query, string $filter): Builder
@@ -101,9 +150,9 @@ class TicketService
         $active = [TICKET_STATUS_OPEN, TICKET_STATUS_REOPEN, TICKET_STATUS_INPROGRESS];
         return match ($filter) {
             'active' => $query->whereIn('tickets.status', $active),
-            'waiting' => $query->whereIn('tickets.status', $active)->where(function ($q) {
-                $q->whereNull('tickets.last_reply_user_id')->orWhereColumn('tickets.last_reply_user_id', 'tickets.user_id');
-            }),
+            'waiting' => $query->whereIn('tickets.status', $active)
+                ->whereNotNull('tickets.user_id')
+                ->whereRaw('COALESCE(tickets.last_reply_user_id, tickets.created_by) = tickets.user_id'),
             'progress' => $query->where('tickets.status', TICKET_STATUS_INPROGRESS),
             'resolved' => $query->where('tickets.status', TICKET_STATUS_RESOLVED),
             'closed' => $query->where('tickets.status', TICKET_STATUS_CLOSE),
@@ -120,41 +169,65 @@ class TicketService
         return $out;
     }
 
-    public function list($request)
+    /** The list query with every filter from the page applied: [query, filter, search, period]. */
+    private function filtered($request): array
     {
         $filter = array_key_exists((string) $request->get('filter'), self::filters(true)) ? $request->get('filter') : 'active';
         $search = trim((string) $request->get('q'));
+        $periods = self::periods();
+        $period = array_key_exists((string) $request->get('period'), $periods) ? $request->get('period') : null;
 
         $query = $this->applyFilter($this->visible(), $filter)
-            ->with(['user:id,first_name,last_name,role', 'topic', 'property:id,name', 'unit:id,unit_name'])
-            ->withCount('attachments')
+            ->with(['user:id,first_name,last_name,role', 'creator:id,first_name,last_name,role', 'topic', 'property:id,name', 'unit:id,unit_name'])
             ->when($request->filled('property_id') && !$this->isTenant(), fn ($q) => $q->where('tickets.property_id', (int) $request->property_id))
             ->when($request->filled('priority'), fn ($q) => $q->where('tickets.priority', (int) $request->priority))
+            ->when($request->filled('topic_id'), fn ($q) => $request->topic_id === 'none'
+                ? $q->whereNull('tickets.topic_id')
+                : $q->where('tickets.topic_id', (int) $request->topic_id))
+            ->when($period, fn ($q) => $q->whereBetween('tickets.created_at', [$periods[$period][1], $periods[$period][2]]))
             ->when($search !== '', function ($q) use ($search) {
                 $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], $search) . '%';
                 $q->where(function ($q) use ($like, $search) {
                     $q->where('tickets.title', 'like', $like)
                         ->orWhere('tickets.details', 'like', $like)
                         ->orWhere('tickets.ticket_no', 'like', '%' . ltrim($search, '#0') . '%')
-                        ->orWhereHas('user', fn ($u) => $u->where(DB::raw("CONCAT(first_name, ' ', last_name)"), 'like', $like));
+                        ->orWhereHas('user', fn ($u) => $u->where(DB::raw("CONCAT(first_name, ' ', last_name)"), 'like', $like))
+                        ->orWhereHas('property', fn ($p) => $p->where('name', 'like', $like));
                 });
-            })
-            ->orderByRaw('CASE WHEN tickets.status IN (?, ?, ?) THEN 0 ELSE 1 END', [TICKET_STATUS_OPEN, TICKET_STATUS_REOPEN, TICKET_STATUS_INPROGRESS])
-            ->orderByDesc('tickets.priority')
-            ->orderByDesc(DB::raw('COALESCE(tickets.last_activity_at, tickets.created_at)'));
+            });
 
-        if ($filter === 'resolved' || $filter === 'closed' || $filter === 'all') {
-            $query->reorder()->orderByDesc(DB::raw('COALESCE(tickets.last_activity_at, tickets.created_at)'));
-        }
-
-        return [$query->paginate(self::PER_PAGE)->withQueryString(), $filter, $search];
+        return [$query, $filter, $search, $period];
     }
 
-    /** Latest tickets for the dashboard widget: active ones first. */
+    public function list($request)
+    {
+        [$query, $filter, $search, $period] = $this->filtered($request);
+        $query->withCount('attachments');
+
+        if ($filter === 'resolved' || $filter === 'closed' || $filter === 'all') {
+            $query->orderByDesc(DB::raw('COALESCE(tickets.last_activity_at, tickets.created_at)'));
+        } else {
+            $query->orderByRaw('CASE WHEN tickets.status IN (?, ?, ?) THEN 0 ELSE 1 END', [TICKET_STATUS_OPEN, TICKET_STATUS_REOPEN, TICKET_STATUS_INPROGRESS])
+                ->orderByDesc('tickets.priority')
+                ->orderByDesc(DB::raw('COALESCE(tickets.last_activity_at, tickets.created_at)'));
+        }
+
+        return [$query->paginate(self::PER_PAGE)->withQueryString(), $filter, $search, $period];
+    }
+
+    /** Everything matching the page's filters, oldest first, for the PDF and Excel exports. */
+    public function exportRows($request): array
+    {
+        [$query, $filter, $search, $period] = $this->filtered($request);
+        $rows = $query->orderBy('tickets.created_at')->orderBy('tickets.id')->limit(self::EXPORT_LIMIT)->get();
+        return [$rows, $filter, $search, $period];
+    }
+
+    /** Latest requests for the dashboard widget: active ones first. */
     public function getAll()
     {
         return $this->visible()
-            ->with(['user', 'topic'])
+            ->with(['user', 'creator:id,first_name,last_name,role', 'topic', 'property:id,name', 'unit:id,unit_name'])
             ->orderByRaw('CASE WHEN status IN (?, ?, ?) THEN 0 ELSE 1 END', [TICKET_STATUS_OPEN, TICKET_STATUS_REOPEN, TICKET_STATUS_INPROGRESS])
             ->orderByDesc(DB::raw('COALESCE(last_activity_at, created_at)'))
             ->limit(8)
@@ -178,10 +251,10 @@ class TicketService
         return $this->withImageUrls($this->visible()->whereIn('property_id', (array) $ids)->latest('id')->get());
     }
 
-    /** Kept for the tenant API: a tenant now sees the tickets they opened, not every ticket ever raised on their unit. */
+    /** Kept for the tenant API: a tenant sees the requests that concern them, not every one ever raised on their unit. */
     public function getAllByUnitId($unitId)
     {
-        return $this->withImageUrls($this->visible()->latest('id')->get())->makeHidden(['owner_user_id']);
+        return $this->withImageUrls($this->visible()->latest('id')->get())->makeHidden(['owner_user_id', 'cost', 'cost_note']);
     }
 
     public function searchByUnitId($request, $unitId)
@@ -191,7 +264,8 @@ class TicketService
             ->where(fn ($q) => $q->where('title', 'like', $like)->orWhere('details', 'like', $like))
             ->when($request->status, fn ($q) => $q->where('status', (int) $request->status))
             ->latest('id')
-            ->get();
+            ->get()
+            ->makeHidden(['cost', 'cost_note']);
     }
 
     public function getById($id)
@@ -205,7 +279,11 @@ class TicketService
         foreach ($ticket->attachments as $attachment) {
             $attachment->image = assetUrl($attachment->folder_name . '/' . $attachment->file_name);
         }
-        return $ticket->makeHidden(['created_at', 'updated_at', 'deleted_at', 'owner_user_id']);
+        $hidden = ['created_at', 'updated_at', 'deleted_at', 'owner_user_id'];
+        if ($this->isTenant()) {
+            array_push($hidden, 'cost', 'cost_note', 'costFiles');
+        }
+        return $ticket->makeHidden($hidden);
     }
 
     public function getRepliesByTicketId($id)
@@ -235,55 +313,94 @@ class TicketService
 
     /* ------------------------------------------------------------------ writes */
 
+    /** Raise a request (anyone), or let a tenant edit their own before anybody has answered. */
     public function store($request)
     {
-        if (!$this->isTenant()) {
-            return $this->error([], __('Only tenants can open a ticket.'));
-        }
-        $tenant = auth()->user()->tenant;
-        if (!$tenant || !$tenant->property_id) {
-            return $this->error([], __('Your account is not linked to a property yet. Please contact your landlord.'));
-        }
+        $me = auth()->user();
+        $editing = $request->filled('id');
 
         DB::beginTransaction();
         try {
-            $isNew = !$request->filled('id');
-            if ($isNew) {
-                $ticket = new Ticket();
-                $ticket->user_id = auth()->id();
-                $ticket->owner_user_id = getOwnerUserId();
-                $ticket->property_id = $tenant->property_id;
-                $ticket->unit_id = $tenant->unit_id;
-                $ticket->status = TICKET_STATUS_OPEN;
-            } else {
-                // Editing is only for the tenant's own ticket, and only before anyone has answered.
+            if ($editing) {
                 $ticket = $this->visible()->findOrFail((int) $request->id);
-                if ($ticket->reply_count > 0 || !$ticket->isActive()) {
-                    throw new Exception(__('This ticket already has replies. Add a reply instead of editing it.'));
+                if ((int) $ticket->created_by !== (int) $me->id || $ticket->reply_count > 0 || !$ticket->isActive()) {
+                    throw new Exception(__('This request already has replies. Add a reply instead of editing it.'));
+                }
+            } else {
+                $ticket = new Ticket();
+                $ticket->owner_user_id = getOwnerUserId();
+                $ticket->created_by = $me->id;
+                $ticket->status = TICKET_STATUS_OPEN;
+
+                if ($this->isTenant()) {
+                    $tenant = $me->tenant;
+                    if (!$tenant || !$tenant->property_id) {
+                        throw new Exception(__('Your account is not linked to a property yet. Please contact your landlord.'));
+                    }
+                    $ticket->user_id = $me->id;
+                    $ticket->property_id = $tenant->property_id;
+                    $ticket->unit_id = $tenant->unit_id;
+                } else {
+                    [$propertyId, $unitId] = $this->checkPlace($request);
+                    $ticket->property_id = $propertyId;
+                    $ticket->unit_id = $unitId;
+                    // Share with the tenant who lives there now, unless the landlord side keeps it internal.
+                    $ticket->user_id = ($unitId && $request->boolean('share_tenant', true)) ? $this->currentTenantUserId($unitId) : null;
                 }
             }
+
             $ticket->title = trim($request->title);
             $ticket->details = trim($request->details);
             $ticket->topic_id = $request->topic_id ?: null;
             $ticket->priority = (int) ($request->priority ?: Ticket::PRIORITY_NORMAL);
+            if ($this->isLandlordSide() && !$editing) {
+                $ticket->cost = $request->filled('cost') ? round((float) $request->cost, 2) : null;
+                $ticket->cost_note = $request->filled('cost_note') ? trim($request->cost_note) : null;
+            }
             $ticket->save();
 
-            $this->attachFiles($request, $ticket->id, 'Ticket', 'App\Models\Ticket');
+            $this->attachFiles($request, 'attachments', $ticket->id, 'Ticket', 'App\Models\Ticket');
+            if ($this->isLandlordSide()) {
+                $this->attachFiles($request, 'cost_files', $ticket->id, 'TicketCost', 'App\Models\TicketCost');
+            }
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
             return $this->error([], $this->message($e));
         }
 
-        if ($isNew) {
-            $this->notify(
-                (int) $ticket->owner_user_id,
-                __('New ticket #:no from :name', ['no' => ltrim($ticket->number(), '#'), 'name' => auth()->user()->name]),
-                $ticket->title,
-                route('owner.ticket.details', $ticket->id)
-            );
+        if (!$editing) {
+            $this->notifyParticipants($ticket, __('New maintenance request :no from :name', ['no' => $ticket->number(), 'name' => $me->name]), $ticket->title);
         }
-        return $this->success(['id' => $ticket->id, 'url' => route($this->area() . '.ticket.details', $ticket->id)], $isNew ? __('Ticket sent to your landlord.') : __(UPDATED_SUCCESSFULLY));
+        return $this->success(
+            ['id' => $ticket->id, 'url' => route($this->area() . '.maintenance.details', $ticket->id)],
+            $editing ? __(UPDATED_SUCCESSFULLY) : ($this->isTenant() ? __('Request sent to your landlord.') : __('Maintenance request created.'))
+        );
+    }
+
+    /** The property and unit chosen on the landlord side must be theirs (a maintainer's: assigned to them). */
+    private function checkPlace($request): array
+    {
+        $propertyId = (int) $request->property_id;
+        if (!$propertyId) {
+            throw new Exception(__('Pick the property.'));
+        }
+        $property = DB::table('properties')->where('id', $propertyId)->where('owner_user_id', getOwnerUserId())->whereNull('deleted_at')->first(['id']);
+        if (!$property || ($this->isMaintainer() && !in_array($propertyId, $this->maintainerPropertyIds()))) {
+            throw new Exception(__('Pick one of your properties.'));
+        }
+        $unitId = (int) $request->unit_id ?: null;
+        if ($unitId && !DB::table('property_units')->where('id', $unitId)->where('property_id', $propertyId)->whereNull('deleted_at')->exists()) {
+            throw new Exception(__('That unit is not part of this property.'));
+        }
+        return [$propertyId, $unitId];
+    }
+
+    private function currentTenantUserId(int $unitId): ?int
+    {
+        $id = DB::table('tenants')->where('unit_id', $unitId)->where('status', TENANT_STATUS_ACTIVE)->whereNull('deleted_at')
+            ->orderByDesc('id')->value('user_id');
+        return $id ? (int) $id : null;
     }
 
     public function reply($request)
@@ -297,11 +414,11 @@ class TicketService
                 'user_id' => auth()->id(),
                 'reply' => trim((string) $request->reply),
             ]);
-            $this->attachFiles($request, $reply->id, 'TicketReply', 'App\Models\TicketReply');
+            $this->attachFiles($request, 'attachments', $reply->id, 'TicketReply', 'App\Models\TicketReply');
 
             $old = (int) $ticket->status;
             if ($this->isTenant()) {
-                // The tenant writing again on a finished ticket means it is not finished.
+                // The tenant writing again on a finished request means it is not finished.
                 if (in_array($old, [TICKET_STATUS_CLOSE, TICKET_STATUS_RESOLVED], true)) {
                     $this->setStatus($ticket, TICKET_STATUS_REOPEN);
                 }
@@ -309,8 +426,8 @@ class TicketService
                 $wanted = (int) $request->get('status');
                 if (in_array($wanted, [TICKET_STATUS_INPROGRESS, TICKET_STATUS_RESOLVED, TICKET_STATUS_CLOSE], true)) {
                     $this->setStatus($ticket, $wanted);
-                } elseif (in_array($old, [TICKET_STATUS_OPEN, TICKET_STATUS_REOPEN], true)) {
-                    // First answer from the landlord's side picks the ticket up.
+                } elseif ($ticket->user_id && (int) $ticket->created_by === (int) $ticket->user_id && in_array($old, [TICKET_STATUS_OPEN, TICKET_STATUS_REOPEN], true)) {
+                    // The first answer to a tenant's request picks it up.
                     $this->setStatus($ticket, TICKET_STATUS_INPROGRESS);
                 }
             }
@@ -324,20 +441,15 @@ class TicketService
             return $this->error([], $this->message($e));
         }
 
-        $title = __('New reply on ticket #:no', ['no' => ltrim($ticket->number(), '#')]);
-        $body = trim((string) $request->reply) !== '' ? \Illuminate\Support\Str::limit(trim($request->reply), 120) : __('Sent an attachment');
-        if ($this->isTenant()) {
-            $this->notify((int) $ticket->owner_user_id, $title, $body, route('owner.ticket.details', $ticket->id));
-        } else {
-            $this->notify((int) $ticket->user_id, $title, $body, route('tenant.ticket.details', $ticket->id));
-            if ((int) $ticket->status !== $old) {
-                $this->notify((int) $ticket->user_id, __('Ticket #:no is now :status', ['no' => ltrim($ticket->number(), '#'), 'status' => $ticket->statusLabel()]), $ticket->title, route('tenant.ticket.details', $ticket->id));
-            }
+        $body = trim((string) $request->reply) !== '' ? Str::limit(trim($request->reply), 120) : __('Sent an attachment');
+        $this->notifyParticipants($ticket, __('New reply on maintenance :no', ['no' => $ticket->number()]), $body);
+        if ((int) $ticket->status !== $old) {
+            $this->notifyParticipants($ticket, __('Maintenance :no is now :status', ['no' => $ticket->number(), 'status' => $ticket->statusLabel()]), $ticket->title);
         }
         return $this->success(['status' => (int) $ticket->status, 'reply_id' => $reply->id], __(SENT_SUCCESSFULLY));
     }
 
-    /** Which statuses the current user may move this ticket to. */
+    /** Which statuses the current user may move this request to. */
     public function allowedStatuses(Ticket $ticket): array
     {
         $status = (int) $ticket->status;
@@ -369,12 +481,7 @@ class TicketService
             return $this->error([], $this->message($e));
         }
 
-        $title = __('Ticket #:no is now :status', ['no' => ltrim($ticket->number(), '#'), 'status' => $ticket->statusLabel()]);
-        if ($this->isTenant()) {
-            $this->notify((int) $ticket->owner_user_id, $title, $ticket->title, route('owner.ticket.details', $ticket->id));
-        } else {
-            $this->notify((int) $ticket->user_id, $title, $ticket->title, route('tenant.ticket.details', $ticket->id));
-        }
+        $this->notifyParticipants($ticket, __('Maintenance :no is now :status', ['no' => $ticket->number(), 'status' => $ticket->statusLabel()]), $ticket->title);
         return $this->success(['status' => $wanted, 'label' => $ticket->statusLabel()], __(STATUS_UPDATED_SUCCESSFULLY));
     }
 
@@ -387,10 +494,67 @@ class TicketService
         if (!array_key_exists($priority, Ticket::priorities())) {
             return $this->error([], __('Pick a priority from the list.'));
         }
-        $ticket = $this->visible()->findOrFail((int) $request->id);
+        try {
+            $ticket = $this->visible()->findOrFail((int) $request->id);
+        } catch (Exception $e) {
+            return $this->error([], $this->message($e));
+        }
         $ticket->priority = $priority;
         $ticket->save();
         return $this->success(['priority' => $priority], __(UPDATED_SUCCESSFULLY));
+    }
+
+    public function setCategory($request)
+    {
+        if ($this->isTenant()) {
+            return $this->error([], __('Only your landlord can change the category.'));
+        }
+        try {
+            $ticket = $this->visible()->findOrFail((int) $request->id);
+            $topicId = (int) $request->topic_id ?: null;
+            if ($topicId && !TicketTopic::where('owner_user_id', getOwnerUserId())->whereKey($topicId)->exists()) {
+                throw new Exception(__('Pick a category from the list.'));
+            }
+        } catch (Exception $e) {
+            return $this->error([], $this->message($e));
+        }
+        $ticket->topic_id = $topicId;
+        $ticket->save();
+        return $this->success([], __(UPDATED_SUCCESSFULLY));
+    }
+
+    /** Add or change the cost (blank clears it), add quote/invoice files, or remove some. Landlord side only. */
+    public function setCost($request)
+    {
+        if ($this->isTenant()) {
+            return $this->error([], __('You cannot do this.'));
+        }
+        DB::beginTransaction();
+        try {
+            $ticket = $this->visible()->lockForUpdate()->findOrFail((int) $request->id);
+            $ticket->cost = $request->filled('cost') ? round((float) $request->cost, 2) : null;
+            $ticket->cost_note = $request->filled('cost_note') ? trim($request->cost_note) : null;
+            $ticket->save();
+
+            $remove = array_filter(array_map('intval', (array) $request->get('remove_files', [])));
+            if ($remove) {
+                FileManager::where('origin_type', 'App\Models\TicketCost')->where('origin_id', $ticket->id)->whereIn('id', $remove)
+                    ->get()->each(function ($file) {
+                        $file->removeFile();
+                        $file->delete();
+                    });
+            }
+            $existing = FileManager::where('origin_type', 'App\Models\TicketCost')->where('origin_id', $ticket->id)->count();
+            if ($existing + count((array) $request->file('cost_files', [])) > 5) {
+                throw new Exception(__('You can keep up to 5 quote or invoice files.'));
+            }
+            $this->attachFiles($request, 'cost_files', $ticket->id, 'TicketCost', 'App\Models\TicketCost');
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            return $this->error([], $this->message($e));
+        }
+        return $this->success(['cost' => $ticket->cost], __('Cost saved.'));
     }
 
     private function setStatus(Ticket $ticket, int $status): void
@@ -403,42 +567,34 @@ class TicketService
         }
     }
 
-    /** A tenant may withdraw their own ticket until someone else has written on it; an owner or team member may delete any of theirs. */
+    /**
+     * Owner and team: always. Tenant or maintainer: only what they raised themselves, until someone else has written on it.
+     */
     public function canDelete(Ticket $ticket): bool
     {
-        if ($this->isMaintainer()) {
+        if (!$this->isTenant() && !$this->isMaintainer()) {
+            return true;
+        }
+        if ((int) $ticket->created_by !== (int) auth()->id()) {
             return false;
         }
-        if ($this->isTenant()) {
-            return !TicketReply::where('ticket_id', $ticket->id)->where('user_id', '!=', auth()->id())->exists();
-        }
-        return true;
+        return !TicketReply::where('ticket_id', $ticket->id)->where('user_id', '!=', auth()->id())->exists();
     }
 
     private function destroy($id): void
     {
         $ticket = $this->visible()->findOrFail((int) $id);
         if (!$this->canDelete($ticket)) {
-            throw new Exception(__('Your landlord has already replied, so this ticket can only be closed.'));
+            throw new Exception(__('Someone has already replied, so this request can only be closed.'));
         }
         $ticket->delete();
-    }
-
-    public function delete($id)
-    {
-        try {
-            $this->destroy($id);
-            return redirect()->route($this->area() . '.ticket.index')->with('success', __(DELETED_SUCCESSFULLY));
-        } catch (Exception $e) {
-            return redirect()->back()->with('error', $this->message($e));
-        }
     }
 
     public function deleteById($id)
     {
         try {
             $this->destroy($id);
-            return $this->success(['url' => route($this->area() . '.ticket.index')], __(DELETED_SUCCESSFULLY));
+            return $this->success(['url' => route($this->area() . '.maintenance.index')], __(DELETED_SUCCESSFULLY));
         } catch (Exception $e) {
             return $this->error([], $this->message($e));
         }
@@ -450,26 +606,27 @@ class TicketService
     private function message(Exception $e): string
     {
         if ($e instanceof \Illuminate\Database\Eloquent\ModelNotFoundException) {
-            return __('That ticket is not available.');
+            return __('That request is not available.');
         }
         if (get_class($e) === Exception::class) {
             return $e->getMessage();
         }
-        Log::error('Ticket error: ' . $e->getMessage(), ['file' => $e->getFile(), 'line' => $e->getLine()]);
+        Log::error('Maintenance error: ' . $e->getMessage(), ['file' => $e->getFile(), 'line' => $e->getLine()]);
         return __(SOMETHING_WENT_WRONG);
     }
 
+    /** The owner's categories (ticket topics and the old maintenance issue types, merged). */
     public function topics()
     {
         return TicketTopic::where('owner_user_id', getOwnerUserId())->where('status', ACTIVE)->orderBy('name')->get(['id', 'name']);
     }
 
-    private function attachFiles($request, int $originId, string $folder, string $type): void
+    private function attachFiles($request, string $field, int $originId, string $folder, string $type): void
     {
-        if (!$request->hasFile('attachments')) {
+        if (!$request->hasFile($field)) {
             return;
         }
-        foreach ((array) $request->file('attachments') as $file) {
+        foreach ((array) $request->file($field) as $file) {
             $upload = (new FileManager())->upload($folder, $file);
             if (!$upload['status']) {
                 throw new Exception(__('":name" could not be uploaded. Use a photo, PDF or Office file.', ['name' => $file->getClientOriginalName()]));
@@ -480,15 +637,24 @@ class TicketService
         }
     }
 
-    private function notify(int $userId, string $title, ?string $body, string $url): void
+    /** Owner, the property's maintainer and the tenant concerned: everyone except whoever just acted. */
+    private function notifyParticipants(Ticket $ticket, string $title, ?string $body): void
     {
-        if (!$userId || $userId === (int) auth()->id()) {
-            return;
+        $people = [(int) $ticket->owner_user_id => 'owner'];
+        $maintainer = (int) DB::table('properties')->where('id', $ticket->property_id)->value('maintainer_id');
+        if ($maintainer) {
+            $people[$maintainer] = 'maintainer';
         }
-        try {
-            addNotification($title, $body, $url, null, $userId, auth()->id());
-        } catch (Exception $e) {
-            Log::warning('Ticket notification failed: ' . $e->getMessage());
+        if ($ticket->user_id) {
+            $people[(int) $ticket->user_id] = 'tenant';
+        }
+        unset($people[(int) auth()->id()], $people[0]);
+        foreach ($people as $userId => $area) {
+            try {
+                addNotification($title, $body, route($area . '.maintenance.details', $ticket->id), null, $userId, auth()->id());
+            } catch (Exception $e) {
+                Log::warning('Maintenance notification failed: ' . $e->getMessage());
+            }
         }
     }
 
@@ -498,8 +664,8 @@ class TicketService
         if (!$at) {
             return '';
         }
-        $local = \App\Services\ChatService::local(\Carbon\Carbon::parse($at));
-        $today = \App\Services\ChatService::local(now())->startOfDay();
+        $local = ChatService::local(Carbon::parse($at));
+        $today = ChatService::local(now())->startOfDay();
         if ($local->gte($today)) {
             return $local->format('H:i');
         }
@@ -536,5 +702,11 @@ class TicketService
     public static function isImage(?string $fileName): bool
     {
         return in_array(strtolower(pathinfo((string) $fileName, PATHINFO_EXTENSION)), imageExtensionList(), true);
+    }
+
+    /** Where the request is: "Rose Road / Unit 4", or the property alone for a common area. */
+    public static function place(Ticket $ticket): string
+    {
+        return trim(($ticket->property?->name ?? '') . ($ticket->unit ? ' / ' . $ticket->unit->unit_name : ''), ' /');
     }
 }

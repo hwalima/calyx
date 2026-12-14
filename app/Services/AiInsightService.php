@@ -75,18 +75,16 @@ class AiInsightService
             ->selectRaw('property_id, COALESCE(SUM(total_amount),0) as total')
             ->groupBy('property_id')->pluck('total', 'property_id');
 
-        $maintenance = DB::table('maintenance_requests')
+        // Maintenance requests (tickets and the old maintenance requests are one list now)
+        $maintenance = DB::table('tickets')
             ->where('owner_user_id', $ownerId)->whereNull('deleted_at')
-            ->get(['property_id', 'status', 'created_at', 'resolved_date']);
-        $openMaintenance = $maintenance->where('status', '!=', MAINTENANCE_REQUEST_STATUS_COMPLETE);
-        $resolved = $maintenance->where('status', MAINTENANCE_REQUEST_STATUS_COMPLETE)->filter(fn ($m) => $m->resolved_date);
+            ->get(['property_id', 'status', 'created_at', 'resolved_at', 'cost']);
+        $activeStatuses = [TICKET_STATUS_OPEN, TICKET_STATUS_REOPEN, TICKET_STATUS_INPROGRESS];
+        $openMaintenance = $maintenance->whereIn('status', $activeStatuses);
+        $resolved = $maintenance->where('status', TICKET_STATUS_RESOLVED)->filter(fn ($m) => $m->resolved_at);
         $avgResolveDays = $resolved->count()
-            ? round($resolved->avg(fn ($m) => Carbon::parse($m->created_at)->diffInDays(Carbon::parse($m->resolved_date))), 1)
+            ? round($resolved->avg(fn ($m) => Carbon::parse($m->created_at)->diffInDays(Carbon::parse($m->resolved_at))), 1)
             : null;
-
-        $tickets = DB::table('tickets')
-            ->where('owner_user_id', $ownerId)->whereNull('deleted_at')
-            ->selectRaw('status, COUNT(*) as count')->groupBy('status')->pluck('count', 'status');
 
         $leasesEnding = $activeTenants->filter(function ($t) use ($today) {
             return $t->lease_end_date && Carbon::parse($t->lease_end_date)->between($today, $today->copy()->addDays(60));
@@ -138,13 +136,10 @@ class AiInsightService
             'maintenance' => [
                 'open' => $openMaintenance->count(),
                 'open_older_than_14_days' => $openMaintenance->filter(fn ($m) => Carbon::parse($m->created_at)->lt(Carbon::today()->subDays(14)))->count(),
-                'in_progress' => $maintenance->where('status', MAINTENANCE_REQUEST_STATUS_INPROGRESS)->count(),
+                'in_progress' => $maintenance->where('status', TICKET_STATUS_INPROGRESS)->count(),
                 'completed_total' => $resolved->count(),
                 'average_days_to_resolve' => $avgResolveDays,
-            ],
-            'support_tickets' => [
-                'open' => (int) (($tickets[TICKET_STATUS_OPEN] ?? 0) + ($tickets[TICKET_STATUS_REOPEN] ?? 0)),
-                'in_progress' => (int) ($tickets[TICKET_STATUS_INPROGRESS] ?? 0),
+                'recorded_cost_last_12_months' => round((float) $maintenance->filter(fn ($m) => Carbon::parse($m->created_at)->gte(Carbon::today()->subYear()))->sum('cost'), 2),
             ],
             'properties' => $perProperty,
         ];
@@ -202,7 +197,7 @@ class AiInsightService
                 'occupied_units' => $occupied,
                 'occupancy_percent' => $units ? round($occupied / $units * 100, 1) : 0,
                 'active_tenants' => DB::table('tenants')->whereNull('deleted_at')->where('status', TENANT_STATUS_ACTIVE)->count(),
-                'open_maintenance_requests' => DB::table('maintenance_requests')->whereNull('deleted_at')->where('status', '!=', MAINTENANCE_REQUEST_STATUS_COMPLETE)->count(),
+                'open_maintenance_requests' => DB::table('tickets')->whereNull('deleted_at')->whereIn('status', [TICKET_STATUS_OPEN, TICKET_STATUS_REOPEN, TICKET_STATUS_INPROGRESS])->count(),
             ],
             'rent_collected_by_owners_by_month' => $collected->map(fn ($c) => ['month' => $c->month, 'invoices' => (int) $c->invoices, 'total' => round((float) $c->total, 2)])->all(),
         ];

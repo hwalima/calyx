@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Http\Requests\MaintainerRequest;
 use App\Models\Expense;
 use App\Models\Invoice;
-use App\Models\MaintenanceRequest;
 use App\Models\Property;
 use App\Models\Tenant;
 use Illuminate\Support\Facades\DB;
@@ -168,35 +167,6 @@ class ReportService
                 return $turnOver . '%';
             })
             ->rawColumns(['property_name', 'turn_over'])
-            ->make(true);
-    }
-
-    public function maintenance()
-    {
-        $maintenance = MaintenanceRequest::query()
-            ->join('properties', 'maintenance_requests.property_id', '=', 'properties.id')
-            ->join('property_units', 'maintenance_requests.unit_id', '=', 'property_units.id')
-            ->join('tenants', 'maintenance_requests.unit_id', '=', 'tenants.unit_id')
-            ->join('users', 'tenants.user_id', '=', 'users.id')
-            ->join('maintenance_issues', 'maintenance_requests.issue_id', '=', 'maintenance_issues.id')
-            ->whereNull('users.deleted_at')
-            ->where('maintenance_requests.owner_user_id', getOwnerUserId())
-            ->select('maintenance_requests.*', 'properties.name as property_name', 'maintenance_issues.name as issue_name', 'property_units.unit_name', 'users.first_name', 'users.last_name');
-        return datatables($maintenance)
-            ->addIndexColumn()
-            ->addColumn('tenant_name', function ($maintenance) {
-                return $maintenance->first_name . ' ' . $maintenance->last_name;
-            })
-            ->addColumn('status', function ($maintenance) {
-                if ($maintenance->status == MAINTENANCE_REQUEST_STATUS_COMPLETE) {
-                    return '<div class="status-btn status-btn-green font-13 radius-4">' . __('Completed') . '</div>';
-                } elseif ($maintenance->status == MAINTENANCE_REQUEST_STATUS_INPROGRESS) {
-                    return '<div class="status-btn status-btn-orange font-13 radius-4">' . __('In Progress') . '</div>';
-                } else {
-                    return '<div class="status-btn status-btn-red font-13 radius-4">' . __('Pending') . '</div>';
-                }
-            })
-            ->rawColumns(['status'])
             ->make(true);
     }
 

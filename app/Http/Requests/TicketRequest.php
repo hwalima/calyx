@@ -36,17 +36,29 @@ class TicketRequest extends FormRequest
                 $q->where('owner_user_id', getOwnerUserId())->whereNull('deleted_at');
             })],
             'priority' => 'nullable|integer|in:1,2,3,4',
+            'property_id' => 'nullable|integer',
+            'unit_id' => 'nullable|integer',
+            'share_tenant' => 'nullable|boolean',
+            'cost' => 'nullable|numeric|min:0|max:99999999',
+            'cost_note' => 'nullable|string|max:191',
             'attachments' => 'nullable|array|max:5',
             'attachments.*' => 'file|max:10240|mimes:jpg,jpeg,png,gif,pdf,doc,docx,xls,xlsx',
+            'cost_files' => 'nullable|array|max:5',
+            'cost_files.*' => 'file|max:10240|mimes:jpg,jpeg,png,gif,pdf,doc,docx,xls,xlsx',
         ];
     }
 
     public function messages()
     {
         return [
-            'title.required' => __('Give your ticket a short title.'),
-            'details.required' => __('Describe the problem or question.'),
-            'topic_id.exists' => __('Pick a topic from the list.'),
+            'title.required' => __('Give the request a short title.'),
+            'details.required' => __('Describe the problem.'),
+            'topic_id.exists' => __('Pick a category from the list.'),
+            'cost.numeric' => __('The cost must be a number.'),
+            'cost.min' => __('The cost cannot be negative.'),
+            'cost_files.max' => __('You can attach up to 5 quote or invoice files.'),
+            'cost_files.*.max' => __('Each file must be 10 MB or smaller.'),
+            'cost_files.*.mimes' => __('Attach photos, PDFs or Office files only.'),
             'attachments.max' => __('You can attach up to 5 files.'),
             'attachments.*.max' => __('Each file must be 10 MB or smaller.'),
             'attachments.*.mimes' => __('Attach photos, PDFs or Office files only.'),

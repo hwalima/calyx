@@ -11,23 +11,16 @@
                 </li>
 
                 <li>
-                    <a href="{{ route('maintainer.ticket.index') }}">
-                        <i class="cx-nav-ic"><span class="iconify" data-icon="solar:ticket-bold-duotone"></span></i>
-                        <span>{{ __('Tickets') }}</span>
-                    </a>
-                </li>
-
-                <li>
                     <a href="{{ route('maintainer.information.index') }}">
                         <i class="cx-nav-ic"><span class="iconify" data-icon="solar:notebook-bookmark-bold-duotone"></span></i>
                         <span>{{ __('Information') }}</span>
                     </a>
                 </li>
 
-                <li>
-                    <a href="{{ route('maintainer.maintenance-request.index') }}">
+                <li class="{{ @$navMaintenanceMMActiveClass }}">
+                    <a href="{{ route('maintainer.maintenance.index') }}" class="{{ @$navMaintenanceActiveClass }}">
                         <i class="cx-nav-ic"><span class="iconify" data-icon="solar:wrench-bold-duotone"></span></i>
-                        <span>{{ __('Maintenance Request') }}</span>
+                        <span>{{ __('Maintenance') }}</span>
                     </a>
                 </li>
 

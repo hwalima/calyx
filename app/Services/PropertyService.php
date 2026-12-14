@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\FileManager;
-use App\Models\MaintenanceIssue;
 use App\Models\Property;
 use App\Models\PropertyDetail;
 use App\Models\PropertyImage;
@@ -706,10 +705,6 @@ class PropertyService
     public function getPropertyId()
     {
         return Property::all();
-    }
-    public function getAllIssue()
-    {
-        return MaintenanceIssue::all();
     }
 
 }

@@ -15,7 +15,7 @@ use App\Http\Controllers\Owner\KycConfigController;
 use App\Http\Controllers\Owner\LocationController;
 use App\Http\Controllers\Owner\MaintainerController;
 use App\Http\Controllers\Owner\MaintenanceIssueController;
-use App\Http\Controllers\Owner\MaintenanceRequestController;
+use App\Http\Controllers\Owner\MaintenanceController;
 use App\Http\Controllers\Owner\MessageController;
 use App\Http\Controllers\Owner\NoticeBoardController;
 use App\Http\Controllers\Owner\PropertyController;
@@ -24,7 +24,6 @@ use App\Http\Controllers\Owner\RolePermissionController;
 use App\Http\Controllers\Owner\SettingController;
 use App\Http\Controllers\Owner\TeamMemberController;
 use App\Http\Controllers\Owner\TenantController;
-use App\Http\Controllers\Owner\TicketController;
 use App\Http\Controllers\Owner\TicketTopicController;
 use App\Http\Controllers\Tenancy\DomainController;
 use Illuminate\Support\Facades\Route;
@@ -98,14 +97,24 @@ Route::group(['prefix' => 'owner', 'as' => 'owner.', 'middleware' => ['auth', 'o
         Route::post('delete/{id}', [MaintainerController::class, 'delete'])->name('delete');
     });
 
-    Route::group(['prefix' => 'maintenance-request', 'as' => 'maintenance-request.', 'middleware' => 'can:Manage Maintains'], function () {
-        Route::get('/', [MaintenanceRequestController::class, 'index'])->name('index');
-        Route::post('store', [MaintenanceRequestController::class, 'store'])->name('store');
-        Route::get('get-info', [MaintenanceRequestController::class, 'getInfo'])->name('get.info'); // ajax
-        Route::post('status-change', [MaintenanceRequestController::class, 'statusChange'])->name('status.change');
-        Route::get('view/{id}', [MaintenanceRequestController::class, 'view'])->name('view');
-        Route::post('delete/{id}', [MaintenanceRequestController::class, 'delete'])->name('delete');
+    Route::group(['prefix' => 'maintenance', 'as' => 'maintenance.'], function () {
+        Route::get('/', [MaintenanceController::class, 'index'])->name('index');
+        Route::get('details/{id}', [MaintenanceController::class, 'details'])->whereNumber('id')->name('details');
+        Route::post('store', [MaintenanceController::class, 'store'])->name('store');
+        Route::post('reply', [MaintenanceController::class, 'reply'])->name('reply');
+        Route::post('status-change', [MaintenanceController::class, 'statusChange'])->name('status.change');
+        Route::post('priority', [MaintenanceController::class, 'priority'])->name('priority');
+        Route::post('category', [MaintenanceController::class, 'category'])->name('category');
+        Route::post('cost', [MaintenanceController::class, 'cost'])->name('cost');
+        Route::delete('delete/{id}', [MaintenanceController::class, 'delete'])->whereNumber('id')->name('delete');
+        Route::get('export/pdf', [MaintenanceController::class, 'exportPdf'])->name('export.pdf');
+        Route::get('export/excel', [MaintenanceController::class, 'exportExcel'])->name('export.excel');
     });
+    // Old Tickets and Maintenance Request addresses
+    Route::get('ticket', [MaintenanceController::class, 'legacyTicket']);
+    Route::get('ticket/details/{id}', [MaintenanceController::class, 'legacyTicket'])->whereNumber('id');
+    Route::get('maintenance-request', [MaintenanceController::class, 'legacyRequest']);
+    Route::get('maintenance-request/view/{id}', [MaintenanceController::class, 'legacyRequest'])->whereNumber('id');
 
     Route::group(['prefix' => 'notice-board', 'as' => 'noticeboard.'], function () {
         Route::get('/', [NoticeBoardController::class, 'index'])->name('index')->middleware('can:Manage Noticeboard');
@@ -188,14 +197,6 @@ Route::group(['prefix' => 'owner', 'as' => 'owner.', 'middleware' => ['auth', 'o
 
     Route::get('cache-clear', [SettingController::class, 'cache_clear'])->name('cache.clear');
 
-    Route::group(['prefix' => 'ticket', 'as' => 'ticket.', 'middleware' => 'can:Manage Ticket'], function () {
-        Route::get('/', [TicketController::class, 'index'])->name('index');
-        Route::get('details/{id}', [TicketController::class, 'details'])->whereNumber('id')->name('details');
-        Route::post('reply', [TicketController::class, 'reply'])->name('reply');
-        Route::post('status-change', [TicketController::class, 'statusChange'])->name('status.change');
-        Route::post('priority', [TicketController::class, 'priority'])->name('priority');
-        Route::delete('delete/{id}', [TicketController::class, 'delete'])->whereNumber('id')->name('delete');
-    });
 
     Route::group(['prefix' => 'reports', 'as' => 'reports.'], function () {
         Route::get('earning', [ReportController::class, 'earning'])->name('earning')->middleware('can:Manage Report');
@@ -243,12 +244,8 @@ Route::group(['prefix' => 'owner', 'as' => 'owner.', 'middleware' => ['auth', 'o
             Route::delete('delete/{id}', [KycConfigController::class, 'delete'])->name('delete');
         });
 
-        Route::group(['prefix' => 'maintenance-issue', 'as' => 'maintenance-issue.'], function () {
-            Route::get('/', [MaintenanceIssueController::class, 'index'])->name('index')->middleware('can:Manage Settings');
-            Route::post('store', [MaintenanceIssueController::class, 'store'])->name('store');
-            Route::get('get-info', [MaintenanceIssueController::class, 'getInfo'])->name('get.info'); // ajax
-            Route::delete('delete/{id}', [MaintenanceIssueController::class, 'delete'])->name('delete');
-        });
+        // Maintenance issue types are part of the one category list now
+        Route::get('maintenance-issue', [MaintenanceIssueController::class, 'index'])->name('maintenance-issue.index');
 
         Route::group(['prefix' => 'ticket-topic', 'as' => 'ticket-topic.'], function () {
             Route::get('/', [TicketTopicController::class, 'index'])->name('index')->middleware('can:Manage Settings');

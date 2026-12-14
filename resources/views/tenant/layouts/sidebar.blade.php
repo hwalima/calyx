@@ -18,24 +18,16 @@
                         <span>{{ __('Invoice') }}</span>
                     </a>
                 </li>
-                @if (ownerCurrentPackage(auth()->user()->owner_user_id)?->ticket_support == ACTIVE || isAddonInstalled('PROTYSAAS') < 1)
-                    <li class="{{ @$navTicketMMActiveClass }}">
-                        <a href="{{ route('tenant.ticket.index') }}" class="{{ @$navTicketActiveClass }}">
-                            <i class="cx-nav-ic"><span class="iconify" data-icon="solar:ticket-bold-duotone"></span></i>
-                            <span>{{ __('My Tickets') }}</span>
-                        </a>
-                    </li>
-                @endif
+                <li class="{{ @$navMaintenanceMMActiveClass }}">
+                    <a href="{{ route('tenant.maintenance.index') }}" class="{{ @$navMaintenanceActiveClass }}">
+                        <i class="cx-nav-ic"><span class="iconify" data-icon="solar:wrench-bold-duotone"></span></i>
+                        <span>{{ __('Maintenance') }}</span>
+                    </a>
+                </li>
                 <li>
                     <a href="{{ route('tenant.information.index') }}">
                         <i class="cx-nav-ic"><span class="iconify" data-icon="solar:notebook-bookmark-bold-duotone"></span></i>
                         <span>{{ __('Information') }}</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('tenant.maintenance-request.index') }}">
-                        <i class="cx-nav-ic"><span class="iconify" data-icon="solar:wrench-bold-duotone"></span></i>
-                        <span>{{ __('Maintenance Request') }}</span>
                     </a>
                 </li>
                 <li>

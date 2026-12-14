@@ -40,7 +40,7 @@
                                                     <div class="col-md-6">
                                                         <div class="property-details-right text-end">
                                                             <button type="button" class="theme-btn" id="add"
-                                                                title="{{ __('Add Ticket Topic') }}">{{ __('Add Ticket Topic') }}</button>
+                                                                title="{{ __('Add Category') }}">{{ __('Add Category') }}</button>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -117,7 +117,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title" id="addModalLabel">{{ __('Add Ticket Topic') }}</h4>
+                    <h4 class="modal-title" id="addModalLabel">{{ __('Add Category') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
                             class="iconify" data-icon="solar:close-circle-linear"></span></button>
                 </div>
@@ -158,7 +158,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title" id="editModalLabel">{{ __('Edit Tickets Topic') }}</h4>
+                    <h4 class="modal-title" id="editModalLabel">{{ __('Edit Category') }}</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span
                             class="iconify" data-icon="solar:close-circle-linear"></span></button>
                 </div>

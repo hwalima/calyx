@@ -20,7 +20,7 @@
                     <a href="{{ route('owner.setting.ticket-topic.index') }}"
                         class="account-settings-menu-item {{ @$subTicketTopicActiveClass }}">
                         <div class="d-flex"><span class="iconify" data-icon="solar:bookmark-linear"></span></div>
-                        {{ __('Tickets Topic') }}
+                        {{ __('Maintenance Categories') }}
                     </a>
                 </li>
                 {{-- Tax Setting hidden: Calyx charges no tax on invoices. --}}
@@ -36,13 +36,6 @@
                         class="account-settings-menu-item {{ @$subDocumentConfigActiveClass }}">
                         <div class="d-flex"><span class="iconify" data-icon="solar:server-square-linear"></span></div>
                         {{ __('Document Config') }}
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('owner.setting.maintenance-issue.index') }}"
-                        class="account-settings-menu-item {{ @$subMaintenanceIssueActiveClass }}">
-                        <div class="d-flex"><span class="iconify" data-icon="solar:danger-circle-linear"></span></div>
-                        {{ __('Maintenance Issue') }}
                     </a>
                 </li>
             </ul>

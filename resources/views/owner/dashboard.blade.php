@@ -151,18 +151,17 @@
                             </div>
                         </div>
                         @endcan
-                        @if (isAddonInstalled('PROTYSAAS') < 1 || ownerCurrentPackage(getOwnerUserId())?->ticket_support == ACTIVE)
+                        @if (auth()->user()->can('Manage Maintains') || auth()->user()->can('Manage Ticket'))
                         <div class="col-lg-5">
-                            @can('Manage Ticket')
                             <div class="dashboard-properties-table bg-off-white theme-border p-20 radius-4 mb-25">
                                 <div class="">
                                     <div class="row align-items-center">
                                         <div class="col-12">
                                             <div class="d-flex align-items-center justify-content-between mb-25">
-                                                <h4 class="mb-0">{{ __('Tickets') }}</h4>
+                                                <h4 class="mb-0">{{ __('Maintenance') }}</h4>
                                                 <div>
                                                     <a class="theme-link font-14 font-medium d-flex align-items-center justify-content-center"
-                                                        href="{{ route('owner.ticket.index') }}">
+                                                        href="{{ route('owner.maintenance.index') }}">
                                                         {{ __('View All') }}<i class="iconify ms-2" data-icon="solar:arrow-right-linear"></i>
                                                     </a>
                                                 </div>
@@ -181,18 +180,16 @@
                                                                         <div class="flex-shrink-0">
                                                                             <div
                                                                                 class="h-36 w-36 overflow-hidden radius-50">
-                                                                                <img src="{{ $ticket->user?->image }}"
+                                                                                <img src="{{ ($ticket->user ?? $ticket->creator)?->image ?? asset('assets/images/users/empty-user.jpg') }}"
                                                                                     alt="" class="img-fluid h-36">
                                                                             </div>
                                                                         </div>
                                                                         <div class="flex-grow-1 ms-3">
-                                                                            <h6>{{ Str::limit($ticket->title, 25, '...') }}
+                                                                            <h6><a href="{{ route('owner.maintenance.details', $ticket->id) }}" class="text-reset">{{ Str::limit($ticket->title, 30, '...') }}</a>
                                                                             </h6>
                                                                             <div>
-                                                                                <a href="{{ route('owner.ticket.details', $ticket->id) }}"
-                                                                                    class="primary-color font-13 me-2">{{ Str::limit($ticket->topic?->name ?? __('General'), 25, '...') }}</a>
-                                                                                <span href="#"
-                                                                                    class="orange-color font-13 me-2">{{ __('Issue') }}</span>
+                                                                                <span class="primary-color font-13 me-2">{{ Str::limit(\App\Services\TicketService::place($ticket) ?: ($ticket->topic?->name ?? __('General')), 28, '...') }}</span>
+                                                                                <span class="{{ $ticket->isActive() ? 'orange-color' : 'green-color' }} font-13 me-2">{{ $ticket->statusLabel() }}</span>
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -210,7 +207,6 @@
                                     </div>
                                 </div>
                             </div>
-                            @endcan
                         </div>
                         @endif
                     </div>

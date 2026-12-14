@@ -215,13 +215,10 @@ class ReportController extends Controller
         return view('owner.report.occupancy', $data);
     }
 
+    /** The maintenance list has filters and PDF/Excel export, so the old report page points there. */
     public function maintenance(Request $request)
     {
-        $data['pageTitle'] = __('Maintenance Report');
-        if ($request->ajax()) {
-            return $this->reportService->maintenance();
-        }
-        return view('owner.report.maintenance', $data);
+        return redirect()->route('owner.maintenance.index', ['filter' => 'all']);
     }
 
     public function tenant(Request $request)

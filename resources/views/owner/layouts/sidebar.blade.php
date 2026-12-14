@@ -145,29 +145,22 @@
                         @endcan
                     @endif
                 @endif
-                @can('Manage Maintains')
-                    <li>
+                @if (auth()->user()->can('Manage Maintains') || auth()->user()->can('Manage Ticket'))
+                    @php $cxMtOn = request()->routeIs('owner.maintenance.*') || request()->routeIs('owner.maintainer.*'); @endphp
+                    <li class="{{ $cxMtOn ? 'mm-active' : '' }}">
                         <a href="javascript: void(0);" class="has-arrow">
                             <i class="cx-nav-ic"><span class="iconify" data-icon="solar:wrench-bold-duotone"></span></i>
                             <span>{{ __('Maintenance') }}</span>
                         </a>
-                        <ul class="sub-menu" aria-expanded="false">
-                            <li><a href="{{ route('owner.maintainer.index') }}">{{ __('Maintenance Persons') }}</a></li>
-                            <li><a
-                                    href="{{ route('owner.maintenance-request.index') }}">{{ __('Maintenance Request') }}</a>
+                        <ul class="sub-menu" aria-expanded="{{ $cxMtOn ? 'true' : 'false' }}">
+                            <li class="{{ request()->routeIs('owner.maintenance.*') ? 'mm-active' : '' }}">
+                                <a href="{{ route('owner.maintenance.index') }}" class="{{ request()->routeIs('owner.maintenance.*') ? 'active' : '' }}">{{ __('Requests') }}</a>
                             </li>
+                            @can('Manage Maintains')
+                                <li><a href="{{ route('owner.maintainer.index') }}">{{ __('Maintenance Persons') }}</a></li>
+                            @endcan
                         </ul>
                     </li>
-                @endcan
-                @if (isAddonInstalled('PROTYSAAS') < 1 || ownerCurrentPackage(getOwnerUserId())?->ticket_support == ACTIVE)
-                    @can('Manage Ticket')
-                        <li>
-                            <a href="{{ route('owner.ticket.index') }}">
-                                <i class="cx-nav-ic"><span class="iconify" data-icon="solar:ticket-bold-duotone"></span></i>
-                                <span>{{ __('Tickets') }}</span>
-                            </a>
-                        </li>
-                    @endcan
                 @endif
                 @if (isAddonInstalled('PROTYSAAS') < 1 || ownerCurrentPackage(getOwnerUserId())?->notice_support == ACTIVE)
                     @can('Manage Noticeboard')
@@ -201,9 +194,6 @@
                             </li> --}}
                             <li>
                                 <a href="{{ route('owner.reports.occupancy') }}">{{ __('Occupancy') }}</a>
-                            </li>
-                            <li>
-                                <a href="{{ route('owner.reports.maintenance') }}">{{ __('Maintenance') }}</a>
                             </li>
                             <li>
                                 <a href="{{ route('owner.reports.tenant') }}">{{ __('Tenant') }}</a>

@@ -1,4 +1,4 @@
-/* Calyx tickets: list filters, new-ticket form, replies, status and priority. */
+/* Calyx maintenance: list filters, new-request form, replies, status, priority, category and cost. */
 (function () {
     'use strict';
 
@@ -36,12 +36,14 @@
     }
 
     /* ---------- file picker with removable chips ---------- */
-    function filePicker(form) {
-        var box = form.querySelector('[data-files]');
-        var input = form.querySelector('[data-file-input]');
+    /* scope: the element holding [data-files] and [data-file-input]; its data-picker names the field. */
+    function filePicker(form, scope) {
+        var box = scope.matches('[data-files]') ? scope : scope.querySelector('[data-files]');
+        var input = scope.querySelector('[data-file-input]');
         var errorEl = form.querySelector('[data-error]');
+        var field = scope.getAttribute('data-picker') || 'attachments';
         var files = [];
-        if (!box || !input) { return { files: function () { return []; }, reset: function () {} }; }
+        if (!box || !input) { return { field: field, files: function () { return []; }, reset: function () {} }; }
 
         function render() {
             box.querySelectorAll('.cx-tk-file').forEach(function (el) { el.remove(); });
@@ -90,6 +92,9 @@
         }
 
         input.addEventListener('change', function () { add(input.files); input.value = ''; });
+        if (field !== 'attachments') {
+            return { field: field, files: function () { return files.slice(); }, reset: function () { files = []; render(); } };
+        }
         form.addEventListener('dragover', function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') > -1) { e.preventDefault(); form.classList.add('is-drop'); } });
         form.addEventListener('dragleave', function (e) { if (!form.contains(e.relatedTarget)) { form.classList.remove('is-drop'); } });
         form.addEventListener('drop', function (e) {
@@ -102,9 +107,18 @@
         });
 
         return {
+            field: field,
             files: function () { return files.slice(); },
             reset: function () { files = []; render(); }
         };
+    }
+
+    function pickers(form) {
+        return Array.prototype.map.call(form.querySelectorAll('[data-picker]'), function (el) { return filePicker(form, el); });
+    }
+
+    function pickedCount(list) {
+        return list.reduce(function (n, p) { return n + p.files().length; }, 0);
     }
 
     function showError(el, msg) {
@@ -119,14 +133,17 @@
         btn.classList.toggle('is-busy', on);
     }
 
-    function formData(form, picker) {
+    function formData(form, list) {
         var data = new FormData();
         Array.prototype.forEach.call(form.elements, function (el) {
             if (!el.name || el.type === 'file' || el.disabled) { return; }
+            if (el.type === 'checkbox' && el.name === 'share_tenant') { data.append(el.name, el.checked ? '1' : '0'); return; }
             if ((el.type === 'radio' || el.type === 'checkbox') && !el.checked) { return; }
             data.append(el.name, el.value);
         });
-        picker.files().forEach(function (f) { data.append('attachments[]', f, f.name); });
+        list.forEach(function (p) {
+            p.files().forEach(function (f) { data.append(p.field + '[]', f, f.name); });
+        });
         return data;
     }
 
@@ -138,10 +155,11 @@
         });
     }
 
-    /* ---------- new ticket ---------- */
+    /* ---------- new request ---------- */
     var newForm = document.getElementById('cxTkNewForm');
     if (newForm) {
-        var newPicker = filePicker(newForm);
+        var newPickers = pickers(newForm);
+        placePicker(newForm);
         var modal = document.getElementById('cxTkNew');
         if (modal) {
             modal.addEventListener('shown.bs.modal', function () { var t = document.getElementById('cxTkTitle'); if (t) { t.focus(); } });
@@ -151,12 +169,14 @@
             var err = newForm.querySelector('[data-error]');
             var title = newForm.elements.title.value.trim();
             var details = newForm.elements.details.value.trim();
-            if (!title) { showError(err, 'Give your ticket a short title.'); newForm.elements.title.focus(); return; }
-            if (!details) { showError(err, 'Describe the problem or question.'); newForm.elements.details.focus(); return; }
+            var prop = newForm.elements.property_id;
+            if (prop && !prop.value) { showError(err, 'Choose the property.'); prop.focus(); return; }
+            if (!title) { showError(err, 'Give the request a short title.'); newForm.elements.title.focus(); return; }
+            if (!details) { showError(err, 'Describe the problem.'); newForm.elements.details.focus(); return; }
             showError(err, '');
             var btn = newForm.querySelector('[data-submit]');
             busy(btn, true);
-            post(newForm.action, formData(newForm, newPicker)).then(function (json) {
+            post(newForm.action, formData(newForm, newPickers)).then(function (json) {
                 window.location.href = (json.data && json.data.url) || window.location.href;
             }).catch(function (ex) {
                 showError(err, ex.message);
@@ -165,7 +185,48 @@
         });
     }
 
-    /* ---------- ticket page ---------- */
+    /* Property -> unit -> current tenant, from the JSON the page carries. */
+    function placePicker(form) {
+        var dataEl = document.getElementById('cxTkPlaces');
+        var propSel = form.querySelector('[data-place-property]');
+        var unitSel = form.querySelector('[data-place-unit]');
+        var share = form.querySelector('[data-place-share]');
+        var tenantEl = form.querySelector('[data-place-tenant]');
+        if (!dataEl || !propSel || !unitSel) { return; }
+        var places = [];
+        try { places = JSON.parse(dataEl.textContent) || []; } catch (e) { places = []; }
+        var blank = unitSel.options[0].textContent;
+
+        function units() {
+            var p = places.filter(function (x) { return String(x.id) === propSel.value; })[0];
+            return p ? p.units : [];
+        }
+        function fillUnits() {
+            unitSel.innerHTML = '';
+            var o = document.createElement('option');
+            o.value = ''; o.textContent = blank;
+            unitSel.appendChild(o);
+            units().forEach(function (u) {
+                var opt = document.createElement('option');
+                opt.value = u.id;
+                opt.textContent = u.name + (u.tenant ? ' · ' + u.tenant : ' · vacant');
+                unitSel.appendChild(opt);
+            });
+            unitSel.disabled = !propSel.value;
+            showShare();
+        }
+        function showShare() {
+            if (!share) { return; }
+            var u = units().filter(function (x) { return String(x.id) === unitSel.value; })[0];
+            share.hidden = !(u && u.tenant);
+            if (tenantEl) { tenantEl.textContent = u && u.tenant ? u.tenant : ''; }
+        }
+        propSel.addEventListener('change', fillUnits);
+        unitSel.addEventListener('change', showShare);
+        fillUnits();
+    }
+
+    /* ---------- request page ---------- */
     var page = document.getElementById('cxTicket');
     if (!page) { return; }
     var id = page.dataset.id;
@@ -178,7 +239,8 @@
 
     var replyForm = document.getElementById('cxTkReply');
     if (replyForm) {
-        var picker = filePicker(replyForm);
+        var replyPickers = pickers(replyForm);
+        var picker = { files: function () { return replyPickers.length ? replyPickers[0].files() : []; }, reset: function () { replyPickers.forEach(function (p) { p.reset(); }); } };
         var text = replyForm.elements.reply;
         var statusField = replyForm.querySelector('[data-reply-status]');
         var clicked = null;
@@ -216,7 +278,7 @@
             statusField.value = btn ? btn.getAttribute('data-send-status') : '';
             replyForm.querySelectorAll('button[type="submit"]').forEach(function (b) { b.disabled = true; });
             busy(btn, true);
-            post(replyForm.action, formData(replyForm, picker)).then(function () {
+            post(replyForm.action, formData(replyForm, replyPickers)).then(function () {
                 dirty = false;
                 picker.reset();
                 window.location.hash = 'latest';
@@ -269,6 +331,50 @@
                 prio.value = before;
                 toast('error', ex.message);
             }).then(function () { prio.disabled = false; });
+        });
+    }
+
+    var cat = page.querySelector('[data-category]');
+    if (cat && page.dataset.categoryUrl) {
+        var catBefore = cat.value;
+        cat.addEventListener('change', function () {
+            var body = new FormData();
+            body.append('id', id);
+            body.append('topic_id', cat.value);
+            cat.disabled = true;
+            post(page.dataset.categoryUrl, body).then(function () {
+                window.location.reload();
+            }).catch(function (ex) {
+                cat.value = catBefore;
+                toast('error', ex.message);
+                cat.disabled = false;
+            });
+        });
+    }
+
+    var costForm = document.getElementById('cxTkCost');
+    if (costForm) {
+        var costPickers = pickers(costForm);
+        var openBtn = costForm.querySelector('[data-cost-open]');
+        var toggle = function (on) {
+            costForm.querySelectorAll('[data-cost-edit]').forEach(function (el) { el.hidden = !on; });
+            costForm.querySelectorAll('[data-cost-view], [data-cost-empty]').forEach(function (el) { if (on) { el.dataset.wasHidden = el.hidden ? '1' : ''; el.hidden = true; } else { el.hidden = el.dataset.wasHidden === '1'; } });
+            openBtn.hidden = on;
+            if (on) { costForm.elements.cost.focus(); }
+        };
+        openBtn.addEventListener('click', function () { toggle(true); });
+        costForm.querySelector('[data-cost-cancel]').addEventListener('click', function () { toggle(false); });
+        costForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var err = costForm.querySelector('[data-error]');
+            var amount = costForm.elements.cost.value.trim();
+            if (amount !== '' && (isNaN(Number(amount)) || Number(amount) < 0)) { showError(err, 'Enter the amount as a number, or leave it blank.'); return; }
+            showError(err, '');
+            var btn = costForm.querySelector('[data-submit]');
+            busy(btn, true);
+            post(costForm.action, formData(costForm, costPickers)).then(function () {
+                window.location.reload();
+            }).catch(function (ex) { showError(err, ex.message); busy(btn, false); });
         });
     }
 

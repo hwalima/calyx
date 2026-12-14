@@ -5,8 +5,7 @@ use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\DocumentController;
 use App\Http\Controllers\Tenant\InformationController;
 use App\Http\Controllers\Tenant\InvoiceController;
-use App\Http\Controllers\Tenant\MaintenanceRequestController;
-use App\Http\Controllers\Tenant\TicketController;
+use App\Http\Controllers\Tenant\MaintenanceController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix' => 'tenant', 'as' => 'tenant.', 'middleware' => ['auth', 'tenant']], function () {
@@ -37,22 +36,20 @@ Route::group(['prefix' => 'tenant', 'as' => 'tenant.', 'middleware' => ['auth', 
         Route::delete('delete/{id}', [DocumentController::class, 'delete'])->name('delete');
     });
 
-    Route::group(['prefix' => 'ticket', 'as' => 'ticket.'], function () {
-        Route::get('/', [TicketController::class, 'index'])->name('index');
-        Route::get('details/{id}', [TicketController::class, 'details'])->whereNumber('id')->name('details');
-        Route::post('store', [TicketController::class, 'store'])->name('store');
-        Route::post('reply', [TicketController::class, 'reply'])->name('reply');
-        Route::post('status-change', [TicketController::class, 'statusChange'])->name('status.change');
-        Route::delete('delete/{id}', [TicketController::class, 'delete'])->whereNumber('id')->name('delete');
-    });
 
-    Route::group(['prefix' => 'maintenance-request', 'as' => 'maintenance-request.'], function () {
-        Route::get('/', [MaintenanceRequestController::class, 'index'])->name('index');
-        Route::post('store', [MaintenanceRequestController::class, 'store'])->name('store');
-        Route::get('get-info', [MaintenanceRequestController::class, 'getInfo'])->name('get.info'); // ajax
-        Route::post('delete/{id}', [MaintenanceRequestController::class, 'delete'])->name('delete');
-        Route::get('view/{id}', [MaintenanceRequestController::class, 'view'])->name('view');
+    Route::group(['prefix' => 'maintenance', 'as' => 'maintenance.'], function () {
+        Route::get('/', [MaintenanceController::class, 'index'])->name('index');
+        Route::get('details/{id}', [MaintenanceController::class, 'details'])->whereNumber('id')->name('details');
+        Route::post('store', [MaintenanceController::class, 'store'])->name('store');
+        Route::post('reply', [MaintenanceController::class, 'reply'])->name('reply');
+        Route::post('status-change', [MaintenanceController::class, 'statusChange'])->name('status.change');
+        Route::delete('delete/{id}', [MaintenanceController::class, 'delete'])->whereNumber('id')->name('delete');
     });
+    // Old Tickets and Maintenance Request addresses
+    Route::get('ticket', [MaintenanceController::class, 'legacyTicket']);
+    Route::get('ticket/details/{id}', [MaintenanceController::class, 'legacyTicket'])->whereNumber('id');
+    Route::get('maintenance-request', [MaintenanceController::class, 'legacyRequest']);
+    Route::get('maintenance-request/view/{id}', [MaintenanceController::class, 'legacyRequest'])->whereNumber('id');
     Route::group(['prefix' => 'chats', 'as' => 'chats.'], function () {
         Route::get('/', [MessageController::class, 'index'])->name('index');
         Route::get('single-user-chat', [MessageController::class, 'thread'])->name('single_user_chat');

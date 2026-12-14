@@ -20,6 +20,7 @@ class Ticket extends Model
     protected $casts = [
         'last_activity_at' => 'datetime',
         'resolved_at' => 'datetime',
+        'cost' => 'decimal:2',
     ];
 
     public function attachments()
@@ -27,9 +28,22 @@ class Ticket extends Model
         return $this->hasMany(FileManager::class, 'origin_id', 'id')->where('origin_type', 'App\Models\Ticket');
     }
 
+    /** Quote or invoice documents behind the cost. */
+    public function costFiles()
+    {
+        return $this->hasMany(FileManager::class, 'origin_id', 'id')->where('origin_type', 'App\Models\TicketCost');
+    }
+
+    /** The tenant the request concerns (empty for a vacant unit or common area). */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id', 'id');
+    }
+
+    /** Who raised it: tenant, owner, team member or maintainer. */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by', 'id');
     }
 
     public function topic(): BelongsTo
@@ -59,7 +73,7 @@ class Ticket extends Model
             TICKET_STATUS_OPEN => [__('Open'), 'amber'],
             TICKET_STATUS_REOPEN => [__('Reopened'), 'red'],
             TICKET_STATUS_INPROGRESS => [__('In progress'), 'blue'],
-            TICKET_STATUS_RESOLVED => [__('Resolved'), 'green'],
+            TICKET_STATUS_RESOLVED => [__('Completed'), 'green'],
             TICKET_STATUS_CLOSE => [__('Closed'), 'grey'],
         ];
     }
@@ -105,10 +119,11 @@ class Ticket extends Model
         return in_array((int) $this->status, [TICKET_STATUS_OPEN, TICKET_STATUS_REOPEN, TICKET_STATUS_INPROGRESS], true);
     }
 
-    /** The tenant spoke last (or nobody has answered yet) and the ticket is still active. */
+    /** Still open and the tenant wrote last: the landlord's side owes them an answer. */
     public function awaitingLandlord(): bool
     {
-        return $this->isActive() && (!$this->last_reply_user_id || (int) $this->last_reply_user_id === (int) $this->user_id);
+        $last = (int) ($this->last_reply_user_id ?: $this->created_by);
+        return $this->isActive() && $this->user_id && $last === (int) $this->user_id;
     }
 
     protected static function boot()
@@ -118,6 +133,7 @@ class Ticket extends Model
             // ticket_no is unique and NOT NULL; give it a temporary value until the id is known.
             $model->ticket_no = $model->ticket_no ?: 'tmp-' . uniqid('', true);
             $model->last_activity_at = $model->last_activity_at ?: now();
+            $model->created_by = $model->created_by ?: auth()->id();
         });
         self::created(function ($model) {
             $model->ticket_no = sprintf("%'.08d", $model->id);

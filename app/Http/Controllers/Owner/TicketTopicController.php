@@ -17,7 +17,7 @@ class TicketTopicController extends Controller
 
     public function index()
     {
-        $data['pageTitle'] = __("Ticket Topic");
+        $data['pageTitle'] = __("Maintenance Categories");
         $data['subTicketTopicActiveClass'] = 'active';
         $data['ticketTopics'] = $this->ticketTopicService->getAll();
         return view('owner.setting.ticket-topic')->with($data);

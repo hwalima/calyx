@@ -125,15 +125,12 @@ class TillyService
         };
         $unpaid = $invoices->where('status', '!=', INVOICE_STATUS_PAID);
 
-        $maintenance = DB::table('maintenance_requests')
-            ->leftJoin('maintenance_issues', 'maintenance_issues.id', '=', 'maintenance_requests.issue_id')
-            ->where('maintenance_requests.unit_id', $tenant->unit_id ?? 0)
-            ->whereNull('maintenance_requests.deleted_at')
-            ->orderByDesc('maintenance_requests.created_at')->limit(8)
-            ->get(['maintenance_issues.name as issue', 'maintenance_requests.status', 'maintenance_requests.created_at', 'maintenance_requests.resolved_date']);
-
-        $tickets = DB::table('tickets')->where('user_id', $user->id)->whereNull('deleted_at')
-            ->orderByDesc('created_at')->limit(8)->get(['ticket_no', 'title', 'status', 'created_at']);
+        // The requests that concern this tenant (cost is the landlord's business, so it is left out)
+        $maintenance = DB::table('tickets')
+            ->leftJoin('ticket_topics', 'ticket_topics.id', '=', 'tickets.topic_id')
+            ->where('tickets.user_id', $user->id)->whereNull('tickets.deleted_at')
+            ->orderByDesc('tickets.created_at')->limit(10)
+            ->get(['tickets.ticket_no', 'tickets.title', 'ticket_topics.name as category', 'tickets.status', 'tickets.created_at', 'tickets.resolved_at']);
 
         return [
             'scope' => 'this tenant\'s own account',
@@ -160,17 +157,11 @@ class TillyService
                 'total' => round($i->amount + $i->late_fee, 2), 'status' => $statusName($i),
             ])->all(),
             'my_maintenance_requests' => $maintenance->map(fn ($m) => [
-                'issue' => $m->issue, 'reported' => substr((string) $m->created_at, 0, 10), 'resolved' => $m->resolved_date,
+                'number' => $m->ticket_no, 'title' => $m->title, 'category' => $m->category ?? 'General',
+                'reported' => substr((string) $m->created_at, 0, 10), 'finished' => $m->resolved_at ? substr((string) $m->resolved_at, 0, 10) : null,
                 'status' => match ((int) $m->status) {
-                    MAINTENANCE_REQUEST_STATUS_COMPLETE => 'completed',
-                    MAINTENANCE_REQUEST_STATUS_INPROGRESS => 'in progress',
-                    default => 'pending',
-                },
-            ])->all(),
-            'my_tickets' => $tickets->map(fn ($t) => [
-                'ticket' => $t->ticket_no, 'title' => $t->title, 'opened' => substr((string) $t->created_at, 0, 10),
-                'status' => match ((int) $t->status) {
-                    TICKET_STATUS_CLOSE, TICKET_STATUS_RESOLVED => 'closed',
+                    TICKET_STATUS_RESOLVED => 'completed',
+                    TICKET_STATUS_CLOSE => 'closed',
                     TICKET_STATUS_INPROGRESS => 'in progress',
                     default => 'open',
                 },
@@ -185,8 +176,7 @@ class TillyService
             'tenant' => [
                 ['tenant.dashboard', 'Dashboard', 'overview of rent, invoices and notices'],
                 ['tenant.invoice.index', 'Invoices', 'see invoices and pay rent online'],
-                ['tenant.maintenance-request.index', 'Maintenance Request', 'report a repair and follow its progress'],
-                ['tenant.ticket.index', 'My Tickets', 'ask the landlord a question or raise a problem'],
+                ['tenant.maintenance.index', 'My Maintenance', 'report a repair or problem, ask the landlord about it and follow its progress'],
                 ['tenant.chats.index', 'Chats', 'message the landlord'],
                 ['tenant.document.index', 'Documents', 'upload and view personal documents'],
                 ['tenant.agreement.index', 'Agreement', 'view and sign the lease agreement'],
@@ -214,9 +204,8 @@ class TillyService
                 ['owner.invoice.index', 'Invoices', 'create, send and track invoices, mark as paid'],
                 ['owner.invoice.recurring-setting.index', 'Recurring Invoices', 'set up automatic monthly rent invoices'],
                 ['owner.expense.index', 'Expenses', 'record property expenses'],
-                ['owner.maintenance-request.index', 'Maintenance Requests', 'repairs reported by tenants'],
+                ['owner.maintenance.index', 'Maintenance', 'repairs and problems raised by tenants or the team, costs, export to PDF or Excel'],
                 ['owner.maintainer.index', 'Maintenance Persons', 'people who do repairs'],
-                ['owner.ticket.index', 'Tickets', 'questions and issues from tenants'],
                 ['owner.noticeboard.index', 'Notice Board', 'post notices to tenants'],
                 ['owner.documents.index', 'Documents', 'tenant documents'],
                 ['owner.agreement.index', 'Agreements', 'lease agreements'],

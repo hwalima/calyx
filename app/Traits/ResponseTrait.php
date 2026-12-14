@@ -24,6 +24,8 @@ trait ResponseTrait
 
     public function error($data = [], $message = SOMETHING_WENT_WRONG)
     {
+        // Reset it: an earlier success() on the same object must not leave status true.
+        $this->response['status'] = false;
         $this->response['data'] = $data;
         $this->response['message'] = $message;
         return response()->json($this->response, $this->error);

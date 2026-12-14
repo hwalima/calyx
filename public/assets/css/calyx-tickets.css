@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Calyx Tickets: list + conversation page. Loaded only on ticket pages.
+   Calyx Maintenance: list + request page. Loaded only on maintenance pages.
    Uses the --cx-* tokens from calyx.css.
    ========================================================================== */
 
@@ -90,8 +90,8 @@ html[data-theme="dark"] .cx-tk__flag { color: var(--cx-amber); }
 .cx-tk-field { margin: 0; padding: 0; border: 0; min-width: 0; }
 .cx-tk-field > label, .cx-tk-field legend, .cx-tk-label { display: block; float: none; width: auto; margin: 0 0 6px; font-size: 14px; font-weight: 700; color: var(--cx-heading); }
 .cx-tk-label small { font-weight: 500; color: var(--cx-muted); }
-.cx-tk-field input[type="text"], .cx-tk-field textarea { width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--cx-line-strong); background: var(--cx-surface); color: var(--cx-text); font: inherit; font-size: 15px; resize: vertical; }
-.cx-tk-field input[type="text"]:focus, .cx-tk-field textarea:focus { outline: none; border-color: transparent; box-shadow: var(--cx-focus); }
+.cx-tk-field input[type="text"], .cx-tk-field input[type="number"], .cx-tk-field select, .cx-tk-field textarea { width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--cx-line-strong); background: var(--cx-surface); color: var(--cx-text); font: inherit; font-size: 15px; resize: vertical; }
+.cx-tk-field input[type="text"]:focus, .cx-tk-field input[type="number"]:focus, .cx-tk-field select:focus, .cx-tk-field textarea:focus { outline: none; border-color: transparent; box-shadow: var(--cx-focus); }
 .cx-tk-hint { margin: 6px 0 0; color: var(--cx-muted); font-size: 12.5px; }
 
 .cx-tk-chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -203,11 +203,57 @@ html[data-theme="dark"] .cx-tk-link, html[data-theme="dark"] .cx-tk-dl a, html[d
 .cx-tk-delete .iconify { width: 18px; height: 18px; }
 
 /* ---------- responsive ---------- */
+/* ---------- maintenance additions ---------- */
+.cx-tk__head-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.cx-tk-menu { padding: 6px; border-radius: 14px; border: 1px solid var(--cx-line); background: var(--cx-surface); box-shadow: var(--cx-shadow); min-width: 240px; }
+.cx-tk-menu .dropdown-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; color: var(--cx-heading); font-size: 14px; font-weight: 600; }
+.cx-tk-menu .dropdown-item:hover, .cx-tk-menu .dropdown-item:focus { background: var(--cx-surface-2); color: var(--cx-heading); }
+.cx-tk-menu .dropdown-item .iconify { width: 18px; height: 18px; color: var(--cx-muted); }
+.cx-tk-menu__note { display: block; padding: 6px 12px 4px; color: var(--cx-muted); font-size: 12px; white-space: normal; }
+.cx-tk__cost { font-weight: 700; color: var(--cx-heading); font-variant-numeric: tabular-nums; }
+
+.cx-tk-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.cx-tk-field select { height: 46px; }
+.cx-tk-field select:disabled { opacity: .6; }
+.cx-tk-check { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--cx-surface-2); border: 1px solid var(--cx-line); cursor: pointer; font-size: 14px; color: var(--cx-heading); font-weight: 600; }
+.cx-tk-check[hidden] { display: none; }
+.cx-tk-check input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--cx-ink); flex: none; }
+.cx-tk-check small { display: block; font-weight: 400; color: var(--cx-muted); font-size: 12.5px; margin-top: 2px; }
+html[data-theme="dark"] .cx-tk-check input { accent-color: var(--cx-amber); }
+.cx-tk-more { border: 1px dashed var(--cx-line-strong); border-radius: 14px; padding: 0 14px; }
+.cx-tk-more[open] { padding-bottom: 14px; }
+.cx-tk-more summary { display: flex; align-items: center; gap: 8px; padding: 12px 0; cursor: pointer; font-size: 14px; font-weight: 700; color: var(--cx-heading); list-style: none; }
+.cx-tk-more summary::-webkit-details-marker { display: none; }
+.cx-tk-more summary small { font-weight: 400; color: var(--cx-muted); }
+.cx-tk-more summary .iconify { width: 18px; height: 18px; color: var(--cx-muted); }
+.cx-tk-more[open] summary { margin-bottom: 4px; }
+.cx-tk-more > * + * { margin-top: 14px; }
+
+.cx-tk-cost h2 small { text-transform: none; letter-spacing: 0; font-weight: 600; font-size: 11.5px; margin-left: 4px; }
+.cx-tk-cost__amount { margin: 0; font-size: 22px; font-weight: 800; color: var(--cx-heading); font-variant-numeric: tabular-nums; }
+.cx-tk-cost__note { margin: 2px 0 0; color: var(--cx-muted); font-size: 13.5px; }
+.cx-tk-cost__files { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.cx-tk-cost__files li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cx-tk-cost__files a { display: inline-flex; align-items: center; gap: 10px; color: var(--cx-heading); font-size: 13.5px; font-weight: 600; text-decoration: none; }
+.cx-tk-cost__files a:hover { text-decoration: underline; }
+.cx-tk-cost__rm { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 12.5px; color: var(--cx-critical); cursor: pointer; }
+.cx-tk-cost__rm[hidden] { display: none; }
+.cx-tk-cost__edit { display: grid; gap: 12px; margin-top: 12px; }
+.cx-tk-cost__edit[hidden] { display: none; }
+.cx-tk-cost__bar { display: flex; gap: 8px; justify-content: flex-end; }
+.cx-tk-cost [data-cost-open] { margin-top: 12px; }
+.cx-tk-cost [data-cost-open][hidden] { display: none; }
+.cx-tk-cost .cx-tk-hint { margin: 0; }
+
 @media (max-width: 991.98px) {
     .cx-tk-show__grid { grid-template-columns: 1fr; }
     .cx-tk-show__side { position: static; }
 }
 @media (max-width: 767.98px) {
+    .cx-tk-row2 { grid-template-columns: 1fr; }
+    .cx-tk__head-actions { width: 100%; }
+    .cx-tk__head-actions > * { flex: 1; }
+    .cx-tk__head-actions .cx-btn { width: 100%; justify-content: center; }
     .cx-tk__row { flex-wrap: wrap; padding: 14px; gap: 12px; }
     .cx-tk__av { width: 38px; height: 38px; border-radius: 12px; font-size: 13px; }
     .cx-tk__main { flex-basis: calc(100% - 50px); }
