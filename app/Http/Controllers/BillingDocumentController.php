@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Printable billing documents: invoice, receipt and tenant statement.
+ * Printable documents: invoice, receipt, tenant statement and lease agreement.
  * Shared by owners/team members (scoped to their portfolio) and tenants
  * (scoped to their own tenancy only).
  */
@@ -66,6 +66,26 @@ class BillingDocumentController extends Controller
                 __('Whole tenancy') => [$defaultFrom, Carbon::today()],
             ],
             'backUrl' => $this->isTenant() ? route('tenant.invoice.index') : route('owner.tenant.details', [$tenant->id, 'tab' => 'payment']),
+        ]);
+    }
+
+    public function lease($id)
+    {
+        $q = DB::table('lease_agreements')->whereNull('deleted_at')->where('id', $id);
+        if ($this->isTenant()) {
+            $q->whereIn('tenant_id', DB::table('tenants')->where('user_id', auth()->id())->pluck('id'));
+        } else {
+            $q->where('owner_user_id', getOwnerUserId());
+        }
+        $agreement = $q->first();
+        abort_if(!$agreement, 404);
+
+        return view('common.documents.lease', [
+            'doc' => 'lease',
+            'agreement' => $agreement,
+            'tenant' => $this->tenantRow($agreement->tenant_id),
+            'owner' => $this->ownerInfo($agreement->owner_user_id),
+            'backUrl' => $this->isTenant() ? route('tenant.document.index') : route('owner.lease-agreement.index', ['tenant' => $agreement->tenant_id]),
         ]);
     }
 

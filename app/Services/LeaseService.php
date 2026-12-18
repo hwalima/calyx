@@ -125,7 +125,7 @@ class LeaseService
             ->whereNull('move_out_date')->whereIn('lease_end_date', $dates)->get();
     }
 
-    private function firstUnbilledMonth(Tenant $tenant, Carbon $month): Carbon
+    public function firstUnbilledMonth(Tenant $tenant, Carbon $month): Carbon
     {
         $month = $month->copy()->max(Carbon::today()->startOfMonth());
         while (Invoice::where('tenant_id', $tenant->id)->where('month', $month->format('F'))->whereYear('created_at', $month->year)->exists()) {

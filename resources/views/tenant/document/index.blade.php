@@ -33,6 +33,23 @@
                         </div>
                         <!-- Documents Area Start -->
                         <div class="documents-page-area">
+                            @if ($leases->isNotEmpty())
+                                <div class="all-document-wrap bg-off-white theme-border radius-4 p-25 mb-25">
+                                    <h4 class="mb-15">{{ __('My lease') }}</h4>
+                                    @foreach ($leases as $lease)
+                                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 {{ $loop->last ? '' : 'pb-15 mb-15 border-bottom' }}">
+                                            <div>
+                                                <strong>{{ __('Lease agreement') }} {{ $lease->reference }}</strong>
+                                                <div class="font-13">{{ \Carbon\Carbon::parse($lease->start_date)->format('d M Y') }} – {{ \Carbon\Carbon::parse($lease->end_date)->format('d M Y') }} · {{ __('Rent :amount per month', ['amount' => cxMoney($lease->rent)]) }}</div>
+                                            </div>
+                                            <div class="d-flex gap-2">
+                                                <a href="{{ route('tenant.document.lease', $lease->id) }}" target="_blank" rel="noopener" class="theme-btn-outline">{{ __('View') }}</a>
+                                                <a href="{{ route('tenant.document.lease', [$lease->id, 'print' => 1]) }}" target="_blank" rel="noopener" class="theme-btn">{{ __('Download PDF') }}</a>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
                             @foreach ($kycConfigs->where('tenant_id', '!=', null) as $kycConfig)
                                 <div class="upload-nid-wrap radius-4 p-20 mb-25 alert alert-dismissible fade show"
                                     role="alert">

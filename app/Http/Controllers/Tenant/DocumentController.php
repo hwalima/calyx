@@ -25,6 +25,9 @@ class DocumentController extends Controller
         $data['pageTitle'] = __('All Documents');
         $data['kycVerifications'] = $this->kycVerificationService->getAllByTenantId(auth()->user()->tenant->id);
         $data['kycConfigs'] = $this->kycConfigService->getActiveByTenantId(auth()->user()->tenant->id);
+        $data['leases'] = \Illuminate\Support\Facades\DB::table('lease_agreements')->whereNull('deleted_at')
+            ->whereIn('tenant_id', \Illuminate\Support\Facades\DB::table('tenants')->where('user_id', auth()->id())->pluck('id'))
+            ->orderByDesc('start_date')->get(['id', 'reference', 'start_date', 'end_date', 'rent']);
         return view('tenant.document.index', $data);
     }
 
