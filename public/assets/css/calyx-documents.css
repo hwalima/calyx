@@ -153,11 +153,14 @@ a { color: var(--ochre); }
     .doc-table--ledger { display: block; overflow-x: auto; }
 }
 
-@page { size: A4; margin: 18mm 17mm 16mm; }
+/* The page margin lives on the sheet, repeated on every printed page, so it holds
+   whatever the browser's print dialog has under Margins (Chrome's "None" drops @page margins). */
+@page { size: A4; margin: 0; }
 @media print {
     body.doc-body { background: #fff; font-size: 12px; }
     .doc-toolbar, .doc-range { display: none !important; }
-    .doc-sheet { margin: 0; padding: 0; max-width: none; box-shadow: none; border-radius: 0; }
+    .doc-sheet { margin: 0; padding: 16mm 17mm 14mm; max-width: none; box-shadow: none; border-radius: 0;
+        -webkit-box-decoration-break: clone; box-decoration-break: clone; }
     .doc-table a { color: inherit; text-decoration: none; }
     .doc-table tr { break-inside: avoid; }
     .doc-totals__due, .doc-figures__due.is-owing { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
