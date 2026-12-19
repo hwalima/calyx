@@ -39,6 +39,12 @@ class DocumentOwner
             'signature' => !empty($o->sig_file) ? assetUrl($o->sig_folder . '/' . $o->sig_file) : null,
             'signatory' => $o->signatory_name ?? null ?: ($person ?: null),
             'signatory_title' => ($o->signatory_title ?? null) ?: null,
+            // The footer line comes from Settings > General, falling back to the owner's own details.
+            'footer' => implode(' · ', array_filter([
+                getOption('app_name') ?: ($o->print_name ?? null),
+                getOption('app_contact_number') ?: ($o->print_contact ?? null),
+                getOption('app_email') ?: ($o->email ?? null),
+            ])),
         ];
     }
 }

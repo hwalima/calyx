@@ -51,7 +51,7 @@
         @endunless
 
         <footer class="doc-foot">
-            <span>{{ $owner->name }}@if ($owner->contact) · {{ $owner->contact }}@endif @if ($owner->email) · {{ $owner->email }}@endif</span>
+            <span>{{ $owner->footer ?? $owner->name }}</span>
             <span>{{ __('Generated :d', ['d' => now()->format('d M Y H:i')]) }}</span>
         </footer>
     </main>
