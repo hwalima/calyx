@@ -28,7 +28,7 @@
                         <section class="cx-panel">
                             <div class="cx-panel__head">
                                 <div>
-                                    <h3 class="cx-panel__title">{{ __('Issue leases to all tenants') }}</h3>
+                                    <h3 class="cx-panel__title">{{ __('Issue :year leases to all tenants', ['year' => $year]) }}</h3>
                                     <p class="cx-panel__sub mb-0">
                                         {{ __('Each tenant gets a lease with their name, unit, rent, deposit and due date filled in. They can view and download it under Documents.') }}
                                     </p>
@@ -47,14 +47,23 @@
                                     <span class="iconify" data-icon="solar:document-add-linear"></span>{{ __('Issue leases') }}
                                 </button>
                                 <p class="small cx-muted mb-0 w-100">
-                                    {{ __(':n of :total active tenants already have a lease starting :date. Tenants who already have one are left as they are.', ['n' => $issuedForStart, 'total' => $rows->count(), 'date' => $start->format('d M Y')]) }}
+                                    {{ __(':n of :total active tenants already have a lease starting :date. Tenants who already have one are left as they are. No deposit is charged; to charge one, edit that tenant\'s lease and tick "Charge a deposit".', ['n' => $issuedForStart, 'total' => $activeCount, 'date' => $start->format('d M Y')]) }}
                                 </p>
                             </form>
                         </section>
 
                         <section class="cx-panel">
                             <div class="cx-panel__head">
-                                <h3 class="cx-panel__title">{{ __('Tenants') }} <span class="cx-count">{{ $rows->count() }}</span></h3>
+                                <h3 class="cx-panel__title">{{ __(':year leases', ['year' => $year]) }} <span class="cx-count">{{ $rows->whereNotNull('agreement_id')->count() }}/{{ $rows->count() }}</span></h3>
+                                <form method="get" action="{{ route('owner.lease-agreement.index') }}" class="d-flex align-items-center gap-2">
+                                    <label class="small cx-muted mb-0" for="cxLeaseYear">{{ __('Leases starting in') }}</label>
+                                    <select class="form-select form-select-sm w-auto" id="cxLeaseYear" name="year" onchange="this.form.submit()">
+                                        @foreach ($years as $y)
+                                            <option value="{{ $y }}" @selected($year === $y)>{{ $y }}</option>
+                                        @endforeach
+                                    </select>
+                                    <noscript><button type="submit" class="cx-btn cx-btn--ghost cx-btn--sm">{{ __('Show') }}</button></noscript>
+                                </form>
                             </div>
                             @if ($rows->isEmpty())
                                 <div class="cx-empty"><span class="iconify" data-icon="solar:document-text-bold-duotone"></span>
@@ -68,13 +77,15 @@
                                                 <th>{{ __('Unit') }}</th>
                                                 <th>{{ __('Lease') }}</th>
                                                 <th class="text-end">{{ __('Rent') }}</th>
+                                                <th class="text-end">{{ __('Deposit') }}</th>
                                                 <th class="text-end">{{ __('Actions') }}</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             @foreach ($rows as $r)
                                                 <tr id="tenant-{{ $r->id }}" @if ($focus === (int) $r->id) class="cx-row-focus" style="background: var(--cx-amber-50, #fff7e6)" @endif>
-                                                    <td><a href="{{ route('owner.tenant.details', [$r->id, 'tab' => 'profile']) }}">{{ $r->name }}</a></td>
+                                                    <td><a href="{{ route('owner.tenant.details', [$r->id, 'tab' => 'profile']) }}">{{ $r->name }}</a>
+                                                        @unless ($r->is_active)<div class="small cx-muted">{{ __('Moved out') }}</div>@endunless</td>
                                                     <td>{{ $r->unit_name }} <span class="cx-muted">· {{ $r->property_name }}</span></td>
                                                     <td>
                                                         @if ($r->agreement_id)
@@ -86,16 +97,27 @@
                                                     </td>
                                                     <td class="text-end">{{ cxMoney($r->agreement_id ? $r->rent : $r->general_rent) }}</td>
                                                     <td class="text-end">
+                                                        @if ($r->agreement_id && (float) $r->deposit > 0)
+                                                            {{ cxMoney($r->deposit) }}
+                                                        @elseif ($r->agreement_id)
+                                                            <span class="cx-muted">{{ __('None') }}</span>
+                                                        @else
+                                                            <span class="cx-muted">—</span>
+                                                        @endif
+                                                    </td>
+                                                    <td class="text-end">
                                                         <div class="d-inline-flex gap-2">
                                                             @if ($r->agreement_id)
                                                                 <a class="cx-btn cx-btn--ghost cx-btn--sm" href="{{ route('owner.lease-agreement.print', $r->agreement_id) }}" target="_blank" rel="noopener">
                                                                     <span class="iconify" data-icon="solar:file-download-linear"></span>{{ __('View / PDF') }}</a>
+                                                            @endif
+                                                            @if ($r->agreement_id && $r->is_active)
                                                                 <button type="button" class="cx-btn cx-btn--ghost cx-btn--sm" data-lease-edit
                                                                         data-tenant="{{ $r->id }}" data-name="{{ $r->name }}"
-                                                                        data-terms="{{ json_encode(['start_date' => $r->start_date, 'end_date' => $r->end_date, 'rent' => (float) $r->rent, 'deposit' => (float) $r->deposit, 'due_day' => (int) $r->due_day, 'late_fee' => (float) $r->late_fee, 'late_fee_type' => (int) $r->late_fee_type, 'occupants' => $r->occupants, 'utilities' => $r->utilities, 'extra_terms' => $r->extra_terms]) }}">
+                                                                        data-terms="{{ json_encode(['start_date' => $r->start_date, 'end_date' => $r->end_date, 'rent' => (float) $r->rent, 'charge_deposit' => (float) $r->deposit > 0, 'deposit' => (float) $r->deposit > 0 ? (float) $r->deposit : null, 'due_day' => (int) $r->due_day, 'late_fee' => (float) $r->late_fee, 'late_fee_type' => (int) $r->late_fee_type, 'occupants' => $r->occupants, 'utilities' => $r->utilities, 'extra_terms' => $r->extra_terms]) }}">
                                                                     {{ __('Edit') }}</button>
                                                                 <button type="button" class="cx-btn cx-btn--ghost cx-btn--sm" data-lease-withdraw="{{ $r->agreement_id }}" data-ref="{{ $r->reference }}">{{ __('Withdraw') }}</button>
-                                                            @else
+                                                            @elseif ($r->is_active)
                                                                 <button type="button" class="cx-btn cx-btn--primary cx-btn--sm" data-lease-edit data-tenant="{{ $r->id }}" data-name="{{ $r->name }}">{{ __('Issue lease') }}</button>
                                                             @endif
                                                         </div>
@@ -108,7 +130,7 @@
                             @endif
                         </section>
                         <p class="small cx-muted">
-                            {{ __('Saving a lease also sets the tenant\'s lease dates, deposit and due day. If the lease rent differs, it is billed from the first month not billed yet.') }}
+                            {{ __('Saving a lease also sets the tenant\'s lease dates, deposit and due day. If the lease rent differs, it is billed from the first month not billed yet. Changing the tenant\'s rent later (on the tenant or when renewing) updates the lease too.') }}
                         </p>
                     </div>
                 </div>
@@ -141,8 +163,12 @@
                             <input type="number" class="form-control" id="cxLRent" name="rent" step="0.01" min="0.01" required>
                         </div>
                         <div class="col-sm-4">
-                            <label class="label-text-title color-heading font-medium mb-2" for="cxLDeposit">{{ __('Deposit') }}</label>
-                            <input type="number" class="form-control" id="cxLDeposit" name="deposit" step="0.01" min="0">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="cxLChargeDep" name="charge_deposit" value="1">
+                                <label class="form-check-label label-text-title color-heading font-medium" for="cxLChargeDep">{{ __('Charge a deposit') }}</label>
+                            </div>
+                            <input type="number" class="form-control" id="cxLDeposit" name="deposit" step="0.01" min="0.01" disabled
+                                   aria-label="{{ __('Deposit amount') }}" placeholder="{{ __('No deposit') }}" aria-describedby="cxLDepHelp">
                         </div>
                         <div class="col-sm-4">
                             <label class="label-text-title color-heading font-medium mb-2" for="cxLDue">{{ __('Rent due on day') }}</label>
@@ -173,6 +199,7 @@
                                       placeholder="{{ __('e.g. One small dog allowed. Parking bay 12 included.') }}"></textarea>
                         </div>
                     </div>
+                    <p class="small cx-muted mt-3 mb-0" id="cxLDepHelp">{{ __('Ticked: the tenant is invoiced for the deposit once and the lease has a deposit clause. Not ticked: no deposit is charged and the clause is left out.') }}</p>
                     <p class="text-danger small mt-3 mb-0" data-lease-error role="alert" hidden></p>
                 </div>
                 <div class="modal-footer justify-content-end gap-2">
@@ -238,17 +265,28 @@
     var form = document.getElementById('cxLeaseForm');
     var err = form.querySelector('[data-lease-error]');
     var tenantId = null;
+    var depOn = document.getElementById('cxLChargeDep');
+    var depAmt = document.getElementById('cxLDeposit');
+    function syncDeposit() {
+        depAmt.disabled = !depOn.checked;
+        depAmt.required = depOn.checked;
+        depAmt.placeholder = depOn.checked ? '' : @json(__('No deposit'));
+    }
+    depOn.addEventListener('change', function () { syncDeposit(); if (depOn.checked) depAmt.focus(); });
     function fill(terms) {
         Object.keys(terms).forEach(function (k) {
             var el = form.elements[k];
-            if (el) el.value = terms[k] === null || terms[k] === undefined ? '' : terms[k];
+            if (!el) return;
+            if (el.type === 'checkbox') el.checked = !!terms[k];
+            else el.value = terms[k] === null || terms[k] === undefined ? '' : terms[k];
         });
+        syncDeposit();
     }
     document.addEventListener('click', function (e) {
         var b = e.target.closest('[data-lease-edit]');
         if (!b) return;
         tenantId = b.dataset.tenant;
-        form.reset(); err.hidden = true;
+        form.reset(); syncDeposit(); err.hidden = true;
         modalEl.querySelector('[data-lease-name]').textContent = b.dataset.name;
         if (b.dataset.terms) {
             fill(JSON.parse(b.dataset.terms)); modal && modal.show();

@@ -21,14 +21,22 @@ class LeaseAgreementController extends Controller
 
     public function index(Request $request)
     {
-        $start = $this->defaultStart();
-        $rows = $this->agreements->rows((int) getOwnerUserId());
+        $ownerId = (int) getOwnerUserId();
+        $default = $this->defaultStart();
+        $years = $this->agreements->years($ownerId, $default->year);
+        $year = in_array((int) $request->year, $years, true) ? (int) $request->year : $default->year;
+        // Issuing on this page uses the year being looked at: 1 Jan to 31 Dec.
+        $start = $year === $default->year ? $default : Carbon::create($year, 1, 1)->startOfDay();
+        $rows = $this->agreements->rows($ownerId, $year);
 
         return view('owner.tenants.lease-agreements', [
             'pageTitle' => __('Lease agreements'),
             'rows' => $rows,
+            'year' => $year,
+            'years' => $years,
             'start' => $start,
             'end' => $start->copy()->addYear()->subDay(),
+            'activeCount' => $rows->where('is_active', true)->count(),
             'issuedForStart' => $rows->filter(fn ($r) => $r->start_date === $start->toDateString())->count(),
             'focus' => (int) $request->tenant,
             'navTenantMMShowClass' => 'mm-show',
@@ -50,7 +58,8 @@ class LeaseAgreementController extends Controller
             'start_date' => 'required|date',
             'end_date' => 'required|date|after:start_date',
             'rent' => 'required|numeric|min:0.01|max:99999999',
-            'deposit' => 'nullable|numeric|min:0|max:99999999',
+            'charge_deposit' => 'nullable|boolean',
+            'deposit' => 'nullable|required_if:charge_deposit,1|numeric|min:0|max:99999999',
             'due_day' => 'required|integer|min:1|max:28',
             'late_fee' => 'nullable|numeric|min:0|max:99999999',
             'late_fee_type' => 'nullable|in:' . TYPE_FIXED . ',' . TYPE_PERCENTAGE,
@@ -59,6 +68,7 @@ class LeaseAgreementController extends Controller
             'extra_terms' => 'nullable|string|max:' . LeaseAgreementService::MAX_EXTRA,
         ], [
             'end_date.after' => __('The lease must end after it starts.'),
+            'deposit.required_if' => __('Enter the deposit amount, or untick "Charge a deposit".'),
         ]);
         if ((int) ($data['late_fee_type'] ?? TYPE_FIXED) === TYPE_PERCENTAGE && (float) ($data['late_fee'] ?? 0) > 100) {
             return $this->error([], __('A late fee percentage cannot be more than 100.'));

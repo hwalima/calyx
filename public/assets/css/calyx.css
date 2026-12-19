@@ -161,8 +161,10 @@ body {
     color: var(--cx-text);
     background-color: var(--cx-bg);
     -webkit-font-smoothing: antialiased;
-    font-feature-settings: "tnum" 1;
 }
+/* Tabular figures only where numbers line up: in Schibsted Grotesk "tnum" also
+   widens commas and full stops, which spaces out ordinary text ("name , unit"). */
+.text-end, td.text-right, .cx-num, input[type="number"] { font-variant-numeric: tabular-nums; }
 
 h1, h2, h3, h4, h5, h6,
 .h1, .h2, .h3, .h4, .h5, .h6 {

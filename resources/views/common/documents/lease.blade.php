@@ -46,7 +46,7 @@
         <div><dt>{{ __('Premises') }}</dt><dd>{{ $premises ?: '—' }}@if (!empty($tenant->property_address))<br><span class="doc-lease-sub">{{ $tenant->property_address }}</span>@endif</dd></div>
         <div><dt>{{ __('Lease period') }}</dt><dd>{{ $start->format('j F Y') }} {{ __('to') }} {{ $end->format('j F Y') }} ({{ trans_choice('{1} 1 month|[2,*] :count months', $months, ['count' => $months]) }})</dd></div>
         <div><dt>{{ __('Monthly rent') }}</dt><dd>{{ cxMoney($a->rent) }}, {{ __('due on or before the :day of each month', ['day' => $ordinal((int) $a->due_day)]) }}</dd></div>
-        <div><dt>{{ __('Deposit') }}</dt><dd>{{ (float) $a->deposit > 0 ? cxMoney($a->deposit) : __('None') }}</dd></div>
+        <div><dt>{{ __('Deposit') }}</dt><dd>{{ (float) $a->deposit > 0 ? cxMoney($a->deposit) : __('No deposit') }}</dd></div>
         <div><dt>{{ __('Occupants') }}</dt><dd>{{ $a->occupants ?: $name }}</dd></div>
         <div><dt>{{ __('Late fee') }}</dt><dd>{{ $lateFee ?: __('None') }}</dd></div>
     </dl>
@@ -69,15 +69,13 @@
             @endif
             <p>{{ __('The rent cannot be increased during the fixed term. Any increase on renewal must be given in writing at least one calendar month before it starts. The Landlord gives the Tenant a written receipt or statement for every payment; the Tenant can also see these in the Calyx tenant portal.') }}</p>
         </li>
+        @if ((float) $a->deposit > 0)
         <li>
             <h3>{{ __('Deposit') }}</h3>
-            @if ((float) $a->deposit > 0)
-                <p>{{ __('Before moving in, the Tenant pays a deposit of :deposit. The Landlord keeps the deposit in an interest-bearing account, and the interest belongs to the Tenant. The Tenant may ask at any time for written proof of the interest earned.', ['deposit' => cxMoney($a->deposit)]) }}</p>
-            @else
-                <p>{{ __('No deposit is payable under this lease. If a deposit is agreed later, it will be held in an interest-bearing account on the terms below.') }}</p>
-            @endif
+            <p>{{ __('Before moving in, the Tenant pays a deposit of :deposit. The Landlord keeps the deposit in an interest-bearing account, and the interest belongs to the Tenant. The Tenant may ask at any time for written proof of the interest earned.', ['deposit' => cxMoney($a->deposit)]) }}</p>
             <p>{{ __('When the lease ends, the Landlord may use the deposit and interest to pay rent or other amounts the Tenant still owes, and the reasonable cost of repairing damage to the premises beyond fair wear and tear. If nothing is owed, the deposit and interest are refunded in full within 7 days of the end of the lease. If amounts are deducted, the balance is refunded within 14 days of the Tenant handing back the premises, together with the receipts or quotes for the deductions. If the Landlord does not attend the outgoing inspection, the full deposit and interest are refunded within 14 days.') }}</p>
         </li>
+        @endif
         <li>
             <h3>{{ __('Inspections') }}</h3>
             <p>{{ __('Before the Tenant moves in, the Landlord and the Tenant inspect the premises together and record any defects or damage in writing; that list forms part of this lease. Within 3 days before the Tenant moves out, they inspect the premises together again to agree on any damage caused during the lease.') }}</p>
@@ -153,7 +151,7 @@
         @endif
     </ol>
 
-    <p class="doc-lease-intro">{{ __('This lease comes into effect once signed by both parties.') }}</p>
+    <p class="doc-lease-intro doc-lease-close">{{ __('This lease comes into effect once signed by both parties.') }}</p>
 
     <section class="doc-sign" aria-label="{{ __('Signatures') }}">
         @foreach ([[__('Landlord or authorised agent'), $owner->name], [__('Tenant'), $name]] as [$role, $who])

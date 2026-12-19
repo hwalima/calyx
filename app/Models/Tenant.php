@@ -11,6 +11,16 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Tenant extends Model
 {
     use HasFactory, SoftDeletes;
+
+    protected static function booted()
+    {
+        // A rent change anywhere (tenant edit, renewal, billing) carries into the tenant's lease agreement.
+        static::saved(function (Tenant $tenant) {
+            if ($tenant->wasChanged(['general_rent', 'next_rent', 'next_rent_from'])) {
+                app(\App\Services\LeaseAgreementService::class)->followRent($tenant);
+            }
+        });
+    }
     /**
      * Get the user associated with the Tenant
      *

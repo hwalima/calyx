@@ -22,8 +22,11 @@ html { -webkit-text-size-adjust: 100%; }
 body.doc-body {
     margin: 0; background: var(--paper); color: var(--text);
     font: 14px/1.5 "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
-    font-variant-numeric: tabular-nums;
 }
+/* Tabular figures only where numbers line up in columns: in Schibsted Grotesk
+   they also widen commas and full stops, which spaces out running text. */
+.doc-table .num, .doc-table tfoot, .doc-totals dd, .doc-figures strong,
+.doc-ageing dd, .doc-receipt-hero__amount { font-variant-numeric: tabular-nums; }
 a { color: var(--ochre); }
 .iconify { width: 1.15em; height: 1.15em; flex: none; }
 
@@ -150,7 +153,7 @@ a { color: var(--ochre); }
     .doc-table--ledger { display: block; overflow-x: auto; }
 }
 
-@page { size: A4; margin: 14mm 12mm; }
+@page { size: A4; margin: 18mm 17mm 16mm; }
 @media print {
     body.doc-body { background: #fff; font-size: 12px; }
     .doc-toolbar, .doc-range { display: none !important; }
@@ -179,23 +182,32 @@ a { color: var(--ochre); }
 }
 
 /* Lease agreement */
-.doc-lease-key { padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: #fafbfd; }
+.doc-body--lease .doc-sheet { line-height: 1.55; }
+.doc-lease-key { padding: 18px 22px; border: 1px solid var(--line); border-radius: 12px; background: #fafbfd; }
 .doc-lease-sub { font-weight: 400; color: var(--muted); }
-.doc-lease-intro { margin: 18px 0 0; font-size: 13.5px; }
+.doc-lease-intro { margin: 22px 0 0; font-size: 13.5px; }
 .doc-lease { counter-reset: clause; list-style: none; margin: 10px 0 0; padding: 0; font-size: 13.5px; }
-.doc-lease > li { counter-increment: clause; position: relative; padding: 12px 0 2px 34px; border-top: 1px solid var(--line); }
-.doc-lease > li::before { content: counter(clause) "."; position: absolute; left: 0; top: 12px; font-weight: 800; color: var(--ink); }
-.doc-lease h3 { margin: 0 0 4px; font-size: 14px; color: var(--ink); font-weight: 700; }
+.doc-lease { margin-top: 16px; }
+.doc-lease > li { counter-increment: clause; position: relative; padding: 14px 0 6px 36px; border-top: 1px solid var(--line); }
+.doc-lease > li::before { content: counter(clause) "."; position: absolute; left: 0; top: 14px; font-size: 14px; line-height: 1.4; font-weight: 800; color: var(--ink); }
+.doc-lease h3 { margin: 0 0 6px; font-size: 14px; line-height: 1.4; color: var(--ink); font-weight: 700; }
+.doc-lease-close { margin-top: 26px; }
 .doc-lease p { margin: 0 0 8px; }
 .doc-lease-extra { white-space: pre-line; }
-.doc-sign { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; margin-top: 34px; }
+.doc-sign { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; margin-top: 40px; }
 .doc-sign__block { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; color: var(--muted); }
 .doc-sign__block strong { color: var(--ink); font-size: 13px; }
 .doc-sign__line { height: 44px; border-bottom: 1px solid var(--ink); margin-bottom: 6px; }
 .doc-sign__line--witness { height: 34px; margin-top: 14px; }
 @media (max-width: 720px) { .doc-sign { grid-template-columns: 1fr; } }
 @media print {
-    .doc-lease > li { break-inside: avoid; }
+    .doc-body--lease { font-size: 12px; }
+    .doc-lease, .doc-lease-intro { font-size: 12px; }
+    .doc-lease > li { break-inside: avoid; padding-top: 10px; }
+    .doc-lease > li::before { top: 10px; font-size: 12.5px; }
+    .doc-lease h3 { font-size: 12.5px; break-after: avoid; }
+    .doc-lease-close { break-after: avoid; }
+    .doc-lease-key { padding: 14px 18px; }
     .doc-sign { break-inside: avoid; }
     .doc-lease-key { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
