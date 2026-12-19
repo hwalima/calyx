@@ -38,7 +38,7 @@ class DocumentOwner
             'logo' => !empty($o->file_name) ? assetUrl($o->folder_name . '/' . $o->file_name) : getSettingImage('app_logo'),
             'signature' => !empty($o->sig_file) ? assetUrl($o->sig_folder . '/' . $o->sig_file) : null,
             'signatory' => $o->signatory_name ?? null ?: ($person ?: null),
-            'signatory_title' => $o->signatory_title ?? null ?: __('Landlord / authorised agent'),
+            'signatory_title' => ($o->signatory_title ?? null) ?: null,
         ];
     }
 }

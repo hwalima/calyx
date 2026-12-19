@@ -286,7 +286,7 @@
                                                                 <div class="col-md-6 mb-25">
                                                                     <label class="label-text-title color-heading font-medium mb-2" for="cxSigTitle">{{ __('Capacity') }}</label>
                                                                     <input type="text" class="form-control" id="cxSigTitle" name="signatory_title" maxlength="120"
-                                                                           value="{{ $owner->signatory_title }}" placeholder="{{ __('Landlord / authorised agent') }}">
+                                                                           value="{{ $owner->signatory_title }}" placeholder="{{ __('e.g. Property administrator') }}">
                                                                 </div>
                                                             </div>
                                                         </div>

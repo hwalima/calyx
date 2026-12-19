@@ -249,3 +249,8 @@ a { color: var(--ochre); }
     .doc-notice-quote { -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; }
     .doc-notice-close { break-after: avoid; }
 }
+.doc-sig__signer { color: var(--ink); }
+/* Both signing columns end with the witness line on the same level. */
+.doc-sign__block .doc-sig { margin-bottom: 14px; }
+.doc-sign__block .doc-sign__line--witness { margin-top: auto !important; }
+@media print { .doc-sign__block .doc-sig { margin-bottom: 8px; } }
