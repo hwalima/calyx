@@ -154,15 +154,23 @@
     <p class="doc-lease-intro doc-lease-close">{{ __('This lease comes into effect once signed by both parties.') }}</p>
 
     <section class="doc-sign" aria-label="{{ __('Signatures') }}">
-        @foreach ([[__('Landlord or authorised agent'), $owner->name], [__('Tenant'), $name]] as [$role, $who])
-            <div class="doc-sign__block">
-                <div class="doc-sign__line"></div>
-                <strong>{{ $role }}</strong>
-                <span>{{ $who }}</span>
+        <div class="doc-sign__block">
+            @include('common.documents.partials.signature', [
+                'role' => __('Landlord or authorised agent'),
+                'date' => \Carbon\Carbon::parse($a->created_at),
+            ])
+            <div class="doc-sign__line doc-sign__line--witness"></div>
+            <span>{{ __('Witness') }}</span>
+        </div>
+        <div class="doc-sign__block">
+            <div class="doc-sig">
+                <div class="doc-sig__mark"></div>
+                <strong>{{ __('Tenant') }}</strong>
+                <span>{{ $name }}</span>
                 <span>{{ __('Signed at') }} ____________________ {{ __('on') }} ______________</span>
-                <div class="doc-sign__line doc-sign__line--witness"></div>
-                <span>{{ __('Witness') }}</span>
             </div>
-        @endforeach
+            <div class="doc-sign__line doc-sign__line--witness"></div>
+            <span>{{ __('Witness') }}</span>
+        </div>
     </section>
 @endsection

@@ -89,6 +89,28 @@ class BillingDocumentController extends Controller
         ]);
     }
 
+    public function notice($id)
+    {
+        $q = DB::table('tenant_notices')->whereNull('deleted_at')->where('id', $id);
+        if ($this->isTenant()) {
+            $q->whereIn('tenant_id', DB::table('tenants')->where('user_id', auth()->id())->pluck('id'));
+        } else {
+            $q->where('owner_user_id', getOwnerUserId());
+        }
+        $notice = $q->first();
+        abort_if(!$notice, 404);
+
+        return view('common.documents.notice', [
+            'doc' => 'notice',
+            'notice' => $notice,
+            'previous' => $notice->previous_notice_id ? DB::table('tenant_notices')->find($notice->previous_notice_id) : null,
+            'lease' => $notice->lease_agreement_id ? DB::table('lease_agreements')->find($notice->lease_agreement_id) : null,
+            'tenant' => $this->tenantRow($notice->tenant_id),
+            'owner' => $this->ownerInfo($notice->owner_user_id),
+            'backUrl' => $this->isTenant() ? route('tenant.document.index') : route('owner.notices.index'),
+        ]);
+    }
+
     private function invoiceData($invoice): array
     {
         $tenant = $this->tenantRow($invoice->tenant_id);
@@ -191,21 +213,8 @@ class BillingDocumentController extends Controller
             ])->first();
     }
 
-    private function ownerInfo($ownerUserId)
+    private function ownerInfo($ownerUserId): object
     {
-        $o = DB::table('owners')
-            ->leftJoin('file_managers', 'owners.logo_id', '=', 'file_managers.id')
-            ->leftJoin('users', 'users.id', '=', 'owners.user_id')
-            ->where('owners.user_id', $ownerUserId)
-            ->select(['owners.print_name', 'owners.print_address', 'owners.print_contact', 'file_managers.folder_name',
-                'file_managers.file_name', 'users.first_name', 'users.last_name', 'users.email', 'users.contact_number'])
-            ->first();
-        return (object) [
-            'name' => $o->print_name ?? null ?: getOption('app_name'),
-            'address' => $o->print_address ?? null ?: getOption('app_location'),
-            'contact' => $o->print_contact ?? null ?: getOption('app_contact_number'),
-            'email' => $o->email ?? null,
-            'logo' => !empty($o->file_name) ? assetUrl($o->folder_name . '/' . $o->file_name) : getSettingImage('app_logo'),
-        ];
+        return \App\Support\DocumentOwner::info((int) $ownerUserId);
     }
 }

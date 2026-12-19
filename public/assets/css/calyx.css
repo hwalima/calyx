@@ -1791,3 +1791,23 @@ html[data-theme="dark"] .cx-ucard__let-edit { color: #4cc38a; }
 #progressbar.cx-stepper-jump li[data-step]:focus-visible .form-stepper-nav-icon { box-shadow: var(--cx-focus); }
 #progressbar li.is-current .form-stepper-nav-icon { box-shadow: 0 0 0 3px var(--cx-amber); }
 #progressbar li.is-current > span:last-child { font-weight: 700; }
+
+/* Profile: document signature */
+.cx-sig-current { display: flex; align-items: center; justify-content: center; min-height: 120px; padding: 14px; border: 1px dashed var(--cx-line); border-radius: 12px; background: #fff; }
+.cx-sig-current img { max-width: 100%; max-height: 110px; object-fit: contain; mix-blend-mode: multiply; }
+.cx-sig-tabs { display: inline-flex; gap: 4px; padding: 3px; margin-bottom: 12px; border: 1px solid var(--cx-line); border-radius: 999px; }
+.cx-sig-tabs button { padding: 5px 14px; border: 0; border-radius: 999px; background: transparent; color: var(--cx-text); font-weight: 600; font-size: 13px; }
+.cx-sig-tabs button.is-on { background: var(--cx-heading); color: #fff; }
+.cx-sig-pad { display: block; width: 100%; height: auto; aspect-ratio: 560 / 180; border: 1px solid var(--cx-line); border-radius: 12px; background: #fff; touch-action: none; cursor: crosshair; }
+html[data-theme="dark"] .cx-sig-current, html[data-theme="dark"] .cx-sig-pad { background: #fff; }
+
+/* Tenant notices page */
+.cx-notice-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.cx-notice-steps li { position: relative; padding: 12px 14px 12px 46px; border: 1px solid var(--cx-line); border-radius: 12px; font-size: 13px; counter-increment: step; }
+.cx-notice-steps li::before { content: counter(step); position: absolute; left: 14px; top: 12px; width: 22px; height: 22px; border-radius: 50%; background: var(--cx-heading); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.cx-notice-steps strong { display: block; color: var(--cx-heading); }
+.cx-notice-steps span { color: var(--cx-muted, #5e6378); }
+.cx-notice-owed { font-size: 13px; color: var(--cx-muted, #5e6378); margin-top: -6px; }
+@media (max-width: 900px) { .cx-notice-steps { grid-template-columns: 1fr; } }
+.cx-notice-table td, .cx-notice-table th { white-space: nowrap; }
+.cx-notice-table td:first-child, .cx-notice-table td:nth-child(2) { white-space: normal; min-width: 190px; }

@@ -40,6 +40,16 @@
 
         @yield('body')
 
+        {{-- Every document is signed by the owner, except reports (internal), leases and notices (their own signing block). --}}
+        @unless (in_array($doc, ['report', 'lease', 'notice'], true))
+            <section class="doc-signoff" aria-label="{{ __('Signature') }}">
+                @include('common.documents.partials.signature', [
+                    'role' => __('Issued by'),
+                    'date' => $doc === 'receipt' ? ($paidAt ?? null) : ($doc === 'statement' ? now() : ($issued ?? null)),
+                ])
+            </section>
+        @endunless
+
         <footer class="doc-foot">
             <span>{{ $owner->name }}@if ($owner->contact) · {{ $owner->contact }}@endif @if ($owner->email) · {{ $owner->email }}@endif</span>
             <span>{{ __('Generated :d', ['d' => now()->format('d M Y H:i')]) }}</span>

@@ -240,7 +240,7 @@
     function confirmBox(title, text, yes) {
         if (!window.Swal) return Promise.resolve(window.confirm(title + '\n\n' + text));
         return Swal.fire({ title: title, text: text, icon: 'question', showCancelButton: true, confirmButtonText: yes, cancelButtonText: t.no })
-            .then(function (r) { return r.isConfirmed; });
+            .then(function (r) { return !!(r.isConfirmed || r.value); }); // SweetAlert2 v9 reports value, v10+ isConfirmed
     }
     function toast(ok, msg) { if (window.toastr) toastr[ok ? 'success' : 'error'](msg); else alert(msg); }
     function url(name, id) { return root.dataset[name].replace('@', id); }

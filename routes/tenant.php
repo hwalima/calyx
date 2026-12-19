@@ -35,6 +35,7 @@ Route::group(['prefix' => 'tenant', 'as' => 'tenant.', 'middleware' => ['auth', 
         Route::get('get-config-info', [DocumentController::class, 'getConfigInfo'])->name('get.config.info'); // ajax
         Route::delete('delete/{id}', [DocumentController::class, 'delete'])->name('delete');
         Route::get('lease/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'lease'])->name('lease');
+        Route::get('notice/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'notice'])->name('notice');
     });
 
 

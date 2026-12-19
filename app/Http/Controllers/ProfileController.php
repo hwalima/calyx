@@ -24,8 +24,12 @@ class ProfileController extends Controller
             $data['owner'] = Owner::query()
                 ->leftJoin('file_managers', 'owners.logo_id', '=', 'file_managers.id')
                 ->where('user_id', auth()->id())
-                ->select(['owners.print_name', 'owners.print_address', 'owners.print_contact', 'file_managers.folder_name', 'file_managers.file_name'])
+                ->select(['owners.print_name', 'owners.print_address', 'owners.print_contact', 'owners.signatory_name', 'owners.signatory_title',
+                    'file_managers.folder_name', 'file_managers.file_name'])
                 ->first();
+            if (auth()->user()->role == USER_ROLE_OWNER) {
+                $data['documentOwner'] = \App\Support\DocumentOwner::info((int) auth()->id());
+            }
         }
 
         if (auth()->user()->role == USER_ROLE_TENANT) {
@@ -43,6 +47,14 @@ class ProfileController extends Controller
             'last_name' => 'required|max:191',
             'email' => 'required|email|max:191|unique:users,email,' . $authId,
             'contact_number' => 'bail|numeric|unique:users,contact_number,' . $authId,
+            'signature' => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
+            'signature_drawn' => 'nullable|string|max:1500000',
+            'signatory_name' => 'nullable|string|max:120',
+            'signatory_title' => 'nullable|string|max:120',
+        ], [
+            'signature.image' => __('The signature must be a PNG or JPG picture.'),
+            'signature.mimes' => __('The signature must be a PNG or JPG picture.'),
+            'signature.max' => __('The signature picture must be smaller than 2 MB.'),
         ]);
 
         try {
@@ -84,6 +96,8 @@ class ProfileController extends Controller
                         throw new Exception($upload['message']);
                     }
                 }
+
+                $this->saveSignature($request, $owner);
             }
             if (auth()->user()->role == USER_ROLE_TENANT) {
                 $tenant = Tenant::where('user_id', auth()->id())->first();
@@ -127,12 +141,65 @@ class ProfileController extends Controller
                 }
             }
             DB::commit();
+            $this->staleSignature?->removeFile();
         } catch (\Exception $e) {
             DB::rollback();
-            return redirect()->back()->with('success', $e->getMessage());
+            return redirect()->back()->with('error', $e->getMessage());
         }
 
         return redirect()->back()->with('success', __('Updated Successfully'));
+    }
+
+    /**
+     * The owner's signature for documents: an uploaded picture, one drawn on
+     * the profile page (sent as a PNG data URL), or removed.
+     */
+    private ?FileManager $staleSignature = null;
+
+    private function saveSignature(Request $request, Owner $owner): void
+    {
+        $owner->signatory_name = trim((string) $request->signatory_name) ?: null;
+        $owner->signatory_title = trim((string) $request->signatory_title) ?: null;
+
+        $file = $request->file('signature');
+        $tmp = null;
+        if (!$file && $request->filled('signature_drawn')) {
+            if (!preg_match('#^data:image/png;base64,([A-Za-z0-9+/=]+)$#', $request->signature_drawn, $m)) {
+                throw new Exception(__('The drawn signature could not be read. Please draw it again.'));
+            }
+            $png = base64_decode($m[1], true);
+            if ($png === false || strncmp($png, "\x89PNG\r\n\x1a\n", 8) !== 0) {
+                throw new Exception(__('The drawn signature could not be read. Please draw it again.'));
+            }
+            $tmp = tempnam(sys_get_temp_dir(), 'sig');
+            file_put_contents($tmp, $png);
+            $file = new \Illuminate\Http\UploadedFile($tmp, 'signature.png', 'image/png', null, true);
+        }
+
+        try {
+            $old = $owner->signature_id ? FileManager::find($owner->signature_id) : null;
+            if ($file) {
+                $upload = (new FileManager())->upload('Signature', $file);
+                if (!$upload['status']) {
+                    throw new Exception($upload['message']);
+                }
+                $upload['file']->origin_id = $owner->id;
+                $upload['file']->origin_type = 'App\Models\Owner';
+                $upload['file']->save();
+                $owner->signature_id = $upload['file']->id;
+            } elseif ($request->boolean('remove_signature')) {
+                $owner->signature_id = null;
+            }
+            if ($old && (int) $old->id !== (int) $owner->signature_id) {
+                $old->delete();
+                $this->staleSignature = $old; // its file goes once the save has committed
+            }
+            $owner->save();
+        } finally {
+            if ($tmp && is_file($tmp)) {
+                @unlink($tmp);
+            }
+        }
     }
 
     public function changePassword()

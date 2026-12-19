@@ -243,21 +243,9 @@ abstract class BaseMaintenanceController extends Controller
         return implode(' · ', array_filter($parts));
     }
 
-    private function ownerInfo(int $ownerUserId): object
+    private function ownerInfo($ownerUserId): object
     {
-        $o = DB::table('owners')
-            ->leftJoin('file_managers', 'owners.logo_id', '=', 'file_managers.id')
-            ->leftJoin('users', 'users.id', '=', 'owners.user_id')
-            ->where('owners.user_id', $ownerUserId)
-            ->select(['owners.print_name', 'owners.print_address', 'owners.print_contact', 'file_managers.folder_name', 'file_managers.file_name', 'users.email'])
-            ->first();
-        return (object) [
-            'name' => $o->print_name ?? null ?: getOption('app_name'),
-            'address' => $o->print_address ?? null ?: getOption('app_location'),
-            'contact' => $o->print_contact ?? null ?: getOption('app_contact_number'),
-            'email' => $o->email ?? null,
-            'logo' => !empty($o->file_name) ? assetUrl($o->folder_name . '/' . $o->file_name) : getSettingImage('app_logo'),
-        ];
+        return \App\Support\DocumentOwner::info((int) $ownerUserId);
     }
 
     /* ------------------------------------------------------------------ old addresses */

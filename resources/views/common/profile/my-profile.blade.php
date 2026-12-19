@@ -232,6 +232,65 @@
                                                             </div>
                                                         </div>
                                                     </div>
+                                                    <div class="settings-inner-box bg-white theme-border radius-4 mb-25" id="signature">
+                                                        <div class="settings-inner-box-fields pb-0">
+                                                            <div class="settings-inner-box-title border-bottom p-20">
+                                                                <h4>{{ __('Signature') }}</h4>
+                                                                <p class="cx-muted small mb-0 mt-1">{{ __('Your leases, invoices, receipts, statements and notices are signed with this automatically, including ones already issued.') }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="settings-inner-box-fields p-20 pb-0">
+                                                            <div class="row">
+                                                                <div class="col-lg-6 mb-25">
+                                                                    <span class="label-text-title color-heading font-medium mb-2 d-block">{{ __('Current signature') }}</span>
+                                                                    <div class="cx-sig-current" data-sig-current>
+                                                                        @if ($documentOwner->signature)
+                                                                            <img src="{{ $documentOwner->signature }}" alt="{{ __('Your signature') }}">
+                                                                        @else
+                                                                            <span class="cx-muted small">{{ __('No signature yet. Documents are printed with a blank line to sign by hand.') }}</span>
+                                                                        @endif
+                                                                    </div>
+                                                                    @if ($documentOwner->signature)
+                                                                        <div class="form-check mt-2">
+                                                                            <input class="form-check-input" type="checkbox" name="remove_signature" value="1" id="cxSigRemove">
+                                                                            <label class="form-check-label small" for="cxSigRemove">{{ __('Remove my signature from documents') }}</label>
+                                                                        </div>
+                                                                    @endif
+                                                                </div>
+                                                                <div class="col-lg-6 mb-25">
+                                                                    <div class="cx-sig-tabs" role="tablist" aria-label="{{ __('How to add a signature') }}">
+                                                                        <button type="button" class="is-on" role="tab" aria-selected="true" data-sig-tab="upload">{{ __('Upload a picture') }}</button>
+                                                                        <button type="button" role="tab" aria-selected="false" data-sig-tab="draw">{{ __('Draw it') }}</button>
+                                                                    </div>
+                                                                    <div data-sig-panel="upload">
+                                                                        <label class="label-text-title color-heading font-medium mb-2" for="cxSigFile">{{ __('Signature picture') }}</label>
+                                                                        <input type="file" class="form-control" id="cxSigFile" name="signature" accept="image/png,image/jpeg">
+                                                                        <p class="cx-muted small mt-1 mb-0">{{ __('Sign on white paper and take a photo or scan, or use a PNG with a transparent background. Up to 2 MB.') }}</p>
+                                                                        @error('signature')<span class="text-danger small">{{ $message }}</span>@enderror
+                                                                    </div>
+                                                                    <div data-sig-panel="draw" hidden>
+                                                                        <span class="label-text-title color-heading font-medium mb-2 d-block">{{ __('Sign in the box') }}</span>
+                                                                        <canvas class="cx-sig-pad" width="560" height="180" data-sig-pad aria-label="{{ __('Signature drawing area') }}"></canvas>
+                                                                        <div class="d-flex justify-content-between align-items-center mt-1">
+                                                                            <span class="cx-muted small">{{ __('Use your mouse, finger or stylus.') }}</span>
+                                                                            <button type="button" class="cx-btn cx-btn--ghost cx-btn--sm" data-sig-clear>{{ __('Clear') }}</button>
+                                                                        </div>
+                                                                        <input type="hidden" name="signature_drawn" data-sig-drawn>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-6 mb-25">
+                                                                    <label class="label-text-title color-heading font-medium mb-2" for="cxSigName">{{ __('Signed by') }}</label>
+                                                                    <input type="text" class="form-control" id="cxSigName" name="signatory_name" maxlength="120"
+                                                                           value="{{ $owner->signatory_name }}" placeholder="{{ trim(auth()->user()->first_name . ' ' . auth()->user()->last_name) }}">
+                                                                </div>
+                                                                <div class="col-md-6 mb-25">
+                                                                    <label class="label-text-title color-heading font-medium mb-2" for="cxSigTitle">{{ __('Capacity') }}</label>
+                                                                    <input type="text" class="form-control" id="cxSigTitle" name="signatory_title" maxlength="120"
+                                                                           value="{{ $owner->signatory_title }}" placeholder="{{ __('Landlord / authorised agent') }}">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
                                                 @endif
                                                 @if (auth()->user()->role == USER_ROLE_TENANT)
                                                     <div class="settings-inner-box bg-white theme-border radius-4 mb-25">
@@ -483,4 +542,46 @@
     <script src="{{ asset('/') }}assets/js/pages/profile-setting.init.js"></script>
     <script src="{{ asset('/') }}assets/js/pages/default-profile-setting.init.js"></script>
     <script src="{{ asset('assets/js/custom/delete-my-account.js') }}"></script>
+    @if (auth()->user()->role == USER_ROLE_OWNER)
+    <script>
+    (function () {
+        'use strict';
+        var pad = document.querySelector('[data-sig-pad]');
+        if (!pad) return;
+        var out = document.querySelector('[data-sig-drawn]');
+        var file = document.getElementById('cxSigFile');
+        var ctx = pad.getContext('2d');
+        var drawing = false, inked = false, last = null;
+
+        // Tabs: upload or draw. Only the active one is sent.
+        document.querySelectorAll('[data-sig-tab]').forEach(function (b) {
+            b.addEventListener('click', function () {
+                document.querySelectorAll('[data-sig-tab]').forEach(function (x) {
+                    var on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', on);
+                });
+                document.querySelectorAll('[data-sig-panel]').forEach(function (p) { p.hidden = p.dataset.sigPanel !== b.dataset.sigTab; });
+                if (b.dataset.sigTab === 'draw') { file.value = ''; } else { clear(); }
+            });
+        });
+
+        function point(e) {
+            var r = pad.getBoundingClientRect();
+            return { x: (e.clientX - r.left) * pad.width / r.width, y: (e.clientY - r.top) * pad.height / r.height };
+        }
+        function clear() { ctx.clearRect(0, 0, pad.width, pad.height); inked = false; out.value = ''; }
+        ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#15123b';
+        pad.addEventListener('pointerdown', function (e) { drawing = true; last = point(e); pad.setPointerCapture(e.pointerId); e.preventDefault(); });
+        pad.addEventListener('pointermove', function (e) {
+            if (!drawing) return;
+            var p = point(e);
+            ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+            last = p; inked = true;
+        });
+        function end() { if (!drawing) return; drawing = false; if (inked) out.value = pad.toDataURL('image/png'); }
+        pad.addEventListener('pointerup', end);
+        pad.addEventListener('pointercancel', end);
+        document.querySelector('[data-sig-clear]').addEventListener('click', clear);
+    })();
+    </script>
+    @endif
 @endpush

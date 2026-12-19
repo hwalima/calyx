@@ -155,6 +155,14 @@ Route::group(['prefix' => 'owner', 'as' => 'owner.', 'middleware' => ['auth', 'o
         Route::get('print/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'lease'])->name('print');
     });
 
+    Route::group(['prefix' => 'notices', 'as' => 'notices.', 'middleware' => 'can:Manage Tenant'], function () {
+        Route::get('/', [\App\Http\Controllers\Owner\TenantNoticeController::class, 'index'])->name('index');
+        Route::get('defaults/{tenant}', [\App\Http\Controllers\Owner\TenantNoticeController::class, 'defaults'])->name('defaults');
+        Route::post('store/{tenant}', [\App\Http\Controllers\Owner\TenantNoticeController::class, 'store'])->name('store');
+        Route::post('withdraw/{id}', [\App\Http\Controllers\Owner\TenantNoticeController::class, 'withdraw'])->name('withdraw');
+        Route::get('print/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'notice'])->name('print');
+    });
+
     Route::group(['prefix' => 'rent-roll', 'as' => 'rent-roll.', 'middleware' => 'can:Manage Billing'], function () {
         Route::get('/', [\App\Http\Controllers\Owner\RentRollController::class, 'index'])->name('index');
         Route::get('cell', [\App\Http\Controllers\Owner\RentRollController::class, 'cell'])->name('cell');

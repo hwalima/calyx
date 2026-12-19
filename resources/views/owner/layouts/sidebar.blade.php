@@ -63,6 +63,9 @@
                             <li class="{{ request()->routeIs('owner.lease-agreement.*') ? 'mm-active' : '' }}">
                                 <a href="{{ route('owner.lease-agreement.index') }}" class="{{ request()->routeIs('owner.lease-agreement.*') ? 'active' : '' }}">{{ __('Lease agreements') }}</a>
                             </li>
+                            <li class="{{ request()->routeIs('owner.notices.*') ? 'mm-active' : '' }}">
+                                <a href="{{ route('owner.notices.index') }}" class="{{ request()->routeIs('owner.notices.*') ? 'active' : '' }}">{{ __('Tenant notices') }}</a>
+                            </li>
                             <li class="{{ @$subNavTenantHistoryMMActiveClass }}">
                                 <a href="{{ route('owner.tenant.index', ['type' => 'history']) }}"
                                     class="{{ @$subNavTenantHistoryActiveClass }}">{{ __('Tenant History') }}</a>

@@ -50,6 +50,24 @@
                                     @endforeach
                                 </div>
                             @endif
+                            @if ($notices->isNotEmpty())
+                                <div class="all-document-wrap bg-off-white theme-border radius-4 p-25 mb-25">
+                                    <h4 class="mb-15">{{ __('Notices from your landlord') }}</h4>
+                                    @foreach ($notices as $notice)
+                                        @php($by = $notice->remedy_by ?: $notice->vacate_by)
+                                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 {{ $loop->last ? '' : 'pb-15 mb-15 border-bottom' }}">
+                                            <div>
+                                                <strong>{{ \App\Services\TenantNoticeService::title($notice->type) }}</strong>
+                                                <div class="font-13">{{ $notice->reference }} · {{ \Carbon\Carbon::parse($notice->notice_date)->format('d M Y') }}@if ($by) · {{ $notice->remedy_by ? __('Put right by :date', ['date' => \Carbon\Carbon::parse($by)->format('d M Y')]) : __('Move out by :date', ['date' => \Carbon\Carbon::parse($by)->format('d M Y')]) }}@endif</div>
+                                            </div>
+                                            <div class="d-flex gap-2">
+                                                <a href="{{ route('tenant.document.notice', $notice->id) }}" target="_blank" rel="noopener" class="theme-btn-outline">{{ __('View') }}</a>
+                                                <a href="{{ route('tenant.document.notice', [$notice->id, 'print' => 1]) }}" target="_blank" rel="noopener" class="theme-btn">{{ __('Download PDF') }}</a>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
                             @foreach ($kycConfigs->where('tenant_id', '!=', null) as $kycConfig)
                                 <div class="upload-nid-wrap radius-4 p-20 mb-25 alert alert-dismissible fade show"
                                     role="alert">

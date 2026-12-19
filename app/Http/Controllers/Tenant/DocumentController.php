@@ -28,6 +28,9 @@ class DocumentController extends Controller
         $data['leases'] = \Illuminate\Support\Facades\DB::table('lease_agreements')->whereNull('deleted_at')
             ->whereIn('tenant_id', \Illuminate\Support\Facades\DB::table('tenants')->where('user_id', auth()->id())->pluck('id'))
             ->orderByDesc('start_date')->get(['id', 'reference', 'start_date', 'end_date', 'rent']);
+        $data['notices'] = \Illuminate\Support\Facades\DB::table('tenant_notices')->whereNull('deleted_at')
+            ->whereIn('tenant_id', \Illuminate\Support\Facades\DB::table('tenants')->where('user_id', auth()->id())->pluck('id'))
+            ->orderByDesc('notice_date')->orderByDesc('id')->get(['id', 'reference', 'type', 'notice_date', 'remedy_by', 'vacate_by']);
         return view('tenant.document.index', $data);
     }
 
