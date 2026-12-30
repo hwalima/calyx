@@ -21,11 +21,11 @@ class BillingDocumentMail extends Mailable
             ->subject($this->details['subject'])
             ->with('content', $this->details);
 
-        if (!empty($this->details['html'])) {
+        if (!empty($this->details['pdf'])) {
             $mail->attachData(
-                $this->details['html'],
+                $this->details['pdf'],
                 $this->details['filename'],
-                ['mime' => 'text/html']
+                ['mime' => 'application/pdf']
             );
         }
 

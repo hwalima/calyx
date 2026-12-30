@@ -32,8 +32,18 @@ class InvoiceMail extends Mailable
      */
     public function build()
     {
-        return $this->view('mail.invoice')
+        $mail = $this->view('mail.invoice')
             ->subject($this->subject)
             ->with('content', $this->content);
+
+        if (!empty($this->content['pdf'])) {
+            $mail->attachData(
+                $this->content['pdf'],
+                $this->content['pdfFilename'],
+                ['mime' => 'application/pdf']
+            );
+        }
+
+        return $mail;
     }
 }

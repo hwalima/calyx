@@ -242,7 +242,7 @@ class MailService
         }
     }
 
-    public static function sendInvoiceMail($emails = [], $subject = null, $message = null, $ownerUserId, $title = null, $amount = 0, $dueDate = null, $month = null, $invoiceNo = null, $status)
+    public static function sendInvoiceMail($emails = [], $subject = null, $message = null, $ownerUserId, $title = null, $amount = 0, $dueDate = null, $month = null, $invoiceNo = null, $status, $pdfData = null, $pdfFilename = null)
     {
         if (env('MAIL_STATUS', 0) == 1 && env('MAIL_USERNAME')) {
             if (count($emails)) {
@@ -257,6 +257,8 @@ class MailService
                             $details['month'] = $month;
                             $details['invoiceNo'] = $invoiceNo;
                             $details['status'] = $status;
+                            $details['pdf'] = $pdfData;
+                            $details['pdfFilename'] = $pdfFilename ?: ('invoice-' . str_replace('/', '-', (string) $invoiceNo) . '.pdf');
                             // send mail
                             Mail::to($email)->send(new InvoiceMail($details));
                             // log generate

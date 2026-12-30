@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\BillingDocumentMail;
 use App\Services\BillingLedgerService;
+use App\Services\BillingDocumentPdfService;
 use App\Services\SmsMail\MailService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -121,15 +122,19 @@ class BillingDocumentController extends Controller
         $tenant = $this->tenantRow($invoice->tenant_id);
         $url = route('owner.invoice.print', $invoice->id);
         $subject = __('Invoice :no', ['no' => $invoice->invoice_no]);
-        $html = view('common.documents.invoice', $this->invoiceData($invoice) + ['doc' => 'invoice'])->render();
+        $pdf = (new BillingDocumentPdfService())->fromView(
+            'common.documents.invoice',
+            $this->invoiceData($invoice) + ['doc' => 'invoice'],
+            'invoice-' . str_replace('/', '-', $invoice->invoice_no) . '.pdf'
+        );
         return $this->sendDocumentEmail(
             $tenant,
             $subject,
             __('A new invoice document is attached for your records.'),
             __('Invoice') . ' ' . $invoice->invoice_no,
             $url,
-            $html,
-            'invoice-' . str_replace('/', '-', $invoice->invoice_no) . '.html'
+            $pdf['data'],
+            $pdf['filename']
         );
     }
 
@@ -142,15 +147,19 @@ class BillingDocumentController extends Controller
         $receiptNo = $data['receiptNo'];
         $url = route('owner.invoice.receipt', $invoice->id);
         $subject = __('Receipt :no', ['no' => $receiptNo]);
-        $html = view('common.documents.receipt', $data)->render();
+        $pdf = (new BillingDocumentPdfService())->fromView(
+            'common.documents.receipt',
+            $data,
+            'receipt-' . str_replace('/', '-', $receiptNo) . '.pdf'
+        );
         return $this->sendDocumentEmail(
             $tenant,
             $subject,
             __('Your payment receipt is attached for your records.'),
             __('Receipt') . ' ' . $receiptNo,
             $url,
-            $html,
-            'receipt-' . str_replace('/', '-', $receiptNo) . '.html'
+            $pdf['data'],
+            $pdf['filename']
         );
     }
 
@@ -160,15 +169,19 @@ class BillingDocumentController extends Controller
         $data = $this->statementData($request, $tenant);
         $url = route('owner.tenant.statement', $tenant->id);
         $subject = __('Tenant statement') . ' · ' . trim(($tenant->first_name ?? '') . ' ' . ($tenant->last_name ?? ''));
-        $html = view('common.documents.statement', $data)->render();
+        $pdf = (new BillingDocumentPdfService())->fromView(
+            'common.documents.statement',
+            $data,
+            'statement-' . $tenant->id . '-' . now()->format('Y-m-d') . '.pdf'
+        );
         return $this->sendDocumentEmail(
             $tenant,
             $subject,
             __('Your account statement is attached for your records.'),
             __('Tenant statement'),
             $url,
-            $html,
-            'statement-' . $tenant->id . '-' . now()->format('Y-m-d') . '.html'
+            $pdf['data'],
+            $pdf['filename']
         );
     }
 
@@ -181,21 +194,21 @@ class BillingDocumentController extends Controller
         $tenant = $this->tenantRow($agreement->tenant_id);
         $url = route('owner.lease-agreement.print', $agreement->id);
         $subject = __('Lease agreement') . ' · ' . $agreement->reference;
-        $html = view('common.documents.lease', [
+        $pdf = (new BillingDocumentPdfService())->fromView('common.documents.lease', [
             'doc' => 'lease',
             'agreement' => $agreement,
             'tenant' => $tenant,
             'owner' => $this->ownerInfo($agreement->owner_user_id),
             'backUrl' => route('owner.lease-agreement.index', ['tenant' => $agreement->tenant_id]),
-        ])->render();
+        ], 'lease-' . str_replace('/', '-', $agreement->reference) . '.pdf');
         return $this->sendDocumentEmail(
             $tenant,
             $subject,
             __('Your lease agreement is attached for your records.'),
             __('Lease agreement') . ' ' . $agreement->reference,
             $url,
-            $html,
-            'lease-' . str_replace('/', '-', $agreement->reference) . '.html'
+            $pdf['data'],
+            $pdf['filename']
         );
     }
 
@@ -208,7 +221,7 @@ class BillingDocumentController extends Controller
         $tenant = $this->tenantRow($notice->tenant_id);
         $url = route('owner.notices.print', $notice->id);
         $subject = __('Notice') . ' · ' . $notice->reference;
-        $html = view('common.documents.notice', [
+        $pdf = (new BillingDocumentPdfService())->fromView('common.documents.notice', [
             'doc' => 'notice',
             'notice' => $notice,
             'previous' => $notice->previous_notice_id ? DB::table('tenant_notices')->find($notice->previous_notice_id) : null,
@@ -216,15 +229,15 @@ class BillingDocumentController extends Controller
             'tenant' => $tenant,
             'owner' => $this->ownerInfo($notice->owner_user_id),
             'backUrl' => route('owner.notices.index'),
-        ])->render();
+        ], 'notice-' . str_replace('/', '-', $notice->reference) . '.pdf');
         return $this->sendDocumentEmail(
             $tenant,
             $subject,
             __('The notice is attached for your records.'),
             __('Notice') . ' ' . $notice->reference,
             $url,
-            $html,
-            'notice-' . str_replace('/', '-', $notice->reference) . '.html'
+            $pdf['data'],
+            $pdf['filename']
         );
     }
 
@@ -271,7 +284,7 @@ class BillingDocumentController extends Controller
         string $message,
         string $documentName,
         string $documentUrl,
-        string $html,
+        string $pdf,
         string $filename
     ) {
         $email = trim((string) ($tenant->email ?? ''));
@@ -291,7 +304,7 @@ class BillingDocumentController extends Controller
                 'documentName' => $documentName,
                 'documentUrl' => $documentUrl,
                 'filename' => $filename,
-                'html' => $html,
+                'pdf' => $pdf,
             ]));
             MailService::historyStore($ownerId, $email, $subject, $message, MAIL_STATUS_DELIVERED);
             Log::channel('sms-mail')->info('Billing document emailed', [

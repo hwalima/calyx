@@ -1,201 +1,90 @@
-<!DOCTYPE html
-    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
-
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
-    <meta content="text/html; charset=utf-8" http-equiv="Content-Type">
-    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <meta charset="utf-8">
     <title>{{ $content['subject'] }}</title>
-    <style type="text/css">
-        @import url(https://fonts.googleapis.com/css?family=Nunito);
-
-        img {
-            max-width: 600px;
-            outline: none;
-            text-decoration: none;
-            -ms-interpolation-mode: bicubic;
-        }
-
-        html {
-            margin: 0;
-            padding: 0;
-        }
-
-        a {
-            text-decoration: none;
-            border: 0;
-            outline: none;
-            color: #bbbbbb;
-        }
-
-        a img {
-            border: none;
-        }
-
-        /* General styling */
-
-        td,
-        h1,
-        h2,
-        h3 {
-            font-family: Helvetica, Arial, sans-serif;
-            font-weight: 400;
-        }
-
-        td {
-            text-align: center;
-        }
-
-        body {
-            -webkit-font-smoothing: antialiased;
-            -webkit-text-size-adjust: none;
-            width: 100%;
-            height: 100%;
-            color: #666;
-            background: #fff;
-            font-size: 16px;
-            height: 100vh;
-            width: 100%;
-            padding: 0px;
-            margin: 0px;
-        }
-
-        table {
-            border-collapse: collapse !important;
-        }
-
-        .headline {
-            color: #444;
-            font-size: 36px;
-        }
-
-        .force-full-width {
-            width: 100% !important;
-        }
-    </style>
-    <style media="screen" type="text/css">
-        @media screen {
-
-            td,
-            h1,
-            h2,
-            h3 {
-                font-family: 'Nunito', 'Helvetica Neue', 'Arial', 'sans-serif' !important;
-            }
-        }
-    </style>
-    <style media="only screen and (max-width: 480px)" type="text/css">
-        /* Mobile styles */
-        @media only screen and (max-width: 480px) {
-
-            table[class="w320"] {
-                width: 320px !important;
-            }
-        }
-    </style>
-    <style type="text/css"></style>
 </head>
-
-<body bgcolor="#fff" class="body"
-    style="padding:20px; margin:0; display:block; background:#ffffff; -webkit-text-size-adjust:none">
-    <table align="center" cellpadding="0" cellspacing="0" height="100%" width="100%">
-        <tbody>
-            <tr>
-                <td align="center" bgcolor="#fff" valign="top" width="100%">
-                    <center>
-                        <table cellpadding="0" cellspacing="0" class="w320" style="margin: 0 auto;" width="600">
-                            <tbody>
+<body style="margin:0;padding:32px 12px;background:#f3f5f9;font-family:Arial,sans-serif;color:#25283d;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="600" cellpadding="0" cellspacing="0"
+                       style="width:100%;max-width:600px;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;border:1px solid #e5e7ef;">
+                    <tr>
+                        <td style="padding:24px 32px;background:#17133f;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
                                 <tr>
-                                    <td align="center" valign="top">
-                                        <table cellpadding="0" cellspacing="0" style="margin: 0 auto;" width="100%">
-                                        </table>
-                                        <table bgcolor="#fff" cellpadding="0" cellspacing="0"
-                                            style="margin: 0 auto; width: 100%; margin-top: 100px;">
-                                            <tbody style="margin-top: 15px;">
-                                                <tr>
-                                                    <td>
-                                                        <img alt="robot picture" height="155"
-                                                            src="{{ getSettingImage('app_logo') }}" width="155">
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td class="headline">{{ $content['title'] }}</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>
-                                                        <center>
-                                                            <table cellpadding="0" cellspacing="0"
-                                                                style="margin: 0 auto;" width="75%">
-                                                                <tbody>
-                                                                    <tr>
-                                                                        <td style="color:#444; font-weight: 400;">
-                                                                            <br><br>
-                                                                            {!! $content['message'] !!}
-                                                                            <br>
-                                                                            <span
-                                                                                style="font-weight:bold;">{{ __('Amount') }}:
-                                                                                &nbsp;</span>
-                                                                            <span
-                                                                                style="font-weight:lighter;">{{ currencyPrice($content['amount']) }}
-                                                                            </span>
-                                                                            <br>
-                                                                            <span
-                                                                                style="font-weight:bold;">{{ __('Invoice no') }}:
-                                                                                &nbsp;</span>
-                                                                            <span
-                                                                                style="font-weight:lighter;">{{ $content['invoiceNo'] }}
-                                                                            </span>
-                                                                            <br>
-                                                                            <span
-                                                                                style="font-weight:bold;">{{ __('Status') }}:
-                                                                                &nbsp;</span>
-                                                                            <span
-                                                                                style="font-weight:lighter;">{{ Str::ucfirst($content['status']) }}
-                                                                            </span>
-                                                                            <br>
-                                                                            <span
-                                                                                style="font-weight:bold;">{{ __('Due date') }}:
-                                                                                &nbsp;</span>
-                                                                            <span
-                                                                                style="font-weight:lighter;">{{ $content['dueDate'] }}
-                                                                            </span>
-                                                                            <br>
-                                                                            <span
-                                                                                style="font-weight:bold;">{{ __('Month') }}:
-                                                                                &nbsp;</span>
-                                                                            <span
-                                                                                style="font-weight:lighter;">{{ $content['month'] }}
-                                                                            </span>
-                                                                            <br>
-                                                                            <br>
-                                                                            <br>
-                                                                        </td>
-                                                                    </tr>
-                                                                </tbody>
-                                                            </table>
-                                                        </center>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>
-                                                        <div>
-                                                            <a style="background-color:#3686FC;border-radius:4px;color:#fff;display:inline-block;font-family:Helvetica, Arial, sans-serif;font-size:18px;font-weight:normal;line-height:50px;text-align:center;text-decoration:none;width:350px;-webkit-text-size-adjust:none;"
-                                                                href="{{ route('login') }}">{{ __('Go Account') }}</a>
-                                                        </div>
-                                                        <br>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
+                                    <td>
+                                        <img src="{{ getSettingImage('app_logo') }}" alt="{{ getOption('app_name') }}"
+                                             style="display:block;max-width:140px;max-height:52px;border:0;">
+                                    </td>
+                                    <td align="right" style="color:#fff;font-size:13px;">
+                                        {{ getOption('app_name') }}
                                     </td>
                                 </tr>
-                            </tbody>
-                        </table>
-                    </center>
-                </td>
-            </tr>
-        </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:36px 32px 28px;">
+                            <p style="margin:0 0 8px;color:#6d7185;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;">
+                                {{ __('Invoice') }}
+                            </p>
+                            <h1 style="margin:0 0 18px;font-size:26px;line-height:1.25;color:#17133f;">
+                                {{ $content['title'] }}
+                            </h1>
+                            <div style="margin:0 0 24px;font-size:16px;line-height:1.65;color:#42465b;">
+                                {!! $content['message'] !!}
+                            </div>
+
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+                                   style="border-collapse:collapse;border:1px solid #ececf3;border-radius:10px;overflow:hidden;">
+                                <tr>
+                                    <td style="padding:13px 16px;border-bottom:1px solid #ececf3;color:#6d7185;">{{ __('Invoice no') }}</td>
+                                    <td align="right" style="padding:13px 16px;border-bottom:1px solid #ececf3;font-weight:700;color:#17133f;">{{ $content['invoiceNo'] }}</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:13px 16px;border-bottom:1px solid #ececf3;color:#6d7185;">{{ __('Amount') }}</td>
+                                    <td align="right" style="padding:13px 16px;border-bottom:1px solid #ececf3;font-size:18px;font-weight:800;color:#17133f;">{{ currencyPrice($content['amount']) }}</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:13px 16px;border-bottom:1px solid #ececf3;color:#6d7185;">{{ __('Due date') }}</td>
+                                    <td align="right" style="padding:13px 16px;border-bottom:1px solid #ececf3;font-weight:700;color:#17133f;">{{ $content['dueDate'] }}</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:13px 16px;color:#6d7185;">{{ __('Status') }}</td>
+                                    <td align="right" style="padding:13px 16px;font-weight:700;color:#8a5a00;">{{ Str::ucfirst($content['status']) }}</td>
+                                </tr>
+                            </table>
+
+                            @if (!empty($content['pdfFilename']))
+                                <div style="margin-top:18px;padding:14px 16px;border-radius:8px;background:#f7f7fb;border:1px solid #ececf3;">
+                                    <p style="margin:0;font-size:13px;color:#62677a;">
+                                        <strong style="color:#17133f;">{{ __('PDF attached') }}</strong>
+                                        &nbsp;·&nbsp;{{ $content['pdfFilename'] }}
+                                    </p>
+                                </div>
+                            @endif
+
+                            <p style="margin:24px 0 0;">
+                                <a href="{{ route('login') }}"
+                                   style="display:inline-block;padding:13px 20px;background:#f2a516;color:#17133f;text-decoration:none;border-radius:8px;font-size:15px;font-weight:700;">
+                                    {{ __('View account') }}
+                                </a>
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:18px 32px;background:#fafafe;border-top:1px solid #ececf3;font-size:12px;color:#7b7f91;text-align:center;">
+                            {{ getOption('app_name') }}
+                            @if (getOption('app_contact_number'))
+                                &nbsp;·&nbsp;{{ getOption('app_contact_number') }}
+                            @endif
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
     </table>
 </body>
-
 </html>
