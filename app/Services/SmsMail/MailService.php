@@ -311,7 +311,7 @@ class MailService
         }
     }
 
-    public static function sendCustomizeMail($emails, $subject, $content)
+    public static function sendCustomizeMail($emails, $subject, $content, $pdfData = null, $pdfFilename = null)
     {
         if (env('MAIL_STATUS', 0) == 1 && env('MAIL_USERNAME')) {
             if (count($emails)) {
@@ -320,6 +320,8 @@ class MailService
                         if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
                             $details['subject'] = $subject;
                             $details['content'] = $content;
+                            $details['pdf'] = $pdfData;
+                            $details['pdfFilename'] = $pdfFilename;
                             // send mail
                             Mail::to($email)->send(new CustomizeMail($details));
                             // log generate

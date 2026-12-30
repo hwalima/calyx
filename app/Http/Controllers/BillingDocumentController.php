@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Mail\BillingDocumentMail;
 use App\Services\BillingLedgerService;
 use App\Services\BillingDocumentPdfService;
+use App\Models\MailHistory;
 use App\Services\SmsMail\MailService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -124,7 +125,7 @@ class BillingDocumentController extends Controller
         $subject = __('Invoice :no', ['no' => $invoice->invoice_no]);
         $pdf = (new BillingDocumentPdfService())->fromView(
             'common.documents.invoice',
-            $this->invoiceData($invoice) + ['doc' => 'invoice'],
+            $this->invoiceData($invoice) + ['doc' => 'invoice', 'forTenant' => true],
             'invoice-' . str_replace('/', '-', $invoice->invoice_no) . '.pdf'
         );
         return $this->sendDocumentEmail(
@@ -325,6 +326,20 @@ class BillingDocumentController extends Controller
         }
     }
 
+    public function generateInvoicePdf(\App\Models\Invoice $invoice): array
+    {
+        $invoice = \App\Models\Invoice::query()
+            ->whereKey($invoice->id)
+            ->with(['tenant.user'])
+            ->firstOrFail();
+
+        return (new BillingDocumentPdfService())->fromView(
+            'common.documents.invoice',
+            $this->invoiceData($invoice) + ['doc' => 'invoice', 'forTenant' => true],
+            'invoice-' . str_replace('/', '-', $invoice->invoice_no) . '.pdf'
+        );
+    }
+
     private function invoiceData($invoice): array
     {
         $tenant = $this->tenantRow($invoice->tenant_id);
@@ -368,6 +383,12 @@ class BillingDocumentController extends Controller
             'receiptNo' => $paid ? $this->ledger->receiptNo($order->id ?? $invoice->id) : null,
             'overdueDays' => $overdueDays,
             'otherUnpaid' => $otherUnpaid,
+            'emailSent' => MailHistory::query()
+                ->where('owner_user_id', (int) $invoice->owner_user_id)
+                ->where('email', $tenant->email)
+                ->where('status', MAIL_STATUS_DELIVERED)
+                ->where('subject', 'like', '%' . $invoice->invoice_no . '%')
+                ->exists(),
             'statementUrl' => $this->isTenant() ? route('tenant.statement') : route('owner.tenant.statement', $invoice->tenant_id),
             'backUrl' => $this->isTenant() ? route('tenant.invoice.index') : route('owner.invoice.index'),
             'receiptUrl' => $paid ? ($this->isTenant() ? route('tenant.invoice.receipt', $invoice->id) : route('owner.invoice.receipt', $invoice->id)) : null,
@@ -378,7 +399,7 @@ class BillingDocumentController extends Controller
 
     private function isTenant(): bool
     {
-        return (int) auth()->user()->role === USER_ROLE_TENANT;
+        return auth()->check() && (int) auth()->user()->role === USER_ROLE_TENANT;
     }
 
     private function myTenantId(): int

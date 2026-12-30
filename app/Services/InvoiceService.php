@@ -476,9 +476,11 @@ class InvoiceService
                         '{{app_name}}' => getOption('app_name')
                     ];
                     $content = getEmailTemplate($template->body, $customizedFieldsArray);
-                    $mailService->sendCustomizeMail($emails, $template->subject, $content);
+                    $pdf = app(\App\Http\Controllers\BillingDocumentController::class)->generateInvoicePdf($invoice);
+                    $mailService->sendCustomizeMail($emails, $template->subject, $content, $pdf['data'], $pdf['filename']);
                 } else {
-                    $mailService->sendInvoiceMail($emails, $subject, $message, $ownerUserId, $title, $amount, $dueDate, $month, $invoiceNo, $status);
+                    $pdf = app(\App\Http\Controllers\BillingDocumentController::class)->generateInvoicePdf($invoice);
+                    $mailService->sendInvoiceMail($emails, $subject, $message, $ownerUserId, $title, $amount, $dueDate, $month, $invoiceNo, $status, $pdf['data'], $pdf['filename']);
                 }
             }
 

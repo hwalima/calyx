@@ -93,14 +93,17 @@ class ReminderInvoice extends Command
                 '{{invoice_no}}' => $invoice->invoice_no,
                 '{{app_name}}' => getOption('app_name'),
             ]);
-            $mailService->sendCustomizeMail([$email], $template->subject, $content);
+            $pdf = app(\App\Http\Controllers\BillingDocumentController::class)->generateInvoicePdf($invoice);
+            $mailService->sendCustomizeMail([$email], $template->subject, $content, $pdf['data'], $pdf['filename']);
             return;
         }
+        $pdf = app(\App\Http\Controllers\BillingDocumentController::class)->generateInvoicePdf($invoice);
         $mailService->sendInvoiceMail(
             [$email],
             __('Payment reminder') . ' ' . $invoice->invoice_no . ' ' . __('due on date') . ' ' . $dueDate,
             __('You have a due invoice'),
-            $ownerUserId, __('Payment reminder!'), $amount, $dueDate, $month, $invoice->invoice_no, __('Pending')
+            $ownerUserId, __('Payment reminder!'), $amount, $dueDate, $month, $invoice->invoice_no, __('Pending'),
+            $pdf['data'], $pdf['filename']
         );
     }
 }

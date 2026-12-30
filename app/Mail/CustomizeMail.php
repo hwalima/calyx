@@ -32,8 +32,18 @@ class CustomizeMail extends Mailable
      */
     public function build()
     {
-        return $this->view('mail.customize')
+        $mail = $this->view('mail.customize')
             ->subject($this->subject)
             ->with('content', $this->content);
+
+        if (!empty($this->content['pdf'])) {
+            $mail->attachData(
+                $this->content['pdf'],
+                $this->content['pdfFilename'],
+                ['mime' => 'application/pdf']
+            );
+        }
+
+        return $mail;
     }
 }

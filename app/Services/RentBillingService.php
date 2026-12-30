@@ -226,16 +226,20 @@ class RentBillingService
                     '{{invoice_no}}' => $invoice->invoice_no,
                     '{{app_name}}' => getOption('app_name'),
                 ]);
-                MailService::sendCustomizeMail([$email], $template->subject, $content);
+                $pdf = app(\App\Http\Controllers\BillingDocumentController::class)->generateInvoicePdf($invoice);
+                MailService::sendCustomizeMail([$email], $template->subject, $content, $pdf['data'], $pdf['filename']);
             } else {
                 $link = route('tenant.invoice.print', $invoice->id);
                 $message = e(__('Your rent invoice for :month is ready. Please pay by :due.', ['month' => $monthLabel, 'due' => $due]))
                     . '<br><br><a href="' . e($link) . '" style="color:#1f2a5c;font-weight:bold;">' . e(__('View your invoice')) . '</a>';
+                $pdf = app(\App\Http\Controllers\BillingDocumentController::class)->generateInvoicePdf($invoice);
                 MailService::sendInvoiceMail(
                     [$email],
                     __('Rent invoice :no for :month', ['no' => $invoice->invoice_no, 'month' => $monthLabel]),
                     $message, $ownerId, __('Your rent invoice for :month', ['month' => $monthLabel]),
-                    $invoice->amount, $due, $monthLabel, $invoice->invoice_no, __('Pending')
+                    $invoice->amount, $due, $monthLabel, $invoice->invoice_no, __('Pending'),
+                    $pdf['data'],
+                    $pdf['filename']
                 );
             }
             return true;

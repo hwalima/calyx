@@ -1,10 +1,14 @@
 @extends('common.documents.layout')
 
+@php
+    $isTenantView = $forTenant ?? (auth()->check() && (int) auth()->user()->role === USER_ROLE_TENANT);
+@endphp
+
 @section('title', __('Invoice') . ' ' . $invoice->invoice_no)
 @section('heading', __('Invoice'))
 
 @section('toolbar')
-    @if ((int) auth()->user()->role !== USER_ROLE_TENANT)
+    @if (!$isTenantView && !$emailSent)
         <form method="post" action="{{ route('owner.invoice.email', $invoice->id) }}" style="display:inline;">
             @csrf
             <button type="submit" class="doc-tb-btn"><span class="iconify" data-icon="solar:letter-linear"></span>{{ __('Email tenant') }}</button>
@@ -13,7 +17,9 @@
     @if ($receiptUrl)
         <a class="doc-tb-btn" href="{{ $receiptUrl }}"><span class="iconify" data-icon="solar:bill-check-linear"></span>{{ __('Receipt') }}</a>
     @endif
-    <a class="doc-tb-btn" href="{{ $statementUrl }}"><span class="iconify" data-icon="solar:document-text-linear"></span>{{ __('Statement') }}</a>
+    @if (!$isTenantView)
+        <a class="doc-tb-btn" href="{{ $statementUrl }}"><span class="iconify" data-icon="solar:document-text-linear"></span>{{ __('Statement') }}</a>
+    @endif
     @if ($payUrl)
         <a class="doc-tb-btn doc-tb-btn--accent" href="{{ $payUrl }}"><span class="iconify" data-icon="solar:card-send-linear"></span>{{ __('Pay now') }}</a>
     @endif
@@ -80,11 +86,8 @@
 
     <div class="doc-summary">
         <div class="doc-summary__note">
-            @if (!$paid && $otherUnpaid->n > 0)
-                <p class="doc-callout">
-                    <span class="iconify" data-icon="solar:info-circle-linear"></span>
-                    {{ trans_choice(':n other invoice is unpaid (:amount). Your statement shows the full balance.|:n other invoices are unpaid (:amount). Your statement shows the full balance.', $otherUnpaid->n, ['n' => $otherUnpaid->n, 'amount' => cxMoney($otherUnpaid->total)]) }}
-                </p>
+            @if ($isTenantView)
+                <p class="doc-statement-note">{{ __('A full account statement can be provided upon request.') }}</p>
             @endif
             <p>{{ __('Please use :ref as your payment reference.', ['ref' => $invoice->invoice_no]) }}</p>
         </div>
