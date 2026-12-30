@@ -4,6 +4,12 @@
 @section('heading', __('Invoice'))
 
 @section('toolbar')
+    @if ((int) auth()->user()->role !== USER_ROLE_TENANT)
+        <form method="post" action="{{ route('owner.invoice.email', $invoice->id) }}" style="display:inline;">
+            @csrf
+            <button type="submit" class="doc-tb-btn"><span class="iconify" data-icon="solar:letter-linear"></span>{{ __('Email tenant') }}</button>
+        </form>
+    @endif
     @if ($receiptUrl)
         <a class="doc-tb-btn" href="{{ $receiptUrl }}"><span class="iconify" data-icon="solar:bill-check-linear"></span>{{ __('Receipt') }}</a>
     @endif

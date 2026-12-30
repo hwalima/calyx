@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\BillingDocumentMail;
 use App\Services\BillingLedgerService;
+use App\Services\SmsMail\MailService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 /**
  * Printable documents: invoice, receipt, tenant statement and lease agreement.
@@ -109,6 +113,203 @@ class BillingDocumentController extends Controller
             'owner' => $this->ownerInfo($notice->owner_user_id),
             'backUrl' => $this->isTenant() ? route('tenant.document.index') : route('owner.notices.index'),
         ]);
+    }
+
+    public function emailInvoice($id)
+    {
+        $invoice = $this->scopedInvoice($id);
+        $tenant = $this->tenantRow($invoice->tenant_id);
+        $url = route('owner.invoice.print', $invoice->id);
+        $subject = __('Invoice :no', ['no' => $invoice->invoice_no]);
+        $html = view('common.documents.invoice', $this->invoiceData($invoice) + ['doc' => 'invoice'])->render();
+        return $this->sendDocumentEmail(
+            $tenant,
+            $subject,
+            __('A new invoice document is attached for your records.'),
+            __('Invoice') . ' ' . $invoice->invoice_no,
+            $url,
+            $html,
+            'invoice-' . str_replace('/', '-', $invoice->invoice_no) . '.html'
+        );
+    }
+
+    public function emailReceipt($id)
+    {
+        $invoice = $this->scopedInvoice($id);
+        abort_unless((int) $invoice->status === INVOICE_STATUS_PAID, 404);
+        $tenant = $this->tenantRow($invoice->tenant_id);
+        $data = $this->invoiceData($invoice) + ['doc' => 'receipt'];
+        $receiptNo = $data['receiptNo'];
+        $url = route('owner.invoice.receipt', $invoice->id);
+        $subject = __('Receipt :no', ['no' => $receiptNo]);
+        $html = view('common.documents.receipt', $data)->render();
+        return $this->sendDocumentEmail(
+            $tenant,
+            $subject,
+            __('Your payment receipt is attached for your records.'),
+            __('Receipt') . ' ' . $receiptNo,
+            $url,
+            $html,
+            'receipt-' . str_replace('/', '-', $receiptNo) . '.html'
+        );
+    }
+
+    public function emailStatement(Request $request, $tenantId)
+    {
+        $tenant = $this->scopedTenant($tenantId);
+        $data = $this->statementData($request, $tenant);
+        $url = route('owner.tenant.statement', $tenant->id);
+        $subject = __('Tenant statement') . ' · ' . trim(($tenant->first_name ?? '') . ' ' . ($tenant->last_name ?? ''));
+        $html = view('common.documents.statement', $data)->render();
+        return $this->sendDocumentEmail(
+            $tenant,
+            $subject,
+            __('Your account statement is attached for your records.'),
+            __('Tenant statement'),
+            $url,
+            $html,
+            'statement-' . $tenant->id . '-' . now()->format('Y-m-d') . '.html'
+        );
+    }
+
+    public function emailLease($id)
+    {
+        $q = DB::table('lease_agreements')->whereNull('deleted_at')->where('id', $id)
+            ->where('owner_user_id', getOwnerUserId());
+        $agreement = $q->first();
+        abort_if(!$agreement, 404);
+        $tenant = $this->tenantRow($agreement->tenant_id);
+        $url = route('owner.lease-agreement.print', $agreement->id);
+        $subject = __('Lease agreement') . ' · ' . $agreement->reference;
+        $html = view('common.documents.lease', [
+            'doc' => 'lease',
+            'agreement' => $agreement,
+            'tenant' => $tenant,
+            'owner' => $this->ownerInfo($agreement->owner_user_id),
+            'backUrl' => route('owner.lease-agreement.index', ['tenant' => $agreement->tenant_id]),
+        ])->render();
+        return $this->sendDocumentEmail(
+            $tenant,
+            $subject,
+            __('Your lease agreement is attached for your records.'),
+            __('Lease agreement') . ' ' . $agreement->reference,
+            $url,
+            $html,
+            'lease-' . str_replace('/', '-', $agreement->reference) . '.html'
+        );
+    }
+
+    public function emailNotice($id)
+    {
+        $q = DB::table('tenant_notices')->whereNull('deleted_at')->where('id', $id)
+            ->where('owner_user_id', getOwnerUserId());
+        $notice = $q->first();
+        abort_if(!$notice, 404);
+        $tenant = $this->tenantRow($notice->tenant_id);
+        $url = route('owner.notices.print', $notice->id);
+        $subject = __('Notice') . ' · ' . $notice->reference;
+        $html = view('common.documents.notice', [
+            'doc' => 'notice',
+            'notice' => $notice,
+            'previous' => $notice->previous_notice_id ? DB::table('tenant_notices')->find($notice->previous_notice_id) : null,
+            'lease' => $notice->lease_agreement_id ? DB::table('lease_agreements')->find($notice->lease_agreement_id) : null,
+            'tenant' => $tenant,
+            'owner' => $this->ownerInfo($notice->owner_user_id),
+            'backUrl' => route('owner.notices.index'),
+        ])->render();
+        return $this->sendDocumentEmail(
+            $tenant,
+            $subject,
+            __('The notice is attached for your records.'),
+            __('Notice') . ' ' . $notice->reference,
+            $url,
+            $html,
+            'notice-' . str_replace('/', '-', $notice->reference) . '.html'
+        );
+    }
+
+    private function statementData(Request $request, $tenant): array
+    {
+        $invoices = $this->ledger->invoiceRows([
+            'invoices.tenant_id' => $tenant->id,
+            'invoices.owner_user_id' => $tenant->owner_user_id,
+        ]);
+
+        $first = $invoices->min('created_at');
+        $defaultFrom = $first ? Carbon::parse($first)->startOfMonth() : Carbon::today()->startOfYear();
+        try {
+            $from = $request->filled('from') ? Carbon::parse($request->from)->startOfDay() : $defaultFrom;
+            $to = $request->filled('to') ? Carbon::parse($request->to)->endOfDay() : Carbon::today()->endOfDay();
+        } catch (\Exception $e) {
+            $from = $defaultFrom;
+            $to = Carbon::today()->endOfDay();
+        }
+        if ($from->gt($to)) {
+            [$from, $to] = [$to->copy()->startOfDay(), $from->copy()->endOfDay()];
+        }
+
+        return [
+            'doc' => 'statement',
+            'tenant' => $tenant,
+            'owner' => $this->ownerInfo($tenant->owner_user_id),
+            'from' => $from,
+            'to' => $to,
+            'statement' => $this->ledger->statement($invoices, $from, $to),
+            'presets' => [
+                __('This year') => [Carbon::today()->startOfYear(), Carbon::today()],
+                __('Last 12 months') => [Carbon::today()->subMonths(11)->startOfMonth(), Carbon::today()],
+                __('Last year') => [Carbon::today()->subYear()->startOfYear(), Carbon::today()->subYear()->endOfYear()],
+                __('Whole tenancy') => [$defaultFrom, Carbon::today()],
+            ],
+            'backUrl' => route('owner.tenant.details', [$tenant->id, 'tab' => 'payment']),
+        ];
+    }
+
+    private function sendDocumentEmail(
+        object $tenant,
+        string $subject,
+        string $message,
+        string $documentName,
+        string $documentUrl,
+        string $html,
+        string $filename
+    ) {
+        $email = trim((string) ($tenant->email ?? ''));
+        $ownerId = (int) getOwnerUserId();
+
+        if (env('MAIL_STATUS', 0) != 1 || !env('MAIL_USERNAME')) {
+            return redirect()->back()->with('error', __('SMTP email is not enabled'));
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return redirect()->back()->with('error', __('The tenant has no valid email address'));
+        }
+
+        try {
+            Mail::to($email)->send(new BillingDocumentMail([
+                'subject' => $subject,
+                'message' => $message,
+                'documentName' => $documentName,
+                'documentUrl' => $documentUrl,
+                'filename' => $filename,
+                'html' => $html,
+            ]));
+            MailService::historyStore($ownerId, $email, $subject, $message, MAIL_STATUS_DELIVERED);
+            Log::channel('sms-mail')->info('Billing document emailed', [
+                'owner_user_id' => $ownerId,
+                'tenant_id' => $tenant->id,
+                'email' => $email,
+                'subject' => $subject,
+            ]);
+            return redirect()->back()->with('success', __('Document emailed successfully'));
+        } catch (\Throwable $e) {
+            Log::channel('sms-mail')->error('Billing document email failed: ' . $e->getMessage(), [
+                'owner_user_id' => $ownerId,
+                'tenant_id' => $tenant->id,
+                'email' => $email,
+            ]);
+            MailService::historyStore($ownerId, $email, $subject, $message, MAIL_STATUS_FAILED, $e->getMessage());
+            return redirect()->back()->with('error', __('Document could not be emailed'));
+        }
     }
 
     private function invoiceData($invoice): array

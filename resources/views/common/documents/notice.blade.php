@@ -19,6 +19,15 @@
 @section('title', $title . ' · ' . $name)
 @section('heading', __('Notice'))
 
+@section('toolbar')
+    @if ((int) auth()->user()->role !== USER_ROLE_TENANT)
+        <form method="post" action="{{ route('owner.notices.email', $n->id) }}" style="display:inline;">
+            @csrf
+            <button type="submit" class="doc-tb-btn"><span class="iconify" data-icon="solar:letter-linear"></span>{{ __('Email tenant') }}</button>
+        </form>
+    @endif
+@endsection
+
 @section('meta')
     <dl class="doc-meta">
         <div><dt>{{ __('Reference') }}</dt><dd>{{ $n->reference }}</dd></div>

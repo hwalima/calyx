@@ -12,6 +12,15 @@
 @section('title', __('Statement') . ' · ' . $name)
 @section('heading', __('Statement'))
 
+@section('toolbar')
+    @if (!$isTenantView)
+        <form method="post" action="{{ route('owner.tenant.statement.email', $tenant->id) }}" style="display:inline;">
+            @csrf
+            <button type="submit" class="doc-tb-btn"><span class="iconify" data-icon="solar:letter-linear"></span>{{ __('Email tenant') }}</button>
+        </form>
+    @endif
+@endsection
+
 @section('meta')
     <dl class="doc-meta">
         <div><dt>{{ __('Period') }}</dt><dd>{{ $from->format('d M Y') }} – {{ $to->format('d M Y') }}</dd></div>

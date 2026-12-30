@@ -16,6 +16,15 @@
 @section('title', __('Lease agreement') . ' · ' . $name)
 @section('heading', __('Lease agreement'))
 
+@section('toolbar')
+    @if ((int) auth()->user()->role !== USER_ROLE_TENANT)
+        <form method="post" action="{{ route('owner.lease-agreement.email', $a->id) }}" style="display:inline;">
+            @csrf
+            <button type="submit" class="doc-tb-btn"><span class="iconify" data-icon="solar:letter-linear"></span>{{ __('Email tenant') }}</button>
+        </form>
+    @endif
+@endsection
+
 @section('meta')
     <dl class="doc-meta">
         <div><dt>{{ __('Reference') }}</dt><dd>{{ $a->reference }}</dd></div>

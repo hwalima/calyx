@@ -79,6 +79,7 @@ Route::group(['prefix' => 'owner', 'as' => 'owner.', 'middleware' => ['auth', 'o
         Route::get('document/delete/{id}', [TenantController::class, 'documentDestroy'])->name('document.destroy');
         Route::get('details/{id}', [TenantController::class, 'details'])->name('details');
         Route::get('statement/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'statement'])->name('statement');
+        Route::post('statement/email/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'emailStatement'])->name('statement.email');
         Route::post('close-history-store/{id}', [TenantController::class, 'closeHistoryStore'])->name('close.history.store');
         Route::post('delete', [TenantController::class, 'delete'])->name('delete');
     });
@@ -153,6 +154,7 @@ Route::group(['prefix' => 'owner', 'as' => 'owner.', 'middleware' => ['auth', 'o
         Route::post('store/{tenant}', [\App\Http\Controllers\Owner\LeaseAgreementController::class, 'store'])->name('store');
         Route::post('withdraw/{id}', [\App\Http\Controllers\Owner\LeaseAgreementController::class, 'withdraw'])->name('withdraw');
         Route::get('print/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'lease'])->name('print');
+        Route::post('email/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'emailLease'])->name('email');
     });
 
     Route::group(['prefix' => 'notices', 'as' => 'notices.', 'middleware' => 'can:Manage Tenant'], function () {
@@ -161,6 +163,7 @@ Route::group(['prefix' => 'owner', 'as' => 'owner.', 'middleware' => ['auth', 'o
         Route::post('store/{tenant}', [\App\Http\Controllers\Owner\TenantNoticeController::class, 'store'])->name('store');
         Route::post('withdraw/{id}', [\App\Http\Controllers\Owner\TenantNoticeController::class, 'withdraw'])->name('withdraw');
         Route::get('print/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'notice'])->name('print');
+        Route::post('email/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'emailNotice'])->name('email');
     });
 
     Route::group(['prefix' => 'rent-roll', 'as' => 'rent-roll.', 'middleware' => 'can:Manage Billing'], function () {
@@ -189,6 +192,8 @@ Route::group(['prefix' => 'owner', 'as' => 'owner.', 'middleware' => ['auth', 'o
         Route::post('payment/status', [InvoiceController::class, 'paymentStatus'])->name('payment.status');
         Route::get('print/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'invoice'])->name('print');
         Route::get('receipt/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'receipt'])->name('receipt');
+        Route::post('email/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'emailInvoice'])->name('email');
+        Route::post('receipt/email/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'emailReceipt'])->name('receipt.email');
         Route::post('pay/{id}', [InvoiceController::class, 'pay'])->name('pay');
         Route::get('rent-run/preview', [\App\Http\Controllers\Owner\RentRunController::class, 'preview'])->name('rent-run.preview')->middleware('can:Manage Billing');
         Route::post('rent-run', [\App\Http\Controllers\Owner\RentRunController::class, 'store'])->name('rent-run.store')->middleware('can:Manage Billing');
