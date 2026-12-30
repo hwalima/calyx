@@ -1,33 +1,56 @@
-<!DOCTYPE HTML
-    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional //EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml"
-    xmlns:o="urn:schemas-microsoft-com:office:office">
-
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="x-apple-disable-message-reformatting">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>{{ getOption('app_name') }}</title>
 </head>
+<body style="margin:0;padding:32px 12px;background:#f3f5f9;font-family:Arial,sans-serif;color:#25283d;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="600" cellpadding="0" cellspacing="0"
+                       style="width:100%;max-width:600px;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;border:1px solid #e5e7ef;">
+                    <tr>
+                        <td style="padding:24px 32px;background:#17133f;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+                                <tr>
+                                    <td style="vertical-align:middle;">
+                                        <img src="{{ getSettingImage('app_logo') }}" alt="{{ getOption('app_name') }}"
+                                             style="display:block;max-width:140px;max-height:52px;border:0;">
+                                    </td>
+                                    <td align="right" style="vertical-align:middle;color:#fff;font-size:13px;">
+                                        {{ getOption('app_name') }}
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:36px 32px 32px;font-size:15px;line-height:1.7;color:#42465b;">
+                            {!! $content['content'] !!}
 
-
-<body
-    style="margin: 0; padding-top: 10px; padding-bottom: 10px; padding-left: 0; padding-right: 0; -webkit-text-size-adjust: 100%;background-color: #f2f4f6; color: #000000"
-    align="center">
-    <div style="">
-        <table align="center" style="vertical-align: top; width: 600px; max-width: 600px; background-color: #ffffff;"
-            width="600">
-            <tbody>
-                <tr>
-                    <td style="width: 596px; vertical-align: top; padding-left: 30px; padding-right: 30px; padding-top: 30px; padding-bottom: 40px;"
-                        width="596">
-                        {!! $content['content'] !!}
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+                            @if (!empty($content['pdfFilename']))
+                                <div style="margin-top:24px;padding:14px 16px;border-radius:8px;background:#f7f7fb;border:1px solid #ececf3;">
+                                    <p style="margin:0;font-size:13px;color:#62677a;">
+                                        <strong style="color:#17133f;">{{ __('PDF attached') }}</strong>
+                                        &nbsp;·&nbsp;{{ $content['pdfFilename'] }}
+                                    </p>
+                                </div>
+                            @endif
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:18px 32px;background:#fafafe;border-top:1px solid #ececf3;font-size:12px;color:#7b7f91;text-align:center;">
+                            {{ getOption('app_name') }}
+                            @if (getOption('app_contact_number'))
+                                &nbsp;·&nbsp;{{ getOption('app_contact_number') }}
+                            @endif
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
 </body>
-
 </html>

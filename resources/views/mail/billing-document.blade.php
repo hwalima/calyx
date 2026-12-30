@@ -36,14 +36,6 @@
                             <p style="margin:0 0 22px;font-size:16px;color:#42465b;">
                                 {{ $content['message'] }}
                             </p>
-                            @if (!empty($content['documentUrl']))
-                                <p style="margin:0 0 24px;">
-                                    <a href="{{ $content['documentUrl'] }}"
-                                       style="display:inline-block;padding:13px 20px;background:#f2a516;color:#17133f;text-decoration:none;border-radius:8px;font-size:15px;font-weight:700;">
-                                        {{ __('View document') }}
-                                    </a>
-                                </p>
-                            @endif
                             @if (!empty($content['filename']))
                                 <div style="margin-top:8px;padding:14px 16px;border-radius:8px;background:#f7f7fb;border:1px solid #ececf3;">
                                     <p style="margin:0;font-size:13px;color:#62677a;">

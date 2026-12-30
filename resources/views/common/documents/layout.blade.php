@@ -12,15 +12,17 @@
     <script src="{{ asset('assets/js/iconify.min.js') }}"></script>
 </head>
 <body class="doc-body doc-body--{{ $doc }}">
-    <nav class="doc-toolbar" aria-label="{{ __('Document actions') }}">
-        <a class="doc-tb-btn" href="{{ $backUrl }}"><span class="iconify" data-icon="solar:arrow-left-linear"></span>{{ __('Back') }}</a>
-        <div class="doc-toolbar__right">
-            @yield('toolbar')
-            <button type="button" class="doc-tb-btn doc-tb-btn--primary" onclick="window.print()">
-                <span class="iconify" data-icon="solar:printer-minimalistic-linear"></span>{{ __('Print or save as PDF') }}
-            </button>
-        </div>
-    </nav>
+    @if (!($forTenant ?? false) && !(auth()->check() && (int) auth()->user()->role === USER_ROLE_TENANT))
+        <nav class="doc-toolbar" aria-label="{{ __('Document actions') }}">
+            <a class="doc-tb-btn" href="{{ $backUrl }}"><span class="iconify" data-icon="solar:arrow-left-linear"></span>{{ __('Back') }}</a>
+            <div class="doc-toolbar__right">
+                @yield('toolbar')
+                <button type="button" class="doc-tb-btn doc-tb-btn--primary" onclick="window.print()">
+                    <span class="iconify" data-icon="solar:printer-minimalistic-linear"></span>{{ __('Print or save as PDF') }}
+                </button>
+            </div>
+        </nav>
+    @endif
 
     <main class="doc-sheet">
         <header class="doc-head">

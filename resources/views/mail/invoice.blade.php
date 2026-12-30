@@ -66,12 +66,6 @@
                                 </div>
                             @endif
 
-                            <p style="margin:24px 0 0;">
-                                <a href="{{ route('login') }}"
-                                   style="display:inline-block;padding:13px 20px;background:#f2a516;color:#17133f;text-decoration:none;border-radius:8px;font-size:15px;font-weight:700;">
-                                    {{ __('View account') }}
-                                </a>
-                            </p>
                         </td>
                     </tr>
                     <tr>

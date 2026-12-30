@@ -1,128 +1,55 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <link href="https://fonts.googleapis.com/css?family=Kaushan+Script|Source+Sans+Pro" rel="stylesheet">
-    <title>{{ __('Thank you') }}</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            /* outline:1px solid ;*/
-        }
-
-        body {
-            background: #ffffff;
-            background: linear-gradient(to bottom, #ffffff 0%, #e1e8ed 100%);
-            filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#ffffff', endColorstr='#e1e8ed', GradientType=0);
-            height: 100%;
-            margin: 0;
-            background-repeat: no-repeat;
-            background-attachment: fixed;
-
-        }
-
-        .wrapper-1 {
-            width: 100%;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .wrapper-2 {
-            padding: 30px;
-            text-align: center;
-        }
-
-        h1 {
-            font-family: 'Kaushan Script', cursive;
-            font-size: 4em;
-            letter-spacing: 3px;
-            color: #5892FF;
-            margin: 0;
-            margin-bottom: 20px;
-        }
-
-        .wrapper-2 p {
-            margin: 0;
-            font-size: 1.3em;
-            color: #aaa;
-            font-family: 'Source Sans Pro', sans-serif;
-            letter-spacing: 1px;
-            margin-bottom: 20px;
-        }
-
-        .go-home {
-            color: #fff;
-            background: #5892FF;
-            border: none;
-            padding: 10px 50px;
-            margin: 30px 0;
-            border-radius: 30px;
-            text-transform: capitalize;
-            box-shadow: 0 10px 16px 1px rgba(174, 199, 251, 1);
-        }
-
-        .footer-like {
-            margin-top: auto;
-            background: #D7E6FE;
-            padding: 6px;
-            text-align: center;
-        }
-
-        .footer-like p {
-            margin: 0;
-            padding: 4px;
-            color: #5892FF;
-            font-family: 'Source Sans Pro', sans-serif;
-            letter-spacing: 1px;
-        }
-
-        .footer-like p a {
-            text-decoration: none;
-            color: #5892FF;
-            font-weight: 600;
-        }
-
-        @media (min-width:360px) {
-            h1 {
-                font-size: 4.5em;
-            }
-
-            .go-home {
-                margin-bottom: 20px;
-            }
-        }
-
-        @media (min-width:600px) {
-            .content {
-                max-width: 1000px;
-                margin: 0 auto;
-            }
-
-            .wrapper-1 {
-                height: initial;
-                max-width: 620px;
-                margin: 0 auto;
-                margin-top: 50px;
-                box-shadow: 4px 8px 40px 8px rgba(88, 146, 255, 0.2);
-            }
-
-        }
-    </style>
+    <title>{{ getOption('app_name') }}</title>
 </head>
-
-<body>
-    <div class=content>
-        <div class="wrapper-1">
-            <div class="wrapper-2">
-                <p>{!! $content['message'] !!}</p>
-                <a href="{{ route('login') }}" class="go-home">{{ __('Visit Account') }}</a>
-            </div>
-        </div>
-    </div>
+<body style="margin:0;padding:32px 12px;background:#f3f5f9;font-family:Arial,sans-serif;color:#25283d;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="600" cellpadding="0" cellspacing="0"
+                       style="width:100%;max-width:600px;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;border:1px solid #e5e7ef;">
+                    <tr>
+                        <td style="padding:24px 32px;background:#17133f;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+                                <tr>
+                                    <td>
+                                        <img src="{{ getSettingImage('app_logo') }}" alt="{{ getOption('app_name') }}"
+                                             style="display:block;max-width:140px;max-height:52px;border:0;">
+                                    </td>
+                                    <td align="right" style="color:#fff;font-size:13px;">
+                                        {{ getOption('app_name') }}
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:36px 32px 32px;font-size:16px;line-height:1.7;color:#42465b;">
+                            {!! $content['message'] !!}
+                            @if (!empty($content['pdfFilename']))
+                                <div style="margin-top:24px;padding:14px 16px;border-radius:8px;background:#f7f7fb;border:1px solid #ececf3;">
+                                    <p style="margin:0;font-size:13px;color:#62677a;">
+                                        <strong style="color:#17133f;">{{ __('PDF attached') }}</strong>
+                                        &nbsp;·&nbsp;{{ $content['pdfFilename'] }}
+                                    </p>
+                                </div>
+                            @endif
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:18px 32px;background:#fafafe;border-top:1px solid #ececf3;font-size:12px;color:#7b7f91;text-align:center;">
+                            {{ getOption('app_name') }}
+                            @if (getOption('app_contact_number'))
+                                &nbsp;·&nbsp;{{ getOption('app_contact_number') }}
+                            @endif
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
 </body>
-
 </html>
