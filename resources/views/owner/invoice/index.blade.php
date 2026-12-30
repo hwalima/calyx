@@ -1,6 +1,23 @@
 @extends('owner.layouts.app')
 
 @section('content')
+    <style>
+        #allInvoiceDataTable thead th, #paidInvoiceDataTable thead th,
+        #pendingInvoiceDataTable thead th, #bankPendingInvoiceDataTable thead th {
+            white-space: nowrap;
+            cursor: default;
+        }
+        .property-top-search-bar .invoice-filter,
+        #invoice_search {
+            min-height: 44px;
+            border-radius: 10px;
+            border-color: #dfe3ea;
+        }
+        #invoice_search { padding-left: 14px; }
+        #emailSelectedInvoices:disabled { opacity: .55; cursor: not-allowed; }
+        .invoice-row-check, #selectAllInvoices { cursor: pointer; }
+        .dataTables_wrapper .dataTables_filter { display: none; }
+    </style>
     <div class="main-content">
         <div class="page-content">
             <div class="container-fluid">
@@ -31,22 +48,55 @@
                         <!-- Property Top Search Bar Start -->
                         <div class="property-top-search-bar">
                             <div class="row align-items-center">
-                                <div class="col-md-6">
+                                <div class="col-lg-8">
                                     <div class="property-top-search-bar-left">
                                         <div class="row">
-                                            <div class="col-md-6 col-lg-6 col-xl-4 mb-25">
-                                                <select class="form-select flex-shrink-0" id="search_property">
-                                                    <option value="" selected>{{ __('Select Property') }}</option>
+                                            <div class="col-md-3 mb-25">
+                                                <select class="form-select flex-shrink-0 invoice-filter" id="search_property">
+                                                    <option value="" selected>{{ __('All properties') }}</option>
                                                     @foreach ($properties as $property)
-                                                        <option value="{{ $property->name }}">{{ $property->name }}</option>
+                                                        <option value="{{ $property->id }}">{{ $property->name }}</option>
                                                     @endforeach
                                                 </select>
+                                            </div>
+                                            <div class="col-md-2 mb-25">
+                                                <select class="form-select flex-shrink-0 invoice-filter" id="search_unit">
+                                                    <option value="">{{ __('All units') }}</option>
+                                                    @foreach ($propertyUnits as $unit)
+                                                        <option value="{{ $unit->id }}">{{ $unit->unit_name }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            <div class="col-md-2 mb-25">
+                                                <select class="form-select flex-shrink-0 invoice-filter" id="search_month">
+                                                    <option value="">{{ __('Month') }}</option>
+                                                    @foreach (month() as $month)
+                                                        <option value="{{ $month }}">{{ $month }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            <div class="col-md-2 mb-25">
+                                                <select class="form-select flex-shrink-0 invoice-filter" id="search_year">
+                                                    <option value="">{{ __('Year') }}</option>
+                                                    @foreach ($invoiceYears as $year)
+                                                        <option value="{{ $year }}">{{ $year }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            <div class="col-md-3 mb-25">
+                                                <input type="search" id="invoice_search" class="form-control"
+                                                       placeholder="{{ __('Tenant, invoice or unit') }}" autocomplete="off">
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-lg-4">
                                     <div class="property-top-search-bar-right text-end">
+                                        <button type="button" class="theme-btn-purple me-2 mb-25" id="emailSelectedInvoices"
+                                            disabled title="{{ __('Email selected invoices') }}">
+                                            <span class="iconify font-12 me-2" data-icon="solar:letter-bold-duotone"></span>
+                                            {{ __('Email selected') }} (<span id="selectedInvoiceCount">0</span>)
+                                        </button>
                                         <button type="button" class="theme-btn-purple me-2 mb-25" id="reminderGroup"
                                             title="{{ __('Send Group Reminder') }}">
                                             <span class="iconify font-12 me-2"
@@ -110,6 +160,7 @@
                                     <table id="allInvoiceDataTable" class="table theme-border dt-responsive">
                                         <thead>
                                             <tr>
+                                                <th style="width:44px"><input type="checkbox" id="selectAllInvoices" class="form-check-input" aria-label="{{ __('Select all invoices') }}"></th>
                                                 <th>{{ __('Invoice') }}</th>
                                                 <th>{{ __('Property') }}</th>
                                                 <th>{{ __('Due Date') }}</th>
@@ -728,6 +779,8 @@
     <input type="hidden" id="invoicePaid" value="{{ route('owner.invoice.paid') }}">
     <input type="hidden" id="invoicePending" value="{{ route('owner.invoice.pending') }}">
     <input type="hidden" id="invoiceBankPending" value="{{ route('owner.invoice.bank.pending') }}">
+    <input type="hidden" id="invoiceEmailSelected" value="{{ route('owner.invoice.email.selected') }}">
+    <input type="hidden" id="invoiceEmailBase" value="{{ url('/owner/invoice/email') }}">
     <input type="hidden" id="invoiceOverdue" value="{{ route('owner.invoice.overdue') }}">
     <input type="hidden" id="invoicePrint" value="{{ route('owner.invoice.print', '@') }}">
     <input type="hidden" id="invoicePayUrl" value="{{ route('owner.invoice.pay', '@') }}">
@@ -1024,9 +1077,71 @@
         var bankPendingInvoiceDataTable;
         var overdueInvoiceDataTable;
 
-        $('#search_property').on('change', function () {
-            oTable.search($(this).val()).draw();
-        })
+        function invoiceFilterData() {
+            return {
+                property_id: $('#search_property').val(),
+                unit_id: $('#search_unit').val(),
+                month: $('#search_month').val(),
+                year: $('#search_year').val(),
+                search: $('#invoice_search').val()
+            };
+        }
+
+        $('.invoice-filter, #invoice_search').on('change keyup', function () {
+            clearTimeout(window.invoiceSearchTimer);
+            window.invoiceSearchTimer = setTimeout(function () {
+                oTable.ajax.reload(null, false);
+                paidInvoiceDataTable.ajax.reload(null, false);
+                pendingInvoiceDataTable.ajax.reload(null, false);
+                bankPendingInvoiceDataTable.ajax.reload(null, false);
+            }, 250);
+        });
+
+        $(document).on('change', '#selectAllInvoices', function () {
+            $('#allInvoiceDataTable .invoice-row-check').prop('checked', $(this).is(':checked'));
+            updateSelectedInvoices();
+        });
+        $(document).on('change', '.invoice-row-check', updateSelectedInvoices);
+
+        function updateSelectedInvoices() {
+            const count = $('#allInvoiceDataTable .invoice-row-check:checked').length;
+            $('#selectedInvoiceCount').text(count);
+            $('#emailSelectedInvoices').prop('disabled', count === 0);
+        }
+
+        $(document).on('click', '.cx-invoice-email', function () {
+            const id = $(this).data('id');
+            const no = $(this).data('no');
+            if (!confirm('{{ __('Email invoice') }} ' + no + '?')) return;
+            $.post($('#invoiceEmailBase').val() + '/' + id, {
+                _token: $('meta[name="csrf-token"]').attr('content')
+            }).done(function (response) {
+                alert(response.message || '{{ __('Invoice emailed successfully') }}');
+            }).fail(function (xhr) {
+                alert(xhr.responseJSON?.message || '{{ __('Document could not be emailed') }}');
+            });
+        });
+
+        $(document).on('click', '#emailSelectedInvoices', function () {
+            const ids = $('#allInvoiceDataTable .invoice-row-check:checked').map(function () {
+                return $(this).val();
+            }).get();
+            if (!ids.length) return;
+            if (!confirm('{{ __('Email') }} ' + ids.length + ' {{ __('selected invoices') }}?')) return;
+            $(this).prop('disabled', true);
+            $.post($('#invoiceEmailSelected').val(), {
+                _token: $('meta[name="csrf-token"]').attr('content'),
+                invoice_ids: ids
+            }).done(function (response) {
+                alert(response.message);
+                oTable.ajax.reload(null, false);
+            }).fail(function (xhr) {
+                alert(xhr.responseJSON?.message || '{{ __('Invoices could not be emailed') }}');
+            }).always(function () {
+                $('#emailSelectedInvoices').prop('disabled', true);
+                $('#selectedInvoiceCount').text('0');
+            });
+        });
 
         $(document).on('shown.bs.tab', 'button[data-bs-toggle="tab"]', function (event) {
             oTable.ajax.reload();
@@ -1040,12 +1155,16 @@
             serverSide: true,
             pageLength: 25,
             responsive: true,
-            ajax: $('#invoiceIndex').val(),
-            order: [1, 'desc'],
-            ordering: false,
+            ajax: {
+                url: $('#invoiceIndex').val(),
+                data: invoiceFilterData
+            },
+            order: [[3, 'desc']],
+            ordering: true,
             autoWidth: false,
             drawCallback: function () {
                 $(".dataTables_length select").addClass("form-select form-select-sm");
+                updateSelectedInvoices();
             },
             language: {
                 'paginate': {
@@ -1054,13 +1173,14 @@
                 }
             },
             columns: [
+                { "data": "select", "name": "invoices.id", "orderable": false, "searchable": false },
                 { "data": "invoice", "name": 'invoices.invoice_no' },
                 { "data": "property", "name": 'properties.name' },
                 { "data": "due_date", "name": 'invoices.due_date' },
-                { "data": "amount", "name": 'property_units.unit_name' },
-                { "data": "status", },
-                { "data": "gateway", },
-                { "data": "action", },
+                { "data": "amount", "name": 'invoices.amount', "orderable": true },
+                { "data": "status", "name": 'invoices.status', "orderable": true },
+                { "data": "gateway", "name": 'gateways.title', "orderable": true },
+                { "data": "action", "orderable": false, "searchable": false },
             ]
         });
 
@@ -1069,9 +1189,9 @@
             serverSide: true,
             pageLength: 25,
             responsive: true,
-            ajax: $('#invoicePaid').val(),
+            ajax: { url: $('#invoicePaid').val(), data: invoiceFilterData },
             order: [1, 'desc'],
-            ordering: false,
+            ordering: true,
             autoWidth: false,
             drawCallback: function () {
                 $(".dataTables_length select").addClass("form-select form-select-sm");
@@ -1097,9 +1217,9 @@
             serverSide: true,
             pageLength: 25,
             responsive: true,
-            ajax: $('#invoicePending').val(),
+            ajax: { url: $('#invoicePending').val(), data: invoiceFilterData },
             order: [1, 'desc'],
-            ordering: false,
+            ordering: true,
             autoWidth: false,
             drawCallback: function () {
                 $(".dataTables_length select").addClass("form-select form-select-sm");
@@ -1125,9 +1245,9 @@
             serverSide: true,
             pageLength: 25,
             responsive: true,
-            ajax: $('#invoiceBankPending').val(),
+            ajax: { url: $('#invoiceBankPending').val(), data: invoiceFilterData },
             order: [1, 'desc'],
-            ordering: false,
+            ordering: true,
             autoWidth: false,
             drawCallback: function () {
                 $(".dataTables_length select").addClass("form-select form-select-sm");
@@ -1154,9 +1274,9 @@
             serverSide: true,
             pageLength: 25,
             responsive: true,
-            ajax: $('#invoiceOverdue').val(),
+            ajax: { url: $('#invoiceOverdue').val(), data: invoiceFilterData },
             order: [1, 'desc'],
-            ordering: false,
+            ordering: true,
             autoWidth: false,
             drawCallback: function () {
                 $(".dataTables_length select").addClass("form-select form-select-sm");

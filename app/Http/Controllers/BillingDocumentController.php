@@ -139,6 +139,70 @@ class BillingDocumentController extends Controller
         );
     }
 
+    public function emailSelected(Request $request)
+    {
+        $request->validate([
+            'invoice_ids' => 'required|array|min:1',
+            'invoice_ids.*' => 'integer',
+        ]);
+
+        $ids = collect($request->input('invoice_ids'))->unique()->values();
+        $sent = 0;
+        $failed = 0;
+
+        foreach ($ids as $id) {
+            try {
+                $invoice = Invoice::query()
+                    ->whereKey((int) $id)
+                    ->where('owner_user_id', getOwnerUserId())
+                    ->first();
+                if (!$invoice) {
+                    $failed++;
+                    continue;
+                }
+
+                $tenant = $this->tenantRow($invoice->tenant_id);
+                $email = trim((string) ($tenant->email ?? ''));
+                if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    $failed++;
+                    continue;
+                }
+
+                $url = route('owner.invoice.print', $invoice->id);
+                $subject = __('Invoice :no', ['no' => $invoice->invoice_no]);
+                $pdf = (new BillingDocumentPdfService())->fromView(
+                    'common.documents.invoice',
+                    $this->invoiceData($invoice) + ['doc' => 'invoice', 'forTenant' => true],
+                    'invoice-' . str_replace('/', '-', $invoice->invoice_no) . '.pdf'
+                );
+
+                Mail::to($email)->send(new BillingDocumentMail([
+                    'subject' => $subject,
+                    'message' => __('Your invoice is attached for your records.'),
+                    'documentName' => __('Invoice') . ' ' . $invoice->invoice_no,
+                    'documentUrl' => null,
+                    'filename' => $pdf['filename'],
+                    'pdf' => $pdf['data'],
+                ]));
+                MailService::historyStore((int) getOwnerUserId(), $email, $subject, __('Invoice emailed'), MAIL_STATUS_DELIVERED);
+                $sent++;
+            } catch (\Throwable $e) {
+                $failed++;
+                Log::channel('sms-mail')->error('Bulk invoice email failed', [
+                    'invoice_id' => $id,
+                    'owner_user_id' => getOwnerUserId(),
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
+
+        $message = trans_choice('{1} :count invoice emailed.|[2,*] :count invoices emailed.', $sent, ['count' => $sent]);
+        if ($failed > 0) {
+            $message .= ' ' . trans_choice('{1} :count could not be emailed.|[2,*] :count could not be emailed.', $failed, ['count' => $failed]);
+        }
+        return response()->json(['status' => $failed === 0, 'sent' => $sent, 'failed' => $failed, 'message' => $message]);
+    }
+
     public function emailReceipt($id)
     {
         $invoice = $this->scopedInvoice($id);

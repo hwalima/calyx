@@ -193,6 +193,7 @@ Route::group(['prefix' => 'owner', 'as' => 'owner.', 'middleware' => ['auth', 'o
         Route::get('print/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'invoice'])->name('print');
         Route::get('receipt/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'receipt'])->name('receipt');
         Route::post('email/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'emailInvoice'])->name('email');
+        Route::post('email-selected', [\App\Http\Controllers\BillingDocumentController::class, 'emailSelected'])->name('email.selected');
         Route::post('receipt/email/{id}', [\App\Http\Controllers\BillingDocumentController::class, 'emailReceipt'])->name('receipt.email');
         Route::post('pay/{id}', [InvoiceController::class, 'pay'])->name('pay');
         Route::get('rent-run/preview', [\App\Http\Controllers\Owner\RentRunController::class, 'preview'])->name('rent-run.preview')->middleware('can:Manage Billing');

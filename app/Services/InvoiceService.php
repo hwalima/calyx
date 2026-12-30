@@ -26,6 +26,12 @@ class InvoiceService
         $response['pageTitle'] = __('All Invoices');
         $response['invoices'] = Invoice::where('owner_user_id', getOwnerUserId())->with(['property', 'propertyUnit', 'invoiceItems'])->latest()->get();
         $response['properties'] = Property::where('owner_user_id', getOwnerUserId())->get();
+        $response['propertyUnits'] = \App\Models\PropertyUnit::where('owner_user_id', getOwnerUserId())
+            ->whereNull('deleted_at')->orderBy('unit_name')->get();
+        $response['invoiceYears'] = Invoice::where('owner_user_id', getOwnerUserId())
+            ->whereNotNull('due_date')
+            ->selectRaw('YEAR(due_date) as year')
+            ->distinct()->orderByDesc('year')->pluck('year');
         $response['invoiceTypes'] = InvoiceType::where('owner_user_id', getOwnerUserId())->get();
         $response['pendingInvoices'] = Invoice::where('owner_user_id', getOwnerUserId())->pending()->get();
         $response['paidInvoices'] = Invoice::where('owner_user_id', getOwnerUserId())->paid()->get();
@@ -66,12 +72,30 @@ class InvoiceService
             ->leftJoin('orders', 'invoices.order_id', '=', 'orders.id')
             ->leftJoin('properties', 'invoices.property_id', '=', 'properties.id')
             ->leftJoin('property_units', 'property_units.id', '=', 'invoices.property_unit_id')
+            ->leftJoin('tenants', 'tenants.id', '=', 'invoices.tenant_id')
+            ->leftJoin('users', 'users.id', '=', 'tenants.user_id')
             ->leftJoin('gateways', 'orders.gateway_id', '=', 'gateways.id')
             ->leftJoin('file_managers', ['orders.deposit_slip_id' => 'file_managers.id', 'file_managers.origin_type' => (DB::raw("'App\\\Models\\\Order'"))])
-            ->orderByDesc('invoices.id')
+            ->when($request->filled('property_id'), fn ($q) => $q->where('invoices.property_id', $request->property_id))
+            ->when($request->filled('unit_id'), fn ($q) => $q->where('invoices.property_unit_id', $request->unit_id))
+            ->when($request->filled('month'), fn ($q) => $q->where('invoices.month', $request->month))
+            ->when($request->filled('year'), fn ($q) => $q->whereYear('invoices.due_date', $request->year))
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $search = trim((string) $request->search);
+                $q->where(function ($q) use ($search) {
+                    $q->where('invoices.invoice_no', 'like', '%' . $search . '%')
+                        ->orWhere('properties.name', 'like', '%' . $search . '%')
+                        ->orWhere('property_units.unit_name', 'like', '%' . $search . '%')
+                        ->orWhere('users.first_name', 'like', '%' . $search . '%')
+                        ->orWhere('users.last_name', 'like', '%' . $search . '%');
+                });
+            })
             ->select(['invoices.*', 'gateways.title as gatewayTitle', 'gateways.slug as gatewaySlug', 'file_managers.file_name', 'file_managers.folder_name', 'properties.name as property_name', 'property_units.unit_name']);
 
         return datatables($invoice)
+            ->addColumn('select', function ($invoice) {
+                return '<input type="checkbox" class="invoice-row-check form-check-input" value="' . $invoice->id . '" aria-label="' . e(__('Select invoice')) . '">';
+            })
             ->addColumn('invoice', function ($invoice) {
                 return '<h6>' . $invoice->invoice_no . '</h6>
                         <p class="font-13">' . $invoice->name . '</p>';
@@ -103,6 +127,7 @@ class InvoiceService
             })
             ->addColumn('action', function ($invoice) {
                 $html = '<div class="tbl-action-btns d-inline-flex">';
+                $html .= '<button type="button" class="p-1 tbl-action-btn cx-invoice-email" data-id="' . $invoice->id . '" data-no="' . e($invoice->invoice_no) . '" title="' . e(__('Email invoice')) . '"><span class="iconify" data-icon="solar:letter-linear"></span></button>';
                 if ($invoice->status == INVOICE_STATUS_PENDING) {
                     $html .= '<button type="button" class="p-1 tbl-action-btn edit" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('Edit') . '"><span class="iconify" data-icon="solar:pen-new-square-linear"></span></button>';
                     $html .= '<button type="button" class="p-1 tbl-action-btn view" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('View') . '"><span class="iconify" data-icon="solar:eye-linear"></span></button>';
@@ -124,8 +149,36 @@ class InvoiceService
                 $html .= '</div>';
                 return $html;
             })
-            ->rawColumns(['invoice', 'property', 'status', 'gateway', 'action'])
+            ->rawColumns(['select', 'invoice', 'property', 'status', 'gateway', 'action'])
             ->make(true);
+    }
+
+    private function applyInvoiceFilters($query, $request): void
+    {
+        if ($request->filled('property_id')) {
+            $query->where('invoices.property_id', $request->property_id);
+        }
+        if ($request->filled('unit_id')) {
+            $query->where('invoices.property_unit_id', $request->unit_id);
+        }
+        if ($request->filled('month')) {
+            $query->where('invoices.month', $request->month);
+        }
+        if ($request->filled('year')) {
+            $query->whereYear('invoices.due_date', $request->year);
+        }
+        if ($request->filled('search')) {
+            $search = trim((string) $request->search);
+            $query->where(function ($q) use ($search) {
+                $q->where('invoices.invoice_no', 'like', '%' . $search . '%')
+                    ->orWhereHas('tenant', function ($tenantQuery) use ($search) {
+                        $tenantQuery->whereHas('user', function ($userQuery) use ($search) {
+                            $userQuery->where('first_name', 'like', '%' . $search . '%')
+                                ->orWhere('last_name', 'like', '%' . $search . '%');
+                        });
+                    });
+            });
+        }
     }
 
     /** "Record payment" for unpaid invoices, "Undo payment" for paid ones (see owner.partials.invoice-payment). */
@@ -147,6 +200,7 @@ class InvoiceService
             ->select(['invoices.*', 'properties.name as property_name', 'property_units.unit_name'])
             ->orderByDesc('invoices.id')
             ->where('invoices.status', INVOICE_STATUS_PAID);
+        $this->applyInvoiceFilters($invoice, $request);
         return datatables($invoice)
             ->addColumn('invoice', function ($invoice) {
                 return '<h6>' . $invoice->invoice_no . '</h6>
@@ -204,6 +258,7 @@ class InvoiceService
             ->select(['invoices.*', 'properties.name as property_name', 'property_units.unit_name'])
             ->orderByDesc('invoices.id')
             ->where('invoices.status', INVOICE_STATUS_PENDING);
+        $this->applyInvoiceFilters($invoice, $request);
         return datatables($invoice)
             ->addColumn('invoice', function ($invoice) {
                 return '<h6>' . $invoice->invoice_no . '</h6>
@@ -333,6 +388,7 @@ class InvoiceService
     public function getOverDueInvoicesData($request)
     {
         $invoice = Invoice::where('owner_user_id', getOwnerUserId())->overDue();
+        $this->applyInvoiceFilters($invoice, $request);
         return datatables($invoice)
             ->addColumn('invoice', function ($invoice) {
                 return '<h6>' . $invoice->invoice_no . '</h6>
