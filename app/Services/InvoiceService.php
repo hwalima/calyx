@@ -26,8 +26,14 @@ class InvoiceService
         $response['pageTitle'] = __('All Invoices');
         $response['invoices'] = Invoice::where('owner_user_id', getOwnerUserId())->with(['property', 'propertyUnit', 'invoiceItems'])->latest()->get();
         $response['properties'] = Property::where('owner_user_id', getOwnerUserId())->get();
-        $response['propertyUnits'] = \App\Models\PropertyUnit::where('owner_user_id', getOwnerUserId())
-            ->whereNull('deleted_at')->orderBy('unit_name')->get();
+        $response['propertyUnits'] = \App\Models\PropertyUnit::query()
+            ->join('properties', 'properties.id', '=', 'property_units.property_id')
+            ->where('properties.owner_user_id', getOwnerUserId())
+            ->whereNull('properties.deleted_at')
+            ->whereNull('property_units.deleted_at')
+            ->orderBy('property_units.unit_name')
+            ->select('property_units.*')
+            ->get();
         $response['invoiceYears'] = Invoice::where('owner_user_id', getOwnerUserId())
             ->whereNotNull('due_date')
             ->selectRaw('YEAR(due_date) as year')
