@@ -18,7 +18,7 @@
                     reverseButtons: true,
                     focusCancel: true
                 }).then(function (result) {
-                    return !!result.isConfirmed;
+                    return !!(result.isConfirmed || result.value);
                 });
             },
 
@@ -39,7 +39,7 @@
                     focusCancel: options.focusCancel !== false,
                     allowOutsideClick: options.allowOutsideClick !== false
                 }).then(function (result) {
-                    return !!result.isConfirmed;
+                    return !!(result.isConfirmed || result.value);
                 });
             },
 
