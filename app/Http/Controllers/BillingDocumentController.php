@@ -6,6 +6,7 @@ use App\Mail\BillingDocumentMail;
 use App\Services\BillingLedgerService;
 use App\Services\BillingDocumentPdfService;
 use App\Models\MailHistory;
+use App\Models\Invoice;
 use App\Services\SmsMail\MailService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;

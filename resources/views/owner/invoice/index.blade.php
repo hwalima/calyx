@@ -17,6 +17,30 @@
         #emailSelectedInvoices:disabled { opacity: .55; cursor: not-allowed; }
         .invoice-row-check, #selectAllInvoices { cursor: pointer; }
         .dataTables_wrapper .dataTables_filter { display: none; }
+        @media (max-width: 991px) {
+            .property-top-search-bar .row > [class*="col-"] {
+                margin-bottom: 12px;
+            }
+            .property-top-search-bar-right {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .property-top-search-bar-right button {
+                flex: 1 1 180px;
+                margin-right: 0 !important;
+            }
+        }
+        @media (max-width: 575px) {
+            .property-top-search-bar .col-md-3,
+            .property-top-search-bar .col-md-2 {
+                width: 50%;
+            }
+            .property-top-search-bar .col-md-3:last-child,
+            .property-top-search-bar .col-md-2:last-child {
+                width: 100%;
+            }
+        }
     </style>
     <div class="main-content">
         <div class="page-content">
@@ -785,7 +809,7 @@
     <input type="hidden" id="invoicePending" value="{{ route('owner.invoice.pending') }}">
     <input type="hidden" id="invoiceBankPending" value="{{ route('owner.invoice.bank.pending') }}">
     <input type="hidden" id="invoiceEmailSelected" value="{{ route('owner.invoice.email.selected') }}">
-    <input type="hidden" id="invoiceEmailBase" value="{{ url('/owner/invoice/email') }}">
+    <input type="hidden" id="invoiceEmailBase" value="{{ route('owner.invoice.email', ['id' => '__ID__']) }}">
     <select id="invoiceUnitsByProperty" hidden aria-hidden="true">
         @foreach ($propertyUnits as $unit)
             <option value="{{ $unit->id }}" data-property-id="{{ $unit->property_id }}">{{ $unit->unit_name }}</option>
@@ -1178,7 +1202,8 @@
             }).then(function (confirmed) {
                 if (!confirmed) return;
                 window.CalyxDialog.loading('{{ __('Sending invoice') }}', '{{ __('Preparing the PDF and sending it by email') }}');
-                $.post($('#invoiceEmailBase').val() + '/' + id, {
+                const emailUrl = $('#invoiceEmailBase').val().replace('__ID__', encodeURIComponent(id));
+                $.post(emailUrl, {
                     _token: $('meta[name="csrf-token"]').attr('content')
                 }).done(function (response) {
                     window.CalyxDialog.success('{{ __('Invoice emailed') }}', response.message || '{{ __('Invoice emailed successfully') }}');

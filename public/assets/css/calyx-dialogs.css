@@ -81,6 +81,39 @@
 .calyx-swal .swal2-confirm {
     border: 1px solid #17133f;
     background: #17133f !important;
+    color: #fff !important;
+}
+
+.calyx-swal .swal2-confirm * {
+    color: #fff !important;
+}
+
+.calyx-swal .swal2-icon {
+    color: #17133f;
+}
+
+.calyx-swal .swal2-icon.swal2-icon-show {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f7f8fc;
+}
+
+@media (max-width: 480px) {
+    .calyx-swal .swal2-popup {
+        width: calc(100vw - 24px);
+        padding: 22px 18px 18px;
+        border-radius: 16px;
+    }
+    .calyx-swal .swal2-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+    .calyx-swal .swal2-confirm,
+    .calyx-swal .swal2-cancel {
+        width: 100%;
+        min-height: 46px;
+    }
 }
 
 .calyx-swal .swal2-confirm:focus,
