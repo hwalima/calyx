@@ -1170,13 +1170,21 @@
         $(document).on('click', '.cx-invoice-email', function () {
             const id = $(this).data('id');
             const no = $(this).data('no');
-            if (!confirm('{{ __('Email invoice') }} ' + no + '?')) return;
-            $.post($('#invoiceEmailBase').val() + '/' + id, {
-                _token: $('meta[name="csrf-token"]').attr('content')
-            }).done(function (response) {
-                alert(response.message || '{{ __('Invoice emailed successfully') }}');
-            }).fail(function (xhr) {
-                alert(xhr.responseJSON?.message || '{{ __('Document could not be emailed') }}');
+            window.CalyxDialog.confirm({
+                title: '{{ __('Email invoice') }}',
+                text: no,
+                icon: 'question',
+                confirmButtonText: '{{ __('Email now') }}'
+            }).then(function (confirmed) {
+                if (!confirmed) return;
+                window.CalyxDialog.loading('{{ __('Sending invoice') }}', '{{ __('Preparing the PDF and sending it by email') }}');
+                $.post($('#invoiceEmailBase').val() + '/' + id, {
+                    _token: $('meta[name="csrf-token"]').attr('content')
+                }).done(function (response) {
+                    window.CalyxDialog.success('{{ __('Invoice emailed') }}', response.message || '{{ __('Invoice emailed successfully') }}');
+                }).fail(function (xhr) {
+                    window.CalyxDialog.error('{{ __('Email not sent') }}', xhr.responseJSON?.message || '{{ __('Document could not be emailed') }}');
+                });
             });
         });
 
@@ -1185,19 +1193,28 @@
                 return $(this).val();
             }).get();
             if (!ids.length) return;
-            if (!confirm('{{ __('Email') }} ' + ids.length + ' {{ __('selected invoices') }}?')) return;
-            $(this).prop('disabled', true);
-            $.post($('#invoiceEmailSelected').val(), {
-                _token: $('meta[name="csrf-token"]').attr('content'),
-                invoice_ids: ids
-            }).done(function (response) {
-                alert(response.message);
-                oTable.ajax.reload(null, false);
-            }).fail(function (xhr) {
-                alert(xhr.responseJSON?.message || '{{ __('Invoices could not be emailed') }}');
-            }).always(function () {
-                $('#emailSelectedInvoices').prop('disabled', true);
-                $('#selectedInvoiceCount').text('0');
+            const bulkButton = $(this);
+            window.CalyxDialog.confirm({
+                title: '{{ __('Email selected invoices') }}',
+                text: '{{ __('Send') }} ' + ids.length + ' {{ __('invoice(s) to their respective tenants') }}?',
+                icon: 'question',
+                confirmButtonText: '{{ __('Email all') }}'
+            }).then(function (confirmed) {
+                if (!confirmed) return;
+                bulkButton.prop('disabled', true);
+                window.CalyxDialog.loading('{{ __('Sending invoices') }}', '{{ __('Preparing each tenant PDF and sending email') }}');
+                $.post($('#invoiceEmailSelected').val(), {
+                    _token: $('meta[name="csrf-token"]').attr('content'),
+                    invoice_ids: ids
+                }).done(function (response) {
+                    window.CalyxDialog.success('{{ __('Emails complete') }}', response.message);
+                    oTable.ajax.reload(null, false);
+                }).fail(function (xhr) {
+                    window.CalyxDialog.error('{{ __('Email failed') }}', xhr.responseJSON?.message || '{{ __('Invoices could not be emailed') }}');
+                }).always(function () {
+                    $('#emailSelectedInvoices').prop('disabled', true);
+                    $('#selectedInvoiceCount').text('0');
+                });
             });
         });
 

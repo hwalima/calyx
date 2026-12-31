@@ -129,27 +129,22 @@ function deleteItem(url, id, method) {
     let deleteTitle = $('#deleteTitle').val();
     let deleteText = $('#deleteText').val();
 
-    Swal.fire({
+    const options = {
         title: deleteTitle,
         text: deleteText,
         icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
         confirmButtonText: $('#deleteConfirmButtonText').val(),
         cancelButtonText: $('#cancelButtonText').val()
-    }).then((result) => {
-        if (result.value) {
+    };
+    const dialog = window.CalyxDialog ? window.CalyxDialog.confirm(options) : Swal.fire(options).then(r => !!r.isConfirmed);
+    dialog.then((confirmed) => {
+        if (confirmed) {
+            if (window.CalyxDialog) window.CalyxDialog.loading('Deleting...', 'Please wait a moment');
             $.ajax({
                 type: method || 'GET',
                 url: url,
                 success: function (data) {
-                    Swal.fire({
-                        title: 'Deleted',
-                        html: ' <span style="color:red">Item has been deleted</span> ',
-                        timer: 2000,
-                        icon: 'success'
-                    })
+                    if (window.CalyxDialog) window.CalyxDialog.success('Deleted', data.message || 'Item has been deleted');
                     toastr.success(data.message);
                     if (id == 'allDataTableDoc') {
                         location.reload();
@@ -171,20 +166,18 @@ $(document).on("click", ".deleteItem", function () {
     let deleteTitle = $('#deleteTitle').val();
     var deleteText = $('#deleteText').val();
 
-    Swal.fire({
+    const dialog = window.CalyxDialog ? window.CalyxDialog.confirm({
         title: deleteTitle,
         text: deleteText,
         icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
         confirmButtonText: $('#deleteConfirmButtonText').val(),
         cancelButtonText: $('#cancelButtonText').val()
-    }).then((result) => {
-        if (result.value) {
+    }) : Swal.fire({ title: deleteTitle, text: deleteText, icon: 'warning', showCancelButton: true }).then(r => !!r.isConfirmed);
+    dialog.then((confirmed) => {
+        if (confirmed) {
             $("#" + form_id).submit();
         }
-    })
+    });
 });
 
 $(document).on("click", ".subscriptionCancel", function () {
@@ -192,47 +185,38 @@ $(document).on("click", ".subscriptionCancel", function () {
     let subscriptionCancelTitle =$("#subscriptionCancelTitle").val();
     let subscriptionCancelText = $("#subscriptionCancelText").val();
     let stateSelect = $(this);
-    Swal.fire({
+    const dialog = window.CalyxDialog ? window.CalyxDialog.confirm({
         title: subscriptionCancelTitle,
         text: subscriptionCancelText,
         icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
         confirmButtonText: $('#cancelConfirmButtonText').val(),
         cancelButtonText: $('#cancelButtonText').val()
-    }).then((result) => {
-        if (result.value) {
+    }) : Swal.fire({ title: subscriptionCancelTitle, text: subscriptionCancelText, icon: 'warning', showCancelButton: true }).then(r => !!r.isConfirmed);
+    dialog.then((confirmed) => {
+        if (confirmed) {
             stateSelect.closest('form').submit();
         }
-    })
+    });
 });
 
 $(document).on("click", "a.delete", function () {
     const selector = $(this);
     const isReload = $(this).data("reload");
-    Swal.fire({
+    const dialog = window.CalyxDialog ? window.CalyxDialog.confirm({
         title: 'Sure! You want to delete?',
         text: "You won't be able to revert this!",
         icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
         confirmButtonText: $('#deleteConfirmButtonText').val(),
         cancelButtonText: $('#cancelButtonText').val()
-    }).then((result) => {
-        if (result.value) {
+    }) : Swal.fire({ title: 'Sure! You want to delete?', text: "You won't be able to revert this!", icon: 'warning', showCancelButton: true }).then(r => !!r.isConfirmed);
+    dialog.then((confirmed) => {
+        if (confirmed) {
             $.ajax({
                 type: 'GET',
                 url: $(this).data("url"),
                 success: function (data) {
                     selector.closest('.removable-item').fadeOut('fast');
-                    Swal.fire({
-                        title: 'Deleted',
-                        html: ' <span style="color:red">Deleted Successfully</span> ',
-                        timer: 2000,
-                        icon: 'success'
-                    })
+                    if (window.CalyxDialog) window.CalyxDialog.success('Deleted', data.message || 'Deleted Successfully');
 
                     if (typeof isReload != 'undefined') {
                         location.reload();
@@ -247,28 +231,21 @@ $(document).on("click", ".statusChange", function () {
     let url = this.dataset.url;
     let id = this.dataset.id;
     let status = this.dataset.status;
-    Swal.fire({
+    const dialog = window.CalyxDialog ? window.CalyxDialog.confirm({
         title: 'Sure! You want to change status?',
         text: "You won't be able to revert this!",
         icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
         confirmButtonText: $('#cancelConfirmButtonText').val(),
         cancelButtonText: $('#cancelButtonText').val()
-    }).then((result) => {
-        if (result.value) {
+    }) : Swal.fire({ title: 'Sure! You want to change status?', icon: 'warning', showCancelButton: true }).then(r => !!r.isConfirmed);
+    dialog.then((confirmed) => {
+        if (confirmed) {
             $.ajax({
                 type: 'GET',
                 url: url,
                 data: { 'id': id, 'status': status },
                 success: function (data) {
-                    Swal.fire({
-                        title: 'Changed',
-                        html: ' <span style="color:red">Status has been Changed</span> ',
-                        timer: 2000,
-                        icon: 'success'
-                    })
+                    if (window.CalyxDialog) window.CalyxDialog.success('Changed', data.message || 'Status has been Changed');
                     toastr.success(data.message);
                     location.reload()
                 },
@@ -276,14 +253,8 @@ $(document).on("click", ".statusChange", function () {
                     toastr.error(error.responseJSON.message)
                 }
             })
-        } else if (result.dismiss === "cancel") {
-            Swal.fire(
-                "Cancelled",
-                "Your imaginary file is safe :)",
-                "error"
-            )
         }
-    })
+    });
 });
 
 $(document).on("input", "#topSearch", function (e) {

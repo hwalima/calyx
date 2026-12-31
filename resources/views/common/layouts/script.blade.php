@@ -39,6 +39,7 @@
 <script src="{{ asset('/') }}assets/js/pages/form-file-upload.init.js"></script>
 
 <script src="{{ asset('assets/sweetalert2/sweetalert2.all.js') }}"></script>
+<script src="{{ asset('assets/js/calyx-dialogs.js') }}?v={{ @filemtime(public_path('assets/js/calyx-dialogs.js')) }}"></script>
 <script src="{{ asset('assets/js/toastr.min.js') }}"></script>
 <script src="{{ asset('assets/js/calyx.js') }}?v={{ @filemtime(public_path('assets/js/calyx.js')) }}"></script>
 <script src="{{ asset('assets/js/custom/common.js') }}?v=2"></script>
