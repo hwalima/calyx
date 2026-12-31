@@ -132,12 +132,18 @@ class BillingDocumentController extends Controller
 
             $email = trim((string) ($tenant->email ?? ''));
             if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                if (!request()->wantsJson()) {
+                    return redirect()->back()->with('error', __('The tenant has no valid email address'));
+                }
                 return response()->json([
                     'status' => false,
                     'message' => __('The tenant has no valid email address'),
                 ], 422);
             }
             if (env('MAIL_STATUS', 0) != 1 || !env('MAIL_USERNAME')) {
+                if (!request()->wantsJson()) {
+                    return redirect()->back()->with('error', __('SMTP email is not enabled'));
+                }
                 return response()->json([
                     'status' => false,
                     'message' => __('SMTP email is not enabled'),
@@ -153,6 +159,9 @@ class BillingDocumentController extends Controller
                 'pdf' => $pdf['data'],
             ]));
             MailService::historyStore((int) getOwnerUserId(), $email, $subject, __('Invoice emailed'), MAIL_STATUS_DELIVERED);
+            if (!request()->wantsJson()) {
+                return redirect()->back()->with('success', __('Invoice emailed successfully'));
+            }
             return response()->json([
                 'status' => true,
                 'message' => __('Invoice emailed successfully'),
@@ -162,6 +171,9 @@ class BillingDocumentController extends Controller
                 'invoice_id' => $id,
                 'owner_user_id' => auth()->check() ? getOwnerUserId() : null,
             ]);
+            if (!request()->wantsJson()) {
+                return redirect()->back()->with('error', __('Document could not be emailed'));
+            }
             return response()->json([
                 'status' => false,
                 'message' => __('Document could not be emailed'),

@@ -1203,14 +1203,16 @@
             }) : Promise.resolve(window.confirm('{{ __('Email invoice') }} ' + no + '?'));
             dialog.then(function (confirmed) {
                 if (!confirmed) return;
-                window.CalyxDialog.loading('{{ __('Sending invoice') }}', '{{ __('Preparing the PDF and sending it by email') }}');
-                $.post(emailUrl, {
-                    _token: $('meta[name="csrf-token"]').attr('content')
-                }).done(function (response) {
-                    window.CalyxDialog.success('{{ __('Invoice emailed') }}', response.message || '{{ __('Invoice emailed successfully') }}');
-                }).fail(function (xhr) {
-                    window.CalyxDialog.error('{{ __('Email not sent') }}', xhr.responseJSON?.message || '{{ __('Document could not be emailed') }}');
-                });
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = emailUrl;
+                const token = document.createElement('input');
+                token.type = 'hidden';
+                token.name = '_token';
+                token.value = $('meta[name="csrf-token"]').attr('content');
+                form.appendChild(token);
+                document.body.appendChild(form);
+                form.submit();
             });
         });
 
