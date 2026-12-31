@@ -127,13 +127,13 @@
             body { background: #fff; }
             .cx-invoice-actions { display: none !important; }
             .cx-invoice-page {
-                width: 130mm; min-height: 297mm; margin: 0 auto; padding: 5mm 5mm 4mm;
+                width: 118mm; min-height: 297mm; margin: 0 auto; padding: 5mm 4mm 4mm;
                 border-radius: 0; box-shadow: none;
                 -webkit-print-color-adjust: exact; print-color-adjust: exact;
             }
             .cx-invoice-header { table-layout: fixed; }
-            .cx-invoice-brand { width: 65%; }
-            .cx-invoice-meta { width: 35%; }
+            .cx-invoice-brand { width: 68%; }
+            .cx-invoice-meta { width: 32%; }
             .cx-invoice-meta h1 { display: none; }
             .cx-invoice-meta dt, .cx-invoice-meta dd { font-size: 7px; white-space: nowrap; }
             .cx-invoice-meta dd { margin-left: 3px; }
