@@ -257,7 +257,10 @@ a { color: var(--ochre); }
     .doc-toolbar, .doc-range { display: none !important; }
     .doc-sheet { margin: 0; padding: 16mm 17mm 14mm; max-width: none; box-shadow: none; border-radius: 0;
         -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-    .doc-body--invoice .doc-sheet { padding: 3mm 5mm 3mm; }
+    .doc-body--invoice .doc-sheet {
+        padding: 3mm 5mm 3mm;
+        zoom: 0.78;
+    }
     .doc-body--invoice {
         font-size: 10.5px;
         line-height: 1.35;
