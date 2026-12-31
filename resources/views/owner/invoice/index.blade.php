@@ -63,7 +63,7 @@
                                                 <select class="form-select flex-shrink-0 invoice-filter" id="search_unit">
                                                     <option value="">{{ __('All units') }}</option>
                                                     @foreach ($propertyUnits as $unit)
-                                                        <option value="{{ $unit->id }}">{{ $unit->unit_name }}</option>
+                                                        <option value="{{ $unit->id }}" data-property-id="{{ $unit->property_id }}">{{ $unit->unit_name }}</option>
                                                     @endforeach
                                                 </select>
                                             </div>
@@ -86,6 +86,11 @@
                                             <div class="col-md-3 mb-25">
                                                 <input type="search" id="invoice_search" class="form-control"
                                                        placeholder="{{ __('Tenant, invoice or unit') }}" autocomplete="off">
+                                            </div>
+                                            <div class="col-md-2 mb-25 d-flex align-items-end">
+                                                <button type="button" id="resetInvoiceFilters" class="btn btn-outline-secondary mb-0" style="height:44px;">
+                                                    {{ __('Reset') }}
+                                                </button>
                                             </div>
                                         </div>
                                     </div>
@@ -1077,24 +1082,55 @@
         var bankPendingInvoiceDataTable;
         var overdueInvoiceDataTable;
 
-        function invoiceFilterData() {
-            return {
-                property_id: $('#search_property').val(),
-                unit_id: $('#search_unit').val(),
-                month: $('#search_month').val(),
-                year: $('#search_year').val(),
-                search: $('#invoice_search').val()
-            };
+        function invoiceFilterData(d) {
+            d.property_id = $('#search_property').val() || '';
+            d.unit_id = $('#search_unit').val() || '';
+            d.month = $('#search_month').val() || '';
+            d.year = $('#search_year').val() || '';
+            d.search = $('#invoice_search').val() || '';
         }
 
-        $('.invoice-filter, #invoice_search').on('change keyup', function () {
-            clearTimeout(window.invoiceSearchTimer);
-            window.invoiceSearchTimer = setTimeout(function () {
-                oTable.ajax.reload(null, false);
+        function reloadInvoiceTables() {
+            const activeTab = $('.billing-center-nav-tabs .nav-link.active').attr('aria-controls');
+            if (activeTab === 'table2-tab-pane') {
                 paidInvoiceDataTable.ajax.reload(null, false);
+            } else if (activeTab === 'table3-tab-pane') {
                 pendingInvoiceDataTable.ajax.reload(null, false);
+            } else if (activeTab === 'tableBank-tab-pane') {
                 bankPendingInvoiceDataTable.ajax.reload(null, false);
-            }, 250);
+            } else if (activeTab === 'table4-tab-pane') {
+                overdueInvoiceDataTable.ajax.reload(null, false);
+            } else {
+                oTable.ajax.reload(null, false);
+            }
+        }
+
+        $('#search_property').on('change', function () {
+            const propertyId = $(this).val();
+            $('#search_unit').val('');
+            if (!propertyId) {
+                $('#search_unit option').prop('disabled', false).show();
+                reloadInvoiceTables();
+                return;
+            }
+            $('#search_unit option').each(function () {
+                const matchesProperty = $(this).data('property-id');
+                $(this).prop('disabled', matchesProperty && String(matchesProperty) !== String(propertyId));
+            });
+            reloadInvoiceTables();
+        });
+
+        $('.invoice-filter').not('#search_property').on('change', reloadInvoiceTables);
+        $('#invoice_search').on('input', function () {
+            clearTimeout(window.invoiceSearchTimer);
+            window.invoiceSearchTimer = setTimeout(reloadInvoiceTables, 300);
+        });
+
+        $('#resetInvoiceFilters').on('click', function () {
+            $('#search_property, #search_unit, #search_month, #search_year').val('');
+            $('#invoice_search').val('');
+            $('#search_unit option').prop('disabled', false).show();
+            reloadInvoiceTables();
         });
 
         $(document).on('change', '#selectAllInvoices', function () {
@@ -1157,7 +1193,9 @@
             responsive: true,
             ajax: {
                 url: $('#invoiceIndex').val(),
-                data: invoiceFilterData
+                data: function (d) {
+                    invoiceFilterData(d);
+                }
             },
             order: [[3, 'desc']],
             ordering: true,
@@ -1189,7 +1227,7 @@
             serverSide: true,
             pageLength: 25,
             responsive: true,
-            ajax: { url: $('#invoicePaid').val(), data: invoiceFilterData },
+            ajax: { url: $('#invoicePaid').val(), data: function (d) { invoiceFilterData(d); } },
             order: [1, 'desc'],
             ordering: true,
             autoWidth: false,
@@ -1217,7 +1255,7 @@
             serverSide: true,
             pageLength: 25,
             responsive: true,
-            ajax: { url: $('#invoicePending').val(), data: invoiceFilterData },
+            ajax: { url: $('#invoicePending').val(), data: function (d) { invoiceFilterData(d); } },
             order: [1, 'desc'],
             ordering: true,
             autoWidth: false,
@@ -1245,7 +1283,7 @@
             serverSide: true,
             pageLength: 25,
             responsive: true,
-            ajax: { url: $('#invoiceBankPending').val(), data: invoiceFilterData },
+            ajax: { url: $('#invoiceBankPending').val(), data: function (d) { invoiceFilterData(d); } },
             order: [1, 'desc'],
             ordering: true,
             autoWidth: false,
@@ -1274,7 +1312,7 @@
             serverSide: true,
             pageLength: 25,
             responsive: true,
-            ajax: { url: $('#invoiceOverdue').val(), data: invoiceFilterData },
+            ajax: { url: $('#invoiceOverdue').val(), data: function (d) { invoiceFilterData(d); } },
             order: [1, 'desc'],
             ordering: true,
             autoWidth: false,

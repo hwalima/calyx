@@ -16,6 +16,7 @@ use App\Services\SmsMail\MailService;
 use App\Traits\ResponseTrait;
 use Exception;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
 
 class InvoiceService
 {
@@ -177,6 +178,12 @@ class InvoiceService
             $search = trim((string) $request->search);
             $query->where(function ($q) use ($search) {
                 $q->where('invoices.invoice_no', 'like', '%' . $search . '%')
+                    ->orWhereHas('property', function ($propertyQuery) use ($search) {
+                        $propertyQuery->where('name', 'like', '%' . $search . '%');
+                    })
+                    ->orWhereHas('propertyUnit', function ($unitQuery) use ($search) {
+                        $unitQuery->where('unit_name', 'like', '%' . $search . '%');
+                    })
                     ->orWhereHas('tenant', function ($tenantQuery) use ($search) {
                         $tenantQuery->whereHas('user', function ($userQuery) use ($search) {
                             $userQuery->where('first_name', 'like', '%' . $search . '%')
@@ -318,11 +325,13 @@ class InvoiceService
             ->make(true);
     }
 
-    public function getBankPendingInvoicesData()
+    public function getBankPendingInvoicesData(Request $request)
     {
         $invoice = Invoice::query()
             ->join('orders', 'invoices.order_id', '=', 'orders.id')
             ->join('gateways', 'orders.gateway_id', '=', 'gateways.id')
+            ->leftJoin('properties', 'properties.id', '=', 'invoices.property_id')
+            ->leftJoin('property_units', 'property_units.id', '=', 'invoices.property_unit_id')
             // Tenants' "I paid" requests: bank transfers (with a deposit slip) and cash.
             ->leftJoin('file_managers', ['orders.deposit_slip_id' => 'file_managers.id', 'file_managers.origin_type' => (DB::raw("'App\\\Models\\\Order'"))])
             ->select(['invoices.*', 'gateways.title as gatewayTitle', 'gateways.slug as gatewaySlug', 'file_managers.file_name', 'file_managers.folder_name', 'orders.created_at as requested_at'])
@@ -332,6 +341,7 @@ class InvoiceService
             ->where('invoices.owner_user_id', getOwnerUserId())
             ->orderByDesc('invoices.id')
             ->where('orders.payment_status', INVOICE_STATUS_PENDING);
+        $this->applyInvoiceFilters($invoice, $request);
         return datatables($invoice)
             ->addColumn('invoice', function ($invoice) {
                 return '<h6>' . $invoice->invoice_no . '</h6>
