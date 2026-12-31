@@ -1228,7 +1228,7 @@
             pageLength: 25,
             responsive: true,
             ajax: { url: $('#invoicePaid').val(), data: function (d) { invoiceFilterData(d); } },
-            order: [1, 'desc'],
+            order: [[2, 'desc']],
             ordering: true,
             autoWidth: false,
             drawCallback: function () {
@@ -1244,9 +1244,9 @@
                 { "data": "invoice", "name": 'invoices.invoice_no' },
                 { "data": "property", "name": 'properties.name' },
                 { "data": "due_date", "name": 'invoices.due_date' },
-                { "data": "amount", "name": 'property_units.unit_name' },
-                { "data": "status", },
-                { "data": "action", },
+                { "data": "amount", "name": 'invoices.amount' },
+                { "data": "status", "name": 'invoices.status', "orderable": true },
+                { "data": "action", "orderable": false, "searchable": false },
             ]
         });
 
@@ -1256,7 +1256,7 @@
             pageLength: 25,
             responsive: true,
             ajax: { url: $('#invoicePending').val(), data: function (d) { invoiceFilterData(d); } },
-            order: [1, 'desc'],
+            order: [[2, 'desc']],
             ordering: true,
             autoWidth: false,
             drawCallback: function () {
@@ -1272,9 +1272,9 @@
                 { "data": "invoice", "name": 'invoices.invoice_no' },
                 { "data": "property", "name": 'properties.name' },
                 { "data": "due_date", "name": 'invoices.due_date' },
-                { "data": "amount", "name": 'property_units.unit_name' },
-                { "data": "status" },
-                { "data": "action" },
+                { "data": "amount", "name": 'invoices.amount' },
+                { "data": "status", "name": 'invoices.status', "orderable": true },
+                { "data": "action", "orderable": false, "searchable": false },
             ]
         });
 
@@ -1284,7 +1284,7 @@
             pageLength: 25,
             responsive: true,
             ajax: { url: $('#invoiceBankPending').val(), data: function (d) { invoiceFilterData(d); } },
-            order: [1, 'desc'],
+            order: [[2, 'desc']],
             ordering: true,
             autoWidth: false,
             drawCallback: function () {
@@ -1300,10 +1300,10 @@
                 { "data": "invoice", "name": 'invoices.invoice_no' },
                 { "data": "property", "name": 'properties.name' },
                 { "data": "due_date", "name": 'invoices.due_date' },
-                { "data": "amount", "name": 'property_units.unit_name' },
-                { "data": "status", },
-                { "data": "gateway", },
-                { "data": "action", },
+                { "data": "amount", "name": 'invoices.amount' },
+                { "data": "status", "name": 'invoices.status', "orderable": true },
+                { "data": "gateway", "name": 'gateways.title', "orderable": true },
+                { "data": "action", "orderable": false, "searchable": false },
             ]
         });
 
@@ -1313,7 +1313,7 @@
             pageLength: 25,
             responsive: true,
             ajax: { url: $('#invoiceOverdue').val(), data: function (d) { invoiceFilterData(d); } },
-            order: [1, 'desc'],
+            order: [[2, 'desc']],
             ordering: true,
             autoWidth: false,
             drawCallback: function () {
@@ -1329,9 +1329,9 @@
                 { "data": "invoice", "name": 'invoices.invoice_no' },
                 { "data": "property", "name": 'properties.name' },
                 { "data": "due_date", "name": 'invoices.due_date' },
-                { "data": "amount", "name": 'property_units.unit_name' },
-                { "data": "status", },
-                { "data": "action", },
+                { "data": "amount", "name": 'invoices.amount' },
+                { "data": "status", "name": 'invoices.status', "orderable": true },
+                { "data": "action", "orderable": false, "searchable": false },
             ]
         });
 

@@ -403,7 +403,12 @@ class InvoiceService
 
     public function getOverDueInvoicesData($request)
     {
-        $invoice = Invoice::where('owner_user_id', getOwnerUserId())->overDue();
+        $invoice = Invoice::query()
+            ->where('invoices.owner_user_id', getOwnerUserId())
+            ->leftJoin('properties', 'properties.id', '=', 'invoices.property_id')
+            ->leftJoin('property_units', 'property_units.id', '=', 'invoices.property_unit_id')
+            ->select(['invoices.*', 'properties.name as property_name', 'property_units.unit_name'])
+            ->overDue();
         $this->applyInvoiceFilters($invoice, $request);
         return datatables($invoice)
             ->addColumn('invoice', function ($invoice) {
