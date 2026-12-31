@@ -16,17 +16,17 @@ class Invoice extends Model
 
     public function scopePending($query)
     {
-        return $query->whereStatus(INVOICE_STATUS_PENDING);
+        return $query->where('invoices.status', INVOICE_STATUS_PENDING);
     }
 
     public function scopePaid($query)
     {
-        return $query->whereStatus(INVOICE_STATUS_PAID);
+        return $query->where('invoices.status', INVOICE_STATUS_PAID);
     }
 
     public function scopeOverDue($query)
     {
-        return $query->whereStatus(INVOICE_STATUS_OVER_DUE);
+        return $query->where('invoices.status', INVOICE_STATUS_OVER_DUE);
     }
 
     public function property(): BelongsTo
