@@ -1191,10 +1191,11 @@
             $('#emailSelectedInvoices').prop('disabled', count === 0);
         }
 
-        $(document).on('click', '.cx-invoice-email', function () {
+        $(document).on('click', '.cx-invoice-email', function (event) {
+            event.preventDefault();
             const id = $(this).data('id');
             const no = $(this).data('no');
-            const emailUrl = $(this).attr('data-email-url');
+            const form = $(this).closest('form.cx-invoice-email-form');
             const dialog = window.CalyxDialog ? window.CalyxDialog.envelope({
                 title: '{{ __('Email invoice') }}',
                 text: no,
@@ -1203,16 +1204,7 @@
             }) : Promise.resolve(window.confirm('{{ __('Email invoice') }} ' + no + '?'));
             dialog.then(function (confirmed) {
                 if (!confirmed) return;
-                const form = document.createElement('form');
-                form.method = 'POST';
-                form.action = emailUrl;
-                const token = document.createElement('input');
-                token.type = 'hidden';
-                token.name = '_token';
-                token.value = $('meta[name="csrf-token"]').attr('content');
-                form.appendChild(token);
-                document.body.appendChild(form);
-                form.submit();
+                if (form.length) form[0].submit();
             });
         });
 

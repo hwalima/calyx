@@ -135,7 +135,10 @@ class InvoiceService
             ->addColumn('action', function ($invoice) {
                 $html = '<div class="tbl-action-btns d-inline-flex">';
                 $emailUrl = route('owner.invoice.email', $invoice->id);
-                $html .= '<button type="button" class="p-1 tbl-action-btn cx-invoice-email" data-id="' . $invoice->id . '" data-email-url="' . e($emailUrl) . '" data-no="' . e($invoice->invoice_no) . '" title="' . e(__('Email invoice')) . '"><span class="iconify" data-icon="solar:letter-linear"></span></button>';
+                $html .= '<form method="post" action="' . e($emailUrl) . '" class="cx-invoice-email-form d-inline">';
+                $html .= '<input type="hidden" name="_token" value="' . e(csrf_token()) . '">';
+                $html .= '<button type="submit" class="p-1 tbl-action-btn cx-invoice-email" data-id="' . $invoice->id . '" data-no="' . e($invoice->invoice_no) . '" title="' . e(__('Email invoice')) . '"><span class="iconify" data-icon="solar:letter-linear"></span></button>';
+                $html .= '</form>';
                 if ($invoice->status == INVOICE_STATUS_PENDING) {
                     $html .= '<button type="button" class="p-1 tbl-action-btn edit" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('Edit') . '"><span class="iconify" data-icon="solar:pen-new-square-linear"></span></button>';
                     $html .= '<button type="button" class="p-1 tbl-action-btn view" data-detailsurl="' . route('owner.invoice.details', $invoice->id) . '" title="' . __('View') . '"><span class="iconify" data-icon="solar:eye-linear"></span></button>';
