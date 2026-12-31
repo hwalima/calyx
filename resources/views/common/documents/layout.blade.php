@@ -55,7 +55,14 @@
         <footer class="doc-foot">
             <div class="doc-foot__brand">
                 <strong>{{ $owner->name }}</strong>
-                @if ($owner->footer)<span>{{ $owner->footer }}</span>@endif
+                @php
+                    $footerDetails = array_filter([
+                        $owner->address,
+                        $owner->contact,
+                        $owner->email,
+                    ]);
+                @endphp
+                @if ($footerDetails)<span>{{ implode(' · ', $footerDetails) }}</span>@endif
             </div>
             <div class="doc-foot__meta">
                 <span>{{ __('Generated :d', ['d' => now()->format('d M Y H:i')]) }}</span>
