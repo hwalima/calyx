@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use ZipArchive;
 
 /**
  * Printable documents: invoice, receipt, tenant statement and lease agreement.
@@ -116,6 +117,72 @@ class BillingDocumentController extends Controller
             'owner' => $this->ownerInfo($notice->owner_user_id),
             'backUrl' => $this->isTenant() ? route('tenant.document.index') : route('owner.notices.index'),
         ]);
+    }
+
+    public function downloadInvoice($id)
+    {
+        $invoice = $this->scopedInvoice($id);
+        $pdf = (new BillingDocumentPdfService())->fromView(
+            'common.documents.invoice',
+            $this->invoiceData($invoice) + ['doc' => 'invoice', 'forTenant' => true],
+            'invoice-' . str_replace('/', '-', $invoice->invoice_no) . '.pdf'
+        );
+
+        return response($pdf['data'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $pdf['filename'] . '"',
+            'Cache-Control' => 'private, max-age=0, must-revalidate',
+        ]);
+    }
+
+    public function downloadSelected(Request $request)
+    {
+        $request->validate([
+            'invoice_ids' => 'required|array|min:1',
+            'invoice_ids.*' => 'integer',
+        ]);
+
+        $ids = collect($request->input('invoice_ids'))->unique()->values();
+        $invoices = Invoice::query()
+            ->where('owner_user_id', getOwnerUserId())
+            ->whereIn('id', $ids)
+            ->orderBy('due_date')
+            ->orderBy('id')
+            ->get();
+
+        abort_if($invoices->isEmpty(), 404);
+
+        if ($invoices->count() === 1) {
+            $invoice = $invoices->first();
+            $pdf = (new BillingDocumentPdfService())->fromView(
+                'common.documents.invoice',
+                $this->invoiceData($invoice) + ['doc' => 'invoice', 'forTenant' => true],
+                'invoice-' . str_replace('/', '-', $invoice->invoice_no) . '.pdf'
+            );
+            return response($pdf['data'], 200, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'attachment; filename="' . $pdf['filename'] . '"',
+            ]);
+        }
+
+        $zipPath = tempnam(sys_get_temp_dir(), 'invoices-');
+        $zip = new ZipArchive();
+        abort_unless($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true, 500);
+
+        foreach ($invoices as $invoice) {
+            $pdf = (new BillingDocumentPdfService())->fromView(
+                'common.documents.invoice',
+                $this->invoiceData($invoice) + ['doc' => 'invoice', 'forTenant' => true],
+                'invoice-' . str_replace('/', '-', $invoice->invoice_no) . '.pdf'
+            );
+            $zip->addFromString($pdf['filename'], $pdf['data']);
+        }
+        $zip->close();
+
+        $zipName = 'invoices-' . now()->format('Y-m-d-His') . '.zip';
+        return response()->download($zipPath, $zipName, [
+            'Content-Type' => 'application/zip',
+        ])->deleteFileAfterSend(true);
     }
 
     public function emailInvoice($id)

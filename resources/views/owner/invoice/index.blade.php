@@ -121,6 +121,11 @@
                                 </div>
                                 <div class="col-lg-4">
                                     <div class="property-top-search-bar-right text-end">
+                                        <button type="button" class="theme-btn-green me-2 mb-25" id="downloadSelectedInvoices"
+                                            disabled title="{{ __('Download selected invoices') }}">
+                                            <span class="iconify font-12 me-2" data-icon="solar:download-minimalistic-linear"></span>
+                                            {{ __('Download selected') }} (<span id="downloadSelectedInvoiceCount">0</span>)
+                                        </button>
                                         <button type="button" class="theme-btn-purple me-2 mb-25" id="emailSelectedInvoices"
                                             disabled title="{{ __('Email selected invoices') }}">
                                             <span class="iconify font-12 me-2" data-icon="solar:letter-bold-duotone"></span>
@@ -809,6 +814,7 @@
     <input type="hidden" id="invoicePending" value="{{ route('owner.invoice.pending') }}">
     <input type="hidden" id="invoiceBankPending" value="{{ route('owner.invoice.bank.pending') }}">
     <input type="hidden" id="invoiceEmailSelected" value="{{ route('owner.invoice.email.selected') }}">
+    <input type="hidden" id="invoiceDownloadSelected" value="{{ route('owner.invoice.download.selected') }}">
     <input type="hidden" id="invoiceEmailBase" value="{{ route('owner.invoice.email', ['id' => '__ID__']) }}">
     <select id="invoiceUnitsByProperty" hidden aria-hidden="true">
         @foreach ($propertyUnits as $unit)
@@ -1188,7 +1194,9 @@
         function updateSelectedInvoices() {
             const count = $('#allInvoiceDataTable .invoice-row-check:checked').length;
             $('#selectedInvoiceCount').text(count);
+            $('#downloadSelectedInvoiceCount').text(count);
             $('#emailSelectedInvoices').prop('disabled', count === 0);
+            $('#downloadSelectedInvoices').prop('disabled', count === 0);
         }
 
         $(document).on('click', '.cx-invoice-email', function (event) {
@@ -1206,6 +1214,19 @@
                 if (!confirmed) return;
                 if (form) form.submit();
             });
+        });
+
+        $(document).on('click', '#downloadSelectedInvoices', function () {
+            const ids = $('#allInvoiceDataTable .invoice-row-check:checked').map(function () {
+                return $(this).val();
+            }).get();
+            if (!ids.length) return;
+
+            const url = new URL($('#invoiceDownloadSelected').val(), window.location.origin);
+            ids.forEach(function (id) {
+                url.searchParams.append('invoice_ids[]', id);
+            });
+            window.location.href = url.toString();
         });
 
         $(document).on('click', '#emailSelectedInvoices', function () {
