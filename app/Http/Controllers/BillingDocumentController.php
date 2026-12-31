@@ -133,6 +133,11 @@ class BillingDocumentController extends Controller
                 $this->invoiceData($invoice) + ['doc' => 'invoice', 'forTenant' => true],
                 'invoice-' . str_replace('/', '-', $invoice->invoice_no) . '.pdf'
             );
+            Log::channel('sms-mail')->info('Invoice PDF generated', [
+                'invoice_id' => $invoice->id,
+                'invoice_no' => $invoice->invoice_no,
+                'pdf_bytes' => strlen($pdf['data']),
+            ]);
 
             $email = trim((string) ($tenant->email ?? ''));
             if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -154,6 +159,10 @@ class BillingDocumentController extends Controller
                 ], 422);
             }
 
+            Log::channel('sms-mail')->info('Invoice SMTP send starting', [
+                'invoice_id' => $invoice->id,
+                'email' => $email,
+            ]);
             Mail::to($email)->send(new BillingDocumentMail([
                 'subject' => $subject,
                 'message' => __('Your invoice is attached for your records.'),
