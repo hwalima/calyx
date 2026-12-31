@@ -28,7 +28,7 @@
             background: #fff; border-radius: 12px; box-shadow: 0 10px 30px rgba(21,18,59,.10);
         }
         .cx-invoice-header {
-            width: 100%; border-collapse: separate; border-spacing: 0;
+            width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0;
             background: #17133f; border-top: 4px solid #f2a516; border-radius: 9px;
             color: #fff;
         }
@@ -58,7 +58,7 @@
         .cx-invoice-status--paid strong { background: #dcefe4; color: #1e7a4e; }
 
         .cx-invoice-parties {
-            width: 100%; margin: 0 0 12px; border-collapse: separate; border-spacing: 8px 0;
+            width: 100%; table-layout: fixed; margin: 0 0 12px; border-collapse: separate; border-spacing: 8px 0;
         }
         .cx-invoice-parties td {
             width: 33.333%; padding: 9px 10px; vertical-align: top;
@@ -68,7 +68,7 @@
         .cx-invoice-parties strong { display: block; margin-bottom: 2px; color: #17133f; font-size: 11.5px; }
         .cx-invoice-parties span { display: block; color: #62677a; font-size: 9.5px; }
 
-        .cx-invoice-items { width: 100%; border-collapse: collapse; margin-top: 5px; }
+        .cx-invoice-items { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 5px; }
         .cx-invoice-items th {
             padding: 7px 8px; border-top: 1px solid #c9ccd9; border-bottom: 1px solid #c9ccd9;
             background: #f7f7fb; color: #777b8d; font-size: 8.5px;
@@ -79,7 +79,7 @@
         .cx-invoice-items td strong { color: #17133f; }
         .cx-invoice-items td small { display: block; margin-top: 2px; color: #777b8d; }
 
-        .cx-invoice-summary { width: 100%; border-collapse: separate; border-spacing: 12px 0; margin: 10px 0 0; }
+        .cx-invoice-summary { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 12px 0; margin: 10px 0 0; }
         .cx-invoice-summary td { vertical-align: top; }
         .cx-invoice-summary-note { width: 58%; color: #62677a; font-size: 9.5px; }
         .cx-invoice-statement-note {
@@ -87,7 +87,7 @@
             border-radius: 0 7px 7px 0; background: #fafafd;
         }
         .cx-invoice-totals { width: 42%; }
-        .cx-invoice-totals table { width: 100%; border-collapse: collapse; }
+        .cx-invoice-totals table { width: 100%; table-layout: fixed; border-collapse: collapse; }
         .cx-invoice-totals td { padding: 4px 7px; border: 0; }
         .cx-invoice-totals td:last-child { text-align: right; font-weight: 700; }
         .cx-invoice-total-row td { border-top: 1px solid #c9ccd9; padding-top: 6px; }
@@ -104,7 +104,7 @@
         .cx-invoice-signoff span { color: #62677a; }
 
         .cx-invoice-footer {
-            width: 100%; margin-top: 10px; padding: 8px 10px;
+            width: 100%; table-layout: fixed; margin-top: 10px; padding: 8px 10px;
             border: 0; border-top: 3px solid #f2a516; border-radius: 7px;
             background: #17133f; color: #fff;
         }
@@ -121,7 +121,7 @@
             body { background: #fff; }
             .cx-invoice-actions { display: none !important; }
             .cx-invoice-page {
-                width: 210mm; min-height: 297mm; margin: 0; padding: 8mm 9mm 6mm;
+                width: 194mm; min-height: 297mm; margin: 0; padding: 8mm 9mm 6mm;
                 border-radius: 0; box-shadow: none;
                 -webkit-print-color-adjust: exact; print-color-adjust: exact;
             }
