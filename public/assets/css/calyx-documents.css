@@ -257,120 +257,120 @@ a { color: var(--ochre); }
     .doc-toolbar, .doc-range { display: none !important; }
     .doc-sheet { margin: 0; padding: 16mm 17mm 14mm; max-width: none; box-shadow: none; border-radius: 0;
         -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-    .doc-body--invoice .doc-sheet { padding: 8mm 10mm 7mm; }
+    .doc-body--invoice .doc-sheet { padding: 5mm 7mm 5mm; }
     .doc-body--invoice {
         font-size: 10.5px;
         line-height: 1.35;
     }
     .doc-body--invoice .doc-head {
         break-inside: avoid;
-        padding: 7px 9px 7px;
+        padding: 4px 6px 4px;
         border-radius: 7px;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
     }
     .doc-body--invoice .doc-brand img {
-        max-width: 82px;
-        max-height: 34px;
+        max-width: 68px;
+        max-height: 28px;
         padding: 3px;
     }
     .doc-body--invoice .doc-brand {
         gap: 8px;
     }
     .doc-body--invoice .doc-brand strong {
-        font-size: 12.5px;
+        font-size: 11px;
     }
     .doc-body--invoice .doc-brand div {
-        font-size: 9.5px;
+        font-size: 8.5px;
         line-height: 1.25;
     }
     .doc-body--invoice .doc-title h1 {
-        margin-bottom: 5px;
-        font-size: 21px;
+        margin-bottom: 3px;
+        font-size: 18px;
     }
     .doc-body--invoice .doc-meta {
-        font-size: 9.5px;
+        font-size: 8.5px;
         line-height: 1.25;
     }
     .doc-body--invoice .doc-status {
-        margin-top: 7px;
-        font-size: 10px;
+        margin-top: 4px;
+        font-size: 9px;
     }
     .doc-body--invoice .doc-badge {
         padding: 3px 8px;
         font-size: 10px;
     }
     .doc-body--invoice .doc-parties {
-        margin: 7px 0;
-        padding: 6px 8px;
-        font-size: 9.5px;
-        line-height: 1.25;
+        margin: 5px 0;
+        padding: 4px 6px;
+        font-size: 8.5px;
+        line-height: 1.15;
     }
     .doc-body--invoice .doc-parties h2 {
-        margin-bottom: 3px;
-        font-size: 8.5px;
+        margin-bottom: 2px;
+        font-size: 7.5px;
     }
     .doc-body--invoice .doc-parties strong {
-        font-size: 10.5px;
-    }
-    .doc-body--invoice .doc-table {
-        font-size: 10.5px;
-    }
-    .doc-body--invoice .doc-table th {
-        padding: 4px 7px;
-        font-size: 8.5px;
-    }
-    .doc-body--invoice .doc-table td {
-        padding: 5px 7px;
-    }
-    .doc-body--invoice .doc-summary {
-        margin-top: 5px;
-        gap: 14px;
-        grid-template-columns: minmax(0, 1fr) 220px;
-    }
-    .doc-body--invoice .doc-summary__note {
         font-size: 9.5px;
     }
+    .doc-body--invoice .doc-table {
+        font-size: 9.5px;
+    }
+    .doc-body--invoice .doc-table th {
+        padding: 3px 6px;
+        font-size: 7.5px;
+    }
+    .doc-body--invoice .doc-table td {
+        padding: 4px 6px;
+    }
+    .doc-body--invoice .doc-summary {
+        margin-top: 3px;
+        gap: 8px;
+        grid-template-columns: minmax(0, 1fr) 180px;
+    }
+    .doc-body--invoice .doc-summary__note {
+        font-size: 8.5px;
+    }
     .doc-body--invoice .doc-statement-note {
-        padding: 5px 7px;
+        padding: 3px 5px;
     }
     .doc-body--invoice .doc-totals {
-        font-size: 10.5px;
+        font-size: 9.5px;
     }
     .doc-body--invoice .doc-totals div {
-        padding: 3px 7px;
+        padding: 2px 6px;
     }
     .doc-body--invoice .doc-totals__grand {
         margin-top: 2px;
-        padding-top: 5px !important;
+        padding-top: 3px !important;
     }
     .doc-body--invoice .doc-totals__due {
-        margin-top: 4px;
-        padding: 7px 8px !important;
+        margin-top: 2px;
+        padding: 5px 6px !important;
     }
     .doc-body--invoice .doc-totals__due dt,
     .doc-body--invoice .doc-totals__due dd {
-        font-size: 12px;
+        font-size: 10.5px;
     }
     .doc-body--invoice .doc-signoff {
-        margin-top: 6px;
+        margin-top: 4px;
     }
     .doc-body--invoice .doc-sig {
-        font-size: 9.5px;
-        line-height: 1.25;
+        font-size: 8.5px;
+        line-height: 1.15;
     }
     .doc-body--invoice .doc-sig__mark {
-        height: 30px;
+        height: 22px;
         margin-bottom: 3px;
     }
     .doc-body--invoice .doc-sig__mark img {
-        max-height: 38px;
+        max-height: 30px;
     }
     .doc-body--invoice .doc-foot {
-        margin-top: 6px;
-        padding: 6px 9px;
-        font-size: 8.5px;
-        line-height: 1.25;
+        margin-top: 4px;
+        padding: 4px 6px;
+        font-size: 7.5px;
+        line-height: 1.15;
     }
     .doc-body--invoice .doc-status,
     .doc-body--invoice .doc-parties,
@@ -379,6 +379,7 @@ a { color: var(--ochre); }
     .doc-body--invoice .doc-signoff,
     .doc-body--invoice .doc-foot {
         break-inside: avoid;
+        page-break-inside: avoid;
     }
     .doc-body--invoice .doc-status { margin-top: 10px; }
     .doc-body--invoice .doc-parties { margin: 10px 0; padding: 9px 12px; }
