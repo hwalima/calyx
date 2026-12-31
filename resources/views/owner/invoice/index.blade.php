@@ -1170,7 +1170,7 @@
         $(document).on('click', '.cx-invoice-email', function () {
             const id = $(this).data('id');
             const no = $(this).data('no');
-            window.CalyxDialog.confirm({
+            window.CalyxDialog.envelope({
                 title: '{{ __('Email invoice') }}',
                 text: no,
                 icon: 'question',
@@ -1194,7 +1194,7 @@
             }).get();
             if (!ids.length) return;
             const bulkButton = $(this);
-            window.CalyxDialog.confirm({
+            window.CalyxDialog.envelope({
                 title: '{{ __('Email selected invoices') }}',
                 text: '{{ __('Send') }} ' + ids.length + ' {{ __('invoice(s) to their respective tenants') }}?',
                 icon: 'question',

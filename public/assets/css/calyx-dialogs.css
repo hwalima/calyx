@@ -63,6 +63,21 @@
     box-shadow: none;
 }
 
+.calyx-swal .swal2-icon-question {
+    color: #17133f;
+    border-color: #17133f;
+}
+
+.calyx-swal .swal2-icon-question.swal2-icon-show {
+    background:
+        linear-gradient(#fff, #fff) padding-box,
+        linear-gradient(135deg, rgba(242, 165, 22, .95), rgba(23, 19, 63, .20)) border-box;
+}
+
+.calyx-swal .swal2-icon-question [class^="swal2-icon-content"] {
+    color: #17133f;
+}
+
 .calyx-swal .swal2-confirm {
     border: 1px solid #17133f;
     background: #17133f !important;

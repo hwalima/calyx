@@ -5,6 +5,37 @@
         if (!window.Swal) return;
 
         window.CalyxDialog = {
+            envelope: function (options) {
+                options = options || {};
+                return Swal.fire({
+                    customClass: { container: "calyx-swal", popup: "calyx-swal-envelope" },
+                    title: options.title || "Email invoice",
+                    text: options.text || "",
+                    icon: "question",
+                    showCancelButton: true,
+                    confirmButtonText: options.confirmButtonText || "Email",
+                    cancelButtonText: options.cancelButtonText || "Cancel",
+                    reverseButtons: true,
+                    focusCancel: true,
+                    didOpen: function () {
+                        var icon = Swal.getPopup().querySelector(".swal2-icon");
+                        if (icon) {
+                            icon.innerHTML =
+                                '<span class="iconify" data-icon="solar:letter-bold-duotone" style="width:42px;height:42px;color:#17133f;"></span>';
+                            icon.style.display = "flex";
+                            icon.style.alignItems = "center";
+                            icon.style.justifyContent = "center";
+                            icon.style.border = "2px solid #aeb6c8";
+                            icon.style.borderRadius = "50%";
+                            icon.style.background = "#f7f8fc";
+                            if (window.Iconify && window.Iconify.scan) window.Iconify.scan(icon);
+                        }
+                    }
+                }).then(function (result) {
+                    return !!result.isConfirmed;
+                });
+            },
+
             confirm: function (options) {
                 options = options || {};
                 return Swal.fire({
