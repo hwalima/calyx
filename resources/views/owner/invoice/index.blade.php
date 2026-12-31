@@ -1194,15 +1194,16 @@
         $(document).on('click', '.cx-invoice-email', function () {
             const id = $(this).data('id');
             const no = $(this).data('no');
-            window.CalyxDialog.envelope({
+            const emailUrl = $(this).attr('data-email-url');
+            const dialog = window.CalyxDialog ? window.CalyxDialog.envelope({
                 title: '{{ __('Email invoice') }}',
                 text: no,
                 icon: 'question',
                 confirmButtonText: '{{ __('Email now') }}'
-            }).then(function (confirmed) {
+            }) : Promise.resolve(window.confirm('{{ __('Email invoice') }} ' + no + '?'));
+            dialog.then(function (confirmed) {
                 if (!confirmed) return;
                 window.CalyxDialog.loading('{{ __('Sending invoice') }}', '{{ __('Preparing the PDF and sending it by email') }}');
-                const emailUrl = $('#invoiceEmailBase').val().replace('__ID__', encodeURIComponent(id));
                 $.post(emailUrl, {
                     _token: $('meta[name="csrf-token"]').attr('content')
                 }).done(function (response) {
