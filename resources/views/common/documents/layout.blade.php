@@ -53,8 +53,13 @@
         @endunless
 
         <footer class="doc-foot">
-            <span>{{ $owner->footer ?? $owner->name }}</span>
-            <span>{{ __('Generated :d', ['d' => now()->format('d M Y H:i')]) }}</span>
+            <div class="doc-foot__brand">
+                <strong>{{ $owner->name }}</strong>
+                @if ($owner->footer)<span>{{ $owner->footer }}</span>@endif
+            </div>
+            <div class="doc-foot__meta">
+                <span>{{ __('Generated :d', ['d' => now()->format('d M Y H:i')]) }}</span>
+            </div>
         </footer>
     </main>
     @if (request('print'))
