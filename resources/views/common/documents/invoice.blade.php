@@ -42,6 +42,9 @@
         .cx-invoice-contact { display: block; margin-top: 2px; color: #d8d6e8; font-size: 9.5px; }
         .cx-invoice-meta { width: 42%; text-align: right; }
         .cx-invoice-meta h1 { margin: 0 0 7px; color: #fff; font-size: 27px; line-height: 1; }
+        .cx-invoice-document-title {
+            display: block; margin-top: 6px; color: #fff; font-size: 18px; font-weight: 800;
+        }
         .cx-invoice-meta dl { margin: 0; }
         .cx-invoice-meta dl div { margin: 2px 0; }
         .cx-invoice-meta dt, .cx-invoice-meta dd { display: inline; margin: 0; font-size: 9.5px; }
@@ -128,9 +131,10 @@
             .cx-invoice-header { table-layout: fixed; }
             .cx-invoice-brand { width: 65%; }
             .cx-invoice-meta { width: 35%; }
-            .cx-invoice-meta h1 { font-size: 14px; white-space: nowrap; }
+            .cx-invoice-meta h1 { display: none; }
             .cx-invoice-meta dt, .cx-invoice-meta dd { font-size: 7px; white-space: nowrap; }
             .cx-invoice-meta dd { margin-left: 3px; }
+            .cx-invoice-document-title { margin-top: 4px; font-size: 14px; }
             .cx-invoice-summary { table-layout: fixed; border-spacing: 8px 0; }
             .cx-invoice-summary-note { width: 52%; }
             .cx-invoice-totals { width: 48%; }
@@ -138,8 +142,8 @@
             .cx-invoice-totals { font-size: 7.5px; }
             .cx-invoice-totals td:first-child { width: 58%; }
             .cx-invoice-totals td:last-child { width: 42%; }
-            .cx-invoice-footer td:first-child { width: 64%; }
-            .cx-invoice-footer-right { width: 36%; font-size: 7px; white-space: nowrap; }
+            .cx-invoice-footer td:first-child { width: 100%; }
+            .cx-invoice-footer-right { display: none; }
             .cx-invoice-header, .cx-invoice-status, .cx-invoice-parties,
             .cx-invoice-items, .cx-invoice-summary, .cx-invoice-footer {
                 break-inside: avoid;
@@ -176,9 +180,9 @@
                     <img class="cx-invoice-logo" src="{{ $owner->logo }}" alt="{{ $owner->name }}">
                     <span class="cx-invoice-company">{{ $owner->name }}</span>
                     @if ($owner->contact)<span class="cx-invoice-contact">{{ $owner->contact }}</span>@endif
+                    <span class="cx-invoice-document-title">{{ __('Invoice') }}</span>
                 </td>
                 <td class="cx-invoice-meta">
-                    <h1>{{ __('Invoice') }}</h1>
                     <dl>
                         <div><dt>{{ __('Number') }}</dt><dd>{{ $invoice->invoice_no }}</dd></div>
                         <div><dt>{{ __('Issued') }}</dt><dd>{{ $issued->format('d M Y') }}</dd></div>
@@ -244,12 +248,6 @@
 
         <table class="cx-invoice-summary">
             <tr>
-                <td class="cx-invoice-summary-note">
-                    @if ($isTenantView)
-                        <div class="cx-invoice-statement-note">{{ __('A full account statement can be provided upon request.') }}</div>
-                    @endif
-                    <div>{{ __('Please use :ref as your payment reference.', ['ref' => $invoice->invoice_no]) }}</div>
-                </td>
                 <td class="cx-invoice-totals">
                     <table>
                         @if ($late > 0)
@@ -264,6 +262,12 @@
                             <tr class="cx-invoice-due-row"><td><strong>{{ __('Amount due') }}</strong></td><td><strong>{{ cxMoney($total) }}</strong></td></tr>
                         @endif
                     </table>
+                </td>
+                <td class="cx-invoice-summary-note">
+                    @if ($isTenantView)
+                        <div class="cx-invoice-statement-note">{{ __('A full account statement can be provided upon request.') }}</div>
+                    @endif
+                    <div>{{ __('Please use :ref as your payment reference.', ['ref' => $invoice->invoice_no]) }}</div>
                 </td>
             </tr>
         </table>
