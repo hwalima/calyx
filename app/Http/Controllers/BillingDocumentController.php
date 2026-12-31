@@ -119,24 +119,53 @@ class BillingDocumentController extends Controller
 
     public function emailInvoice($id)
     {
-        $invoice = $this->scopedInvoice($id);
-        $tenant = $this->tenantRow($invoice->tenant_id);
-        $url = route('owner.invoice.print', $invoice->id);
-        $subject = __('Invoice :no', ['no' => $invoice->invoice_no]);
-        $pdf = (new BillingDocumentPdfService())->fromView(
-            'common.documents.invoice',
-            $this->invoiceData($invoice) + ['doc' => 'invoice', 'forTenant' => true],
-            'invoice-' . str_replace('/', '-', $invoice->invoice_no) . '.pdf'
-        );
-        return $this->sendDocumentEmail(
-            $tenant,
-            $subject,
-            __('A new invoice document is attached for your records.'),
-            __('Invoice') . ' ' . $invoice->invoice_no,
-            $url,
-            $pdf['data'],
-            $pdf['filename']
-        );
+        try {
+            $invoice = $this->scopedInvoice($id);
+            $tenant = $this->tenantRow($invoice->tenant_id);
+            $subject = __('Invoice :no', ['no' => $invoice->invoice_no]);
+            $pdf = (new BillingDocumentPdfService())->fromView(
+                'common.documents.invoice',
+                $this->invoiceData($invoice) + ['doc' => 'invoice', 'forTenant' => true],
+                'invoice-' . str_replace('/', '-', $invoice->invoice_no) . '.pdf'
+            );
+
+            $email = trim((string) ($tenant->email ?? ''));
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                return response()->json([
+                    'status' => false,
+                    'message' => __('The tenant has no valid email address'),
+                ], 422);
+            }
+            if (env('MAIL_STATUS', 0) != 1 || !env('MAIL_USERNAME')) {
+                return response()->json([
+                    'status' => false,
+                    'message' => __('SMTP email is not enabled'),
+                ], 422);
+            }
+
+            Mail::to($email)->send(new BillingDocumentMail([
+                'subject' => $subject,
+                'message' => __('Your invoice is attached for your records.'),
+                'documentName' => __('Invoice') . ' ' . $invoice->invoice_no,
+                'documentUrl' => null,
+                'filename' => $pdf['filename'],
+                'pdf' => $pdf['data'],
+            ]));
+            MailService::historyStore((int) getOwnerUserId(), $email, $subject, __('Invoice emailed'), MAIL_STATUS_DELIVERED);
+            return response()->json([
+                'status' => true,
+                'message' => __('Invoice emailed successfully'),
+            ]);
+        } catch (\Throwable $e) {
+            Log::channel('sms-mail')->error('Invoice email failed: ' . $e->getMessage(), [
+                'invoice_id' => $id,
+                'owner_user_id' => auth()->check() ? getOwnerUserId() : null,
+            ]);
+            return response()->json([
+                'status' => false,
+                'message' => __('Document could not be emailed'),
+            ], 500);
+        }
     }
 
     public function emailSelected(Request $request)
