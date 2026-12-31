@@ -45,6 +45,9 @@
         .cx-invoice-document-title {
             display: block; margin-top: 6px; color: #fff; font-size: 18px; font-weight: 800;
         }
+        .cx-invoice-document-meta {
+            display: block; margin-top: 2px; color: #d8d6e8; font-size: 8.5px;
+        }
         .cx-invoice-meta dl { margin: 0; }
         .cx-invoice-meta dl div { margin: 2px 0; }
         .cx-invoice-meta dt, .cx-invoice-meta dd { display: inline; margin: 0; font-size: 9.5px; }
@@ -134,7 +137,9 @@
             .cx-invoice-meta h1 { display: none; }
             .cx-invoice-meta dt, .cx-invoice-meta dd { font-size: 7px; white-space: nowrap; }
             .cx-invoice-meta dd { margin-left: 3px; }
+            .cx-invoice-meta { display: none; }
             .cx-invoice-document-title { margin-top: 4px; font-size: 14px; }
+            .cx-invoice-document-meta { font-size: 7.5px; }
             .cx-invoice-summary { table-layout: fixed; border-spacing: 8px 0; }
             .cx-invoice-summary-note { width: 52%; }
             .cx-invoice-totals { width: 48%; }
@@ -144,6 +149,7 @@
             .cx-invoice-totals td:last-child { width: 42%; }
             .cx-invoice-footer td:first-child { width: 100%; }
             .cx-invoice-footer-right { display: none; }
+            .cx-invoice-signoff { margin-left: 0; margin-right: auto; }
             .cx-invoice-header, .cx-invoice-status, .cx-invoice-parties,
             .cx-invoice-items, .cx-invoice-summary, .cx-invoice-footer {
                 break-inside: avoid;
@@ -180,7 +186,8 @@
                     <img class="cx-invoice-logo" src="{{ $owner->logo }}" alt="{{ $owner->name }}">
                     <span class="cx-invoice-company">{{ $owner->name }}</span>
                     @if ($owner->contact)<span class="cx-invoice-contact">{{ $owner->contact }}</span>@endif
-                    <span class="cx-invoice-document-title">{{ __('Invoice') }}</span>
+                    <span class="cx-invoice-document-title">{{ __('Invoice') }} {{ $invoice->invoice_no }}</span>
+                    <span class="cx-invoice-document-meta">{{ __('Issued') }} {{ $issued->format('d M Y') }} · {{ __('Due') }} {{ $invoice->due_date ? \Carbon\Carbon::parse($invoice->due_date)->format('d M Y') : '—' }} · {{ __('Period') }} {{ $invoice->month }} {{ $issued->format('Y') }}</span>
                 </td>
                 <td class="cx-invoice-meta">
                     <dl>
