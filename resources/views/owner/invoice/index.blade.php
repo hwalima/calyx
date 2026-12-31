@@ -786,6 +786,11 @@
     <input type="hidden" id="invoiceBankPending" value="{{ route('owner.invoice.bank.pending') }}">
     <input type="hidden" id="invoiceEmailSelected" value="{{ route('owner.invoice.email.selected') }}">
     <input type="hidden" id="invoiceEmailBase" value="{{ url('/owner/invoice/email') }}">
+    <select id="invoiceUnitsByProperty" hidden aria-hidden="true">
+        @foreach ($propertyUnits as $unit)
+            <option value="{{ $unit->id }}" data-property-id="{{ $unit->property_id }}">{{ $unit->unit_name }}</option>
+        @endforeach
+    </select>
     <input type="hidden" id="invoiceOverdue" value="{{ route('owner.invoice.overdue') }}">
     <input type="hidden" id="invoicePrint" value="{{ route('owner.invoice.print', '@') }}">
     <input type="hidden" id="invoicePayUrl" value="{{ route('owner.invoice.pay', '@') }}">
@@ -1107,16 +1112,26 @@
 
         $('#search_property').on('change', function () {
             const propertyId = $(this).val();
-            $('#search_unit').val('');
-            if (!propertyId) {
-                $('#search_unit option').prop('disabled', false).show();
-                reloadInvoiceTables();
-                return;
+            const unitSelect = $('#search_unit');
+            unitSelect.html('<option value="">{{ __('All units') }}</option>');
+
+            if (propertyId) {
+                unitSelect.find('option').first().text('{{ __('All units') }}');
+                unitSelect.children().first().prop('value', '');
+                $('#invoiceUnitsByProperty').find('[data-property-id="' + propertyId + '"]').each(function () {
+                    unitSelect.append($('<option>', {
+                        value: $(this).val(),
+                        text: $(this).text()
+                    }));
+                });
+            } else {
+                $('#invoiceUnitsByProperty').find('option').each(function () {
+                    unitSelect.append($('<option>', {
+                        value: $(this).val(),
+                        text: $(this).text()
+                    }));
+                });
             }
-            $('#search_unit option').each(function () {
-                const matchesProperty = $(this).data('property-id');
-                $(this).prop('disabled', matchesProperty && String(matchesProperty) !== String(propertyId));
-            });
             reloadInvoiceTables();
         });
 
@@ -1129,7 +1144,14 @@
         $('#resetInvoiceFilters').on('click', function () {
             $('#search_property, #search_unit, #search_month, #search_year').val('');
             $('#invoice_search').val('');
-            $('#search_unit option').prop('disabled', false).show();
+            const unitSelect = $('#search_unit');
+            unitSelect.html('<option value="">{{ __('All units') }}</option>');
+            $('#invoiceUnitsByProperty option').each(function () {
+                unitSelect.append($('<option>', {
+                    value: $(this).val(),
+                    text: $(this).text()
+                }));
+            });
             reloadInvoiceTables();
         });
 
