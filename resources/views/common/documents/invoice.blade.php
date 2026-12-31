@@ -121,21 +121,21 @@
             body { background: #fff; }
             .cx-invoice-actions { display: none !important; }
             .cx-invoice-page {
-                width: 150mm; min-height: 297mm; margin: 0; padding: 5mm 5mm 4mm;
+                width: 130mm; min-height: 297mm; margin: 0 auto; padding: 5mm 5mm 4mm;
                 border-radius: 0; box-shadow: none;
                 -webkit-print-color-adjust: exact; print-color-adjust: exact;
             }
             .cx-invoice-header { table-layout: fixed; }
-            .cx-invoice-brand { width: 60%; }
+            .cx-invoice-brand { width: 65%; }
             .cx-invoice-meta { width: 35%; }
-            .cx-invoice-meta h1 { font-size: 16px; white-space: nowrap; }
+            .cx-invoice-meta h1 { font-size: 14px; white-space: nowrap; }
             .cx-invoice-meta dt, .cx-invoice-meta dd { font-size: 7px; white-space: nowrap; }
             .cx-invoice-meta dd { margin-left: 3px; }
             .cx-invoice-summary { table-layout: fixed; border-spacing: 8px 0; }
             .cx-invoice-summary-note { width: 52%; }
             .cx-invoice-totals { width: 48%; }
             .cx-invoice-totals table { table-layout: fixed; }
-            .cx-invoice-totals { font-size: 8px; }
+            .cx-invoice-totals { font-size: 7.5px; }
             .cx-invoice-totals td:first-child { width: 58%; }
             .cx-invoice-totals td:last-child { width: 42%; }
             .cx-invoice-footer td:first-child { width: 64%; }
