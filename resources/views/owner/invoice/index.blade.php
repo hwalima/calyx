@@ -1195,7 +1195,7 @@
             event.preventDefault();
             const id = $(this).data('id');
             const no = $(this).data('no');
-            const form = $(this).closest('form.cx-invoice-email-form');
+            const form = document.getElementById('cx-invoice-email-form-' + id);
             const dialog = window.CalyxDialog ? window.CalyxDialog.envelope({
                 title: '{{ __('Email invoice') }}',
                 text: no,
@@ -1204,7 +1204,7 @@
             }) : Promise.resolve(window.confirm('{{ __('Email invoice') }} ' + no + '?'));
             dialog.then(function (confirmed) {
                 if (!confirmed) return;
-                if (form.length) form[0].submit();
+                if (form) form.submit();
             });
         });
 

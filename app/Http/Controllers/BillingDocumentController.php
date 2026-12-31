@@ -121,6 +121,10 @@ class BillingDocumentController extends Controller
     public function emailInvoice($id)
     {
         try {
+            Log::channel('sms-mail')->info('Invoice email action reached', [
+                'invoice_id' => $id,
+                'owner_user_id' => auth()->check() ? getOwnerUserId() : null,
+            ]);
             $invoice = $this->scopedInvoice($id);
             $tenant = $this->tenantRow($invoice->tenant_id);
             $subject = __('Invoice :no', ['no' => $invoice->invoice_no]);

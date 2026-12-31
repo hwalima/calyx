@@ -135,7 +135,7 @@ class InvoiceService
             ->addColumn('action', function ($invoice) {
                 $html = '<div class="tbl-action-btns d-inline-flex">';
                 $emailUrl = route('owner.invoice.email', $invoice->id);
-                $html .= '<form method="post" action="' . e($emailUrl) . '" class="cx-invoice-email-form d-inline">';
+                $html .= '<form id="cx-invoice-email-form-' . $invoice->id . '" method="post" action="' . e($emailUrl) . '" class="cx-invoice-email-form d-inline">';
                 $html .= '<input type="hidden" name="_token" value="' . e(csrf_token()) . '">';
                 $html .= '<button type="submit" class="p-1 tbl-action-btn cx-invoice-email" data-id="' . $invoice->id . '" data-no="' . e($invoice->invoice_no) . '" title="' . e(__('Email invoice')) . '"><span class="iconify" data-icon="solar:letter-linear"></span></button>';
                 $html .= '</form>';
